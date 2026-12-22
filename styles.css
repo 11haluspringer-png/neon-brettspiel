@@ -165,7 +165,7 @@ h2 {
 .board {
   position: relative;
   width: min(100%, 560px);
-  aspect-ratio: 525 / 656;
+  aspect-ratio: 1;
   margin-inline: auto;
   border: 1px solid rgba(0, 246, 255, 0.12);
   border-radius: 28px;
@@ -371,6 +371,11 @@ h2 {
   box-shadow: 0 0 20px rgba(0, 246, 255, 0.25);
 }
 
+.lives-banner--active .lives-banner__name {
+  color: var(--cyan);
+  text-shadow: 0 0 10px var(--cyan);
+}
+
 .lives-banner__name {
   font-size: 1.2rem;
   font-weight: 900;
@@ -490,6 +495,12 @@ h2 {
 .player-card--active {
   background: rgba(0, 246, 255, 0.06);
   box-shadow: 0 0 18px rgba(0, 246, 255, 0.1);
+}
+
+.player-card--active .player-name {
+  color: var(--cyan);
+  border-bottom-color: var(--cyan);
+  text-shadow: 0 0 8px var(--cyan);
 }
 
 .player-card__top {

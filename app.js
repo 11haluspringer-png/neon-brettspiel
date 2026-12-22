@@ -17,6 +17,7 @@
     log: document.getElementById('log'),
     roll: document.getElementById('roll'),
     skipCheese: document.getElementById('skip-cheese'),
+    resetCheese: document.getElementById('reset-cheese'),
     newGame: document.getElementById('new-game'),
     modeSelect: document.getElementById('mode-select'),
     colorSelect: document.getElementById('color-select'),
@@ -110,7 +111,7 @@
 
       if (game.state.pendingAction === 'cheese' && !cheeseAnimating) {
         const occupied = game.state.players.some((player) => player.position === index);
-        if (field.type === 'cheese' && cheeseSourceIndex === null) {
+        if (field.type === 'cheese') {
           fieldElement.classList.add('field--glow-cheese');
           fieldElement.addEventListener('click', () => selectCheeseSource(index));
         } else if (field.type === 'normal' && cheeseSourceIndex !== null && !occupied) {
@@ -291,6 +292,8 @@
     elements.roll.disabled = game.state.phase !== 'playing' || Boolean(game.state.pendingAction);
     elements.skipCheese.hidden = game.state.pendingAction !== 'cheese';
     elements.skipCheese.disabled = cheeseAnimating;
+    elements.resetCheese.hidden = game.state.pendingAction !== 'cheese' || cheeseSourceIndex === null;
+    elements.resetCheese.disabled = cheeseAnimating;
   }
 
   function scheduleBotTurn(delay = 800) {
@@ -492,7 +495,7 @@
 
   function selectCheeseSource(index) {
     if (cheeseAnimating) return;
-    cheeseSourceIndex = index;
+    cheeseSourceIndex = cheeseSourceIndex === index ? null : index;
     renderAll();
   }
 
@@ -570,6 +573,12 @@
       return;
     }
     animateRotation(previousRotation, result.gameOver ? showGameOver : undefined);
+  });
+
+  elements.resetCheese.addEventListener('click', () => {
+    if (cheeseAnimating) return;
+    cheeseSourceIndex = null;
+    renderAll();
   });
 
   elements.skipCheese.addEventListener('click', () => {

@@ -22,7 +22,7 @@ Das Brett hat 27 sechseckige Felder in einem lückenlosen, regelmäßigen Bienen
 - 2 Startfelder: Start rot und Start blau
 - 14 normale Felder
 
-Der Track ist geschlossen. Wenn ein Zug über das letzte Feld hinausgeht, erscheint die Figur auf der anderen Seite.
+Das Brett ist quadratisch. Der Track ist geschlossen. Wenn ein Zug über das letzte Feld hinausgeht, erscheint die Figur auf der anderen Seite.
 
 Alle Hexagons sind hellblau umrandet. Spielerfiguren stehen mittig und vergrößert auf ihrem Feld. Die Leben werden groß oben und unten angezeigt; bei Leben_plus/minus gibt es eine Animation.
 
@@ -34,7 +34,7 @@ Alle Hexagons sind hellblau umrandet. Spielerfiguren stehen mittig und vergröß
 - Herzfelder geben ein Leben zurück. Sind alle 3 Basis-Leben voll, wird stattdessen ein Extra-Herz gesichert.
 - Käsefelder kosten ein Leben und schicken die Figur zurück zu ihrem eigenen Start. Bei 0 Leben gewinnt der andere Spieler.
 - Auf einem Plusfeld wird Käse oder Herz gewählt. Die Wirkung tritt erst beim nächsten Betreten ein; danach wird das Feld wieder zu einem Plusfeld.
-- Wenn ein Spieler zwei Mal hintereinander die gleiche Zahl würfelt, leuchten die Käsefelder. Nach dem Anklicken leuchten die leeren Felder; der Käse wird animiert auf das gewählte Feld bewegt.
+- Wenn ein Spieler zwei Mal hintereinander die gleiche Zahl würfelt, leuchten die Käsefelder. Nach dem Anklicken leuchten die leeren Felder; der Käse wird animiert auf das gewählte Feld bewegt. Die Auswahl kann zurückgesetzt oder auf ein anderes Käsefeld gewechselt werden. Der Name des aktiven Spielers leuchtet.
 - Nach dem Ziehen dreht sich das gesamte Brett um 180°; Buchstaben und Symbole bleiben aufrecht. Ziehen und Drehen erfolgen nacheinander.
 
 ## Bot-Modus

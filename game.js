@@ -16,13 +16,13 @@
   const ROW_STEP = 1.5 * HEX_SIZE;
   const ROW_COUNTS = [4, 3, 4, 5, 4, 3, 4];
   const MARGIN = 20;
-  const BOARD_WIDTH = 5 * HEX_WIDTH + 2 * MARGIN;
-  const BOARD_HEIGHT = 11 * HEX_SIZE + 2 * MARGIN;
+  const BOARD_SIZE = 11 * HEX_SIZE + 2 * MARGIN;
+  const BOARD_WIDTH = BOARD_SIZE;
+  const BOARD_HEIGHT = BOARD_SIZE;
 
   function fieldCenter(field) {
     const rowWidth = ROW_COUNTS[field.row] * HEX_WIDTH;
-    const maxWidth = 5 * HEX_WIDTH;
-    const rowLeft = MARGIN + (maxWidth - rowWidth) / 2;
+    const rowLeft = (BOARD_WIDTH - rowWidth) / 2;
     return {
       x: rowLeft + (field.col + 0.5) * HEX_WIDTH,
       y: MARGIN + HEX_SIZE + field.row * ROW_STEP
