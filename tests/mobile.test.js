@@ -6,15 +6,15 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
-test('the mobile layout places game controls before achievements', () => {
+test('the mobile layout keeps game controls below the board', () => {
   const html = read('index.html');
   const board = html.indexOf('class="panel board-panel"');
   const sidebar = html.indexOf('<aside class="sidebar">');
-  const achievements = html.indexOf('class="panel achievements-panel"');
+  const achievements = html.indexOf('id="achievements-menu"');
   assert.ok(board >= 0 && sidebar > board && achievements > sidebar);
   const css = read('styles.css');
-  assert.match(css, /"board sidebar"\s*"achievements sidebar"/);
-  assert.match(css, /"board"\s*"sidebar"\s*"achievements"/);
+  assert.match(css, /\.app-shell\[data-active-menu="play"\] \.layout\s*\{[\s\S]*?flex-direction: column/);
+  assert.match(css, /\.app-shell\[data-active-menu="play"\] \.sidebar \.log-panel\s*\{[^}]*order: 1/);
   assert.match(css, /@media \(max-width: 520px\)/);
   assert.match(css, /touch-action: manipulation/);
 });

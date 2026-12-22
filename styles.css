@@ -1681,7 +1681,7 @@ h2 {
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
-  background: var(--blue);
+  background: var(--bg);
 }
 
 .menu-rail {
@@ -1692,26 +1692,32 @@ h2 {
   flex-direction: column;
   gap: 18px;
   overflow-y: auto;
-  background: var(--blue);
+  border-right: 1px solid var(--border);
+  background: #080615;
+  box-shadow: 8px 0 24px rgba(0, 246, 255, 0.08);
 }
 
 .menu-rail__button {
   width: 100%;
   min-height: 64px;
   padding: 12px;
-  border: 0;
-  border-radius: 0;
-  background: #000000;
-  color: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(13, 10, 35, 0.92);
+  color: var(--text);
   cursor: pointer;
   font: inherit;
   font-weight: 800;
+  text-shadow: 0 0 10px rgba(0, 246, 255, 0.25);
+  box-shadow: inset 0 0 18px rgba(255, 43, 214, 0.05);
   touch-action: manipulation;
 }
 
 .menu-rail__button--active {
-  outline: 3px solid var(--cyan);
-  outline-offset: -3px;
+  border-color: var(--cyan);
+  color: var(--cyan);
+  outline: none;
+  box-shadow: 0 0 18px rgba(0, 246, 255, 0.28), inset 0 0 18px rgba(0, 246, 255, 0.08);
 }
 
 .game-stage {
@@ -1724,7 +1730,7 @@ h2 {
 }
 
 .app-shell.menu-open .game-stage {
-  margin-left: var(--drawer-width);
+  margin-left: 0;
 }
 
 .game-stage .topbar,
@@ -1744,36 +1750,6 @@ h2 {
 .achievements-panel:not([open]),
 .rules:not([open]) {
   display: none;
-}
-
-.achievements-panel[open],
-.rules[open] {
-  position: fixed;
-  z-index: 24;
-  top: 0;
-  bottom: 0;
-  left: var(--rail-width);
-  width: var(--drawer-width);
-  max-width: 100vw;
-  margin: 0;
-  overflow-y: auto;
-  border-radius: 0;
-  background: #0d0a23;
-}
-
-#settings-modal:not([hidden]) {
-  padding: 0 0 0 var(--rail-width);
-  place-items: stretch start;
-  background: rgba(2, 0, 12, 0.35);
-}
-
-#settings-modal:not([hidden]) .modal__panel {
-  width: var(--drawer-width);
-  max-width: 100vw;
-  height: 100dvh;
-  max-height: none;
-  overflow-y: auto;
-  border-radius: 0;
 }
 
 @media (max-width: 900px) {
@@ -1827,5 +1803,126 @@ h2 {
 
   .game-stage .topbar h1 {
     font-size: 1.8rem;
+  }
+}
+
+.game-stage .topbar,
+.game-stage .board-panel .panel__header,
+.game-stage .board-hint {
+  display: none;
+}
+
+.game-stage {
+  --board-max: min(680px, calc(100dvh - 190px));
+}
+
+.setup-new-game {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.app-shell[data-active-menu="play"] .layout {
+  display: flex;
+  height: auto;
+  min-height: 100%;
+  flex-direction: column;
+}
+
+.app-shell[data-active-menu="play"] .board-panel {
+  order: 1;
+  width: 100%;
+}
+
+.app-shell[data-active-menu="play"] .sidebar {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  order: 2;
+}
+
+.app-shell[data-active-menu="play"] .sidebar .log-panel {
+  order: 1;
+}
+
+.app-shell[data-active-menu="play"] .sidebar > section:not(.log-panel) {
+  order: 2;
+}
+
+.app-shell[data-active-menu="achievements"] .layout {
+  display: block;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+}
+
+.app-shell[data-active-menu="achievements"] .board-panel,
+.app-shell[data-active-menu="achievements"] .sidebar {
+  display: none;
+}
+
+.app-shell[data-active-menu="achievements"] .achievements-panel[open] {
+  position: static;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  overflow-y: auto;
+  border-radius: 0;
+  background: #080615;
+}
+
+.app-shell[data-active-menu="rules"] .layout {
+  display: none;
+}
+
+.app-shell[data-active-menu="rules"] .rules[open] {
+  position: static;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  overflow-y: auto;
+  border-radius: 0;
+  background: #080615;
+}
+
+.app-shell[data-active-menu="settings"] .game-stage {
+  visibility: hidden;
+}
+
+#settings-modal:not([hidden]) {
+  position: fixed;
+  inset: 0 0 0 var(--rail-width);
+  display: block;
+  padding: 0;
+  background: var(--bg);
+}
+
+#settings-modal:not([hidden]) .modal__panel {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  overflow-y: auto;
+  border: 1px solid var(--cyan);
+  border-radius: 0;
+}
+
+.app-shell[data-active-menu="achievements"] .achievements-panel[open],
+.app-shell[data-active-menu="rules"] .rules[open],
+#settings-modal:not([hidden]) .modal__panel {
+  box-shadow: inset 0 0 36px rgba(0, 246, 255, 0.06), 0 0 24px rgba(255, 43, 214, 0.12);
+}
+
+@media (max-width: 700px) {
+  .app-shell[data-active-menu="play"] .layout {
+    padding-inline: 8px;
+  }
+
+  .app-shell[data-active-menu="achievements"] .achievements-panel[open],
+  .app-shell[data-active-menu="rules"] .rules[open],
+  #settings-modal:not([hidden]) .modal__panel {
+    padding: 12px;
   }
 }
