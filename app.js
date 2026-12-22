@@ -451,6 +451,7 @@
       humanPlayerIndex = humanColor === 'red' ? 0 : 1;
       botPlayerIndex = 1 - humanPlayerIndex;
       game.state.rotateBoard = false;
+      game.state.rotation = humanColor === 'blue' ? 180 : 0;
       game.state.players[botPlayerIndex].name = 'Bot';
     } else {
       humanColor = 'red';
