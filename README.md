@@ -22,6 +22,8 @@ Nach dem erstmaligen Laden auf einem HTTPS-Hosting kann die Seite über den Brow
 
 Die Oberfläche hat eine neonfarbene linke Menüleiste mit **Spielen, Erfolge, Regeln und Einstellungen**. Erfolge, Regeln und Einstellungen füllen beim Öffnen den gesamten Inhaltsbereich. Im Spielmodus bleiben oben nur Namen, Leben, Würfel und Brett; Protokoll und weitere Controls stehen beim Herunterscrollen darunter.
 
+Innerhalb der Achievements sind **Bots und Belohnungen** sowie die Kategorien **Hintergrund, Effekte, +-Felder, Herz und Käse** als Browser-Tabs mit Tastatursteuerung umgesetzt.
+
 Achievements, Settings und Regeln werden erst beim Öffnen initialisiert. Geschlossene Menüs werden bei Spielupdates nicht neu gerendert; die Fortschrittsanzeige bleibt trotzdem aktuell. Das Rendering verzichtet auf aufwendige Backdrop-Blur-Effekte für eine stabilere Darstellung auf Handys.
 
 ## Feldaufbau

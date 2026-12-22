@@ -22,8 +22,13 @@
     achievementOverall: document.getElementById('achievement-overall'),
     achievementsMenu: document.getElementById('achievements-menu'),
     achievementsContent: document.getElementById('achievements-content'),
+    achievementTabBots: document.getElementById('achievement-tab-bots'),
+    achievementTabRewards: document.getElementById('achievement-tab-rewards'),
+    achievementBotsPanel: document.getElementById('achievement-bots-panel'),
+    achievementRewardsPanel: document.getElementById('achievement-rewards-panel'),
     botAchievements: document.getElementById('bot-achievements'),
     rewardCategories: document.getElementById('reward-categories'),
+    rewardPanel: document.getElementById('reward-panel'),
     rewardList: document.getElementById('reward-list'),
     rewardDetail: document.getElementById('reward-detail'),
     players: document.getElementById('players'),
@@ -82,6 +87,7 @@
   let botLevel = 1;
   let selectedBotId = 1;
   let winRecorded = false;
+  let activeAchievementTab = 'bots';
   let activeRewardCategory = 'playerEffect';
   let detailedRewardId = null;
   let achievementsInitialized = false;
@@ -310,6 +316,17 @@
     elements.achievementOverall.textContent = `${Achievements.getOverallPercent(achievementProgress)}%`;
   }
 
+  function showAchievementTab(tab) {
+    activeAchievementTab = tab === 'rewards' ? 'rewards' : 'bots';
+    const botsActive = activeAchievementTab === 'bots';
+    elements.achievementTabBots.classList.toggle('achievement-tab--active', botsActive);
+    elements.achievementTabRewards.classList.toggle('achievement-tab--active', !botsActive);
+    elements.achievementTabBots.setAttribute('aria-selected', String(botsActive));
+    elements.achievementTabRewards.setAttribute('aria-selected', String(!botsActive));
+    elements.achievementBotsPanel.hidden = !botsActive;
+    elements.achievementRewardsPanel.hidden = botsActive;
+  }
+
   function renderAchievements() {
     updateAchievementBadge();
     if (!achievementsInitialized || !elements.achievementsMenu.open) return;
@@ -346,6 +363,7 @@
     const detailedReward = Achievements.getRewardById(detailedRewardId);
     if (detailedReward) renderRewardDetail(detailedReward);
     else elements.rewardDetail.hidden = true;
+    showAchievementTab(activeAchievementTab);
   }
 
   function syncMenuState() {
@@ -411,24 +429,44 @@
     if (typeof elements.roll.focus === 'function') elements.roll.focus();
   }
 
+  function selectRewardCategory(category) {
+    activeRewardCategory = category;
+    detailedRewardId = null;
+    elements.rewardDetail.hidden = true;
+    renderRewardCategories();
+    renderRewardGrid();
+  }
+
   function renderRewardCategories() {
     elements.rewardCategories.replaceChildren();
     Achievements.CATEGORY_ORDER.forEach((category) => {
       const info = REWARD_CATEGORY_INFO[category];
       const active = activeRewardCategory === category;
       const button = makeElement('button', `reward-category${active ? ' reward-category--active' : ''}`, `${info.icon} ${t(info.label)}`);
+      button.id = `reward-tab-${category}`;
       button.type = 'button';
       button.setAttribute('role', 'tab');
       button.setAttribute('aria-selected', String(active));
-      button.addEventListener('click', () => {
-        activeRewardCategory = category;
-        detailedRewardId = null;
-        elements.rewardDetail.hidden = true;
-        renderRewardCategories();
-        renderRewardGrid();
+      button.setAttribute('aria-controls', 'reward-panel');
+      button.setAttribute('tabindex', active ? '0' : '-1');
+      button.addEventListener('click', () => selectRewardCategory(category));
+      button.addEventListener('keydown', (event) => {
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+        event.preventDefault();
+        const currentIndex = Achievements.CATEGORY_ORDER.indexOf(activeRewardCategory);
+        let nextIndex = currentIndex;
+        if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + Achievements.CATEGORY_ORDER.length) % Achievements.CATEGORY_ORDER.length;
+        if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % Achievements.CATEGORY_ORDER.length;
+        if (event.key === 'Home') nextIndex = 0;
+        if (event.key === 'End') nextIndex = Achievements.CATEGORY_ORDER.length - 1;
+        selectRewardCategory(Achievements.CATEGORY_ORDER[nextIndex]);
+        const nextButton = elements.rewardCategories.children[nextIndex];
+        if (nextButton && typeof nextButton.focus === 'function') nextButton.focus();
       });
       elements.rewardCategories.append(button);
     });
+    elements.rewardPanel.setAttribute('aria-labelledby', `reward-tab-${activeRewardCategory}`);
+    elements.rewardPanel.removeAttribute('aria-label');
   }
 
   function renderRewardGrid() {
@@ -1255,6 +1293,8 @@
   });
 
   elements.achievementsMenu.addEventListener('toggle', handleAchievementsToggle);
+  elements.achievementTabBots.addEventListener('click', () => showAchievementTab('bots'));
+  elements.achievementTabRewards.addEventListener('click', () => showAchievementTab('rewards'));
   elements.rulesMenu.addEventListener('toggle', handleRulesToggle);
   elements.menuPlay.addEventListener('click', showGame);
   elements.menuAchievements.addEventListener('click', () => toggleSideMenu(elements.achievementsMenu));

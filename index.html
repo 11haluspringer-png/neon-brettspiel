@@ -123,11 +123,21 @@
         </summary>
         <div id="achievements-content" class="achievements-content" hidden>
           <p class="hint" data-i18n="achievementHint">Defeat each bot 10 times as red and 10 times as blue to unlock the next bot.</p>
-          <div id="bot-achievements" class="bot-achievements"></div>
-          <h3 class="rewards-title" data-i18n="rewards">Rewards</h3>
-          <div id="reward-categories" class="reward-categories" role="tablist"></div>
-          <div id="reward-list" class="reward-grid"></div>
-          <div id="reward-detail" class="reward-detail" hidden></div>
+          <div class="achievement-tabs" role="tablist" aria-labelledby="achievements-title">
+            <button id="achievement-tab-bots" class="achievement-tab achievement-tab--active" type="button" role="tab" aria-selected="true" aria-controls="achievement-bots-panel" data-i18n="bots">Bots</button>
+            <button id="achievement-tab-rewards" class="achievement-tab" type="button" role="tab" aria-selected="false" aria-controls="achievement-rewards-panel" data-i18n="rewards">Rewards</button>
+          </div>
+          <div id="achievement-bots-panel" class="achievement-tab-panel" role="tabpanel" aria-labelledby="achievement-tab-bots">
+            <div id="bot-achievements" class="bot-achievements"></div>
+          </div>
+          <div id="achievement-rewards-panel" class="achievement-tab-panel" role="tabpanel" aria-labelledby="achievement-tab-rewards" hidden>
+            <h3 class="rewards-title" data-i18n="rewards">Rewards</h3>
+            <div id="reward-categories" class="reward-categories" role="tablist" aria-label="Reward categories"></div>
+            <div id="reward-panel" class="reward-tab-panel" role="tabpanel" aria-label="Rewards">
+              <div id="reward-list" class="reward-grid"></div>
+              <div id="reward-detail" class="reward-detail" hidden></div>
+            </div>
+          </div>
         </div>
       </details>
     </main>
