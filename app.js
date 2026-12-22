@@ -50,23 +50,23 @@
     return '·';
   }
 
-  function fieldLabel(field, index) {
-    if (field.type === 'start') return 'START';
+  function fieldLabel(field) {
+    if (field.type === 'start') return field.startPlayer === 0 ? 'START ROT' : 'START BLAU';
     if (field.type === 'heart') return 'HERZ';
     if (field.type === 'cheese') return 'KÄSE';
-    if (field.type === 'plus') return field.armed ? 'SPÄTER' : '+ FELD';
-    return `#${index + 1}`;
+    if (field.type === 'plus') return field.armed ? 'SPÄTER' : '+';
+    return '';
   }
 
-  function fieldTitle(field, index) {
+  function fieldTitle(field) {
     const names = {
-      start: 'Start',
-      normal: 'Neutrales Feld',
+      start: field.startPlayer === 0 ? 'Start rot' : 'Start blau',
+      normal: 'Normales Feld',
       heart: 'Herzfeld',
       cheese: 'Käsefeld',
       plus: 'Plusfeld'
     };
-    let title = `Feld ${index + 1}: ${names[field.type]}`;
+    let title = `Reihe ${field.row + 1}, Position ${field.col + 1}: ${names[field.type]}`;
     if (field.type === 'plus' && field.armed) {
       title += ` · wirkt später als ${field.armed === 'heart' ? 'Herz' : 'Käse'}`;
     }
@@ -79,11 +79,10 @@
     elements.rotor.replaceChildren();
 
     fields.forEach((field, index) => {
-      const angle = (-90 + index * (360 / fields.length)) * (Math.PI / 180);
-      const fieldElement = makeElement('div', `field field--${field.type}`);
-      fieldElement.style.left = `${50 + 44 * Math.cos(angle)}%`;
-      fieldElement.style.top = `${50 + 44 * Math.sin(angle)}%`;
-      fieldElement.title = fieldTitle(field, index);
+      const fieldElement = makeElement('div', `field field--hex field--${field.type}`);
+      fieldElement.style.left = `${field.x}%`;
+      fieldElement.style.top = `${field.y}%`;
+      fieldElement.title = fieldTitle(field);
 
       if (field.armed) {
         fieldElement.classList.add(`field--armed-${field.armed}`);
@@ -104,7 +103,7 @@
 
       fieldElement.append(
         makeElement('span', 'field__icon', fieldIcon(field)),
-        makeElement('span', 'field__label', fieldLabel(field, index)),
+        makeElement('span', 'field__label', fieldLabel(field)),
         tokens
       );
       elements.rotor.append(fieldElement);
@@ -334,7 +333,7 @@
       sources.forEach((index) => {
         const option = document.createElement('option');
         option.value = String(index);
-        option.textContent = `Feld ${index + 1}`;
+        option.textContent = `Reihe ${game.state.fields[index].row + 1}, Position ${game.state.fields[index].col + 1} · Käsefeld`;
         sourceSelect.append(option);
       });
       sourceLabel.append(sourceSelect);
@@ -349,7 +348,7 @@
         targets.forEach((index) => {
           const option = document.createElement('option');
           option.value = String(index);
-          option.textContent = `Feld ${index + 1}${game.state.fields[index].type === 'heart' ? ' · Herzfeld' : ''}`;
+          option.textContent = `Reihe ${game.state.fields[index].row + 1}, Position ${game.state.fields[index].col + 1} · ${game.state.fields[index].type === 'heart' ? 'Herzfeld' : 'Normales Feld'}`;
           targetSelect.append(option);
         });
         if (confirmButton) {

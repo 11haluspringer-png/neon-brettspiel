@@ -10,29 +10,47 @@
   const START_LIVES = 3;
   const MAX_LIVES = 6;
   const MAX_EXTRA_HEARTS = MAX_LIVES - START_LIVES;
+  const BOARD_WIDTH = 522;
+  const BOARD_HEIGHT = 389;
+  const ROW_Y = [37, 89, 140, 194, 246, 298, 350];
+  const ROW_X = [
+    [103, 209, 314, 416],
+    [158, 264, 365],
+    [106, 209, 313, 416],
+    [55, 158, 262, 364, 468],
+    [106, 210, 314, 416],
+    [158, 262, 365],
+    [106, 208, 314, 416]
+  ];
 
   const TRACK_LAYOUT = [
-    { type: 'start' },
-    { type: 'normal' },
-    { type: 'heart' },
-    { type: 'normal' },
-    { type: 'cheese' },
-    { type: 'plus' },
-    { type: 'normal' },
-    { type: 'heart' },
-    { type: 'normal' },
-    { type: 'cheese' },
-    { type: 'plus' },
-    { type: 'heart' },
-    { type: 'normal' },
-    { type: 'cheese' },
-    { type: 'plus' },
-    { type: 'heart' },
-    { type: 'normal' },
-    { type: 'cheese' },
-    { type: 'normal' },
-    { type: 'normal' },
-    { type: 'normal' }
+    { id: 'r6_c1', row: 6, col: 1, type: 'start', startPlayer: 0 },
+    { id: 'r6_c0', row: 6, col: 0, type: 'plus' },
+    { id: 'r5_c0', row: 5, col: 0, type: 'normal' },
+    { id: 'r4_c0', row: 4, col: 0, type: 'normal' },
+    { id: 'r3_c0', row: 3, col: 0, type: 'plus' },
+    { id: 'r2_c0', row: 2, col: 0, type: 'normal' },
+    { id: 'r3_c1', row: 3, col: 1, type: 'normal' },
+    { id: 'r4_c1', row: 4, col: 1, type: 'normal' },
+    { id: 'r5_c1', row: 5, col: 1, type: 'cheese' },
+    { id: 'r4_c2', row: 4, col: 2, type: 'normal' },
+    { id: 'r3_c2', row: 3, col: 2, type: 'heart' },
+    { id: 'r2_c1', row: 2, col: 1, type: 'normal' },
+    { id: 'r1_c0', row: 1, col: 0, type: 'normal' },
+    { id: 'r0_c0', row: 0, col: 0, type: 'cheese' },
+    { id: 'r0_c1', row: 0, col: 1, type: 'heart' },
+    { id: 'r0_c2', row: 0, col: 2, type: 'start', startPlayer: 1 },
+    { id: 'r0_c3', row: 0, col: 3, type: 'plus' },
+    { id: 'r1_c2', row: 1, col: 2, type: 'normal' },
+    { id: 'r1_c1', row: 1, col: 1, type: 'cheese' },
+    { id: 'r2_c2', row: 2, col: 2, type: 'normal' },
+    { id: 'r2_c3', row: 2, col: 3, type: 'normal' },
+    { id: 'r3_c3', row: 3, col: 3, type: 'normal' },
+    { id: 'r3_c4', row: 3, col: 4, type: 'plus' },
+    { id: 'r4_c3', row: 4, col: 3, type: 'normal' },
+    { id: 'r5_c2', row: 5, col: 2, type: 'normal' },
+    { id: 'r6_c3', row: 6, col: 3, type: 'cheese' },
+    { id: 'r6_c2', row: 6, col: 2, type: 'heart' }
   ];
 
   class NeonGame {
@@ -42,15 +60,36 @@
     }
 
     createState() {
+      const startPositions = [0, 1].map((playerId) =>
+        TRACK_LAYOUT.findIndex((field) => field.startPlayer === playerId)
+      );
+      const fields = TRACK_LAYOUT.map((field, index) => ({
+        ...field,
+        index,
+        x: (ROW_X[field.row][field.col] / BOARD_WIDTH) * 100,
+        y: (ROW_Y[field.row] / BOARD_HEIGHT) * 100,
+        armed: null
+      }));
+
       return {
-        fields: TRACK_LAYOUT.map((field, index) => ({
-          ...field,
-          index,
-          armed: null
-        })),
+        fields,
         players: [
-          { id: 0, name: 'Greg', color: 'red', lives: START_LIVES, position: 0 },
-          { id: 1, name: 'Rupert', color: 'blue', lives: START_LIVES, position: 0 }
+          {
+            id: 0,
+            name: 'Greg',
+            color: 'red',
+            lives: START_LIVES,
+            position: startPositions[0],
+            startPosition: startPositions[0]
+          },
+          {
+            id: 1,
+            name: 'Rupert',
+            color: 'blue',
+            lives: START_LIVES,
+            position: startPositions[1],
+            startPosition: startPositions[1]
+          }
         ],
         activePlayer: 0,
         rotation: 0,
@@ -207,8 +246,8 @@
 
     applyCheese(player) {
       player.lives = Math.max(0, player.lives - 1);
-      player.position = 0;
-      this.addLog(`${player.name} landet auf Käse, verliert ein Leben und kehrt zum Start zurück.`);
+      player.position = player.startPosition;
+      this.addLog(`${player.name} landet auf Käse, verliert ein Leben und kehrt zu seinem Start zurück.`);
 
       if (player.lives === 0) {
         this.state.phase = 'gameover';
@@ -328,7 +367,9 @@
       target.type = 'cheese';
       target.armed = null;
 
-      this.addLog(`Käsefeld von Feld ${sourceIndex + 1} nach Feld ${targetIndex + 1} versetzt.`);
+      this.addLog(
+        `Käsefeld von Reihe ${source.row + 1}, Position ${source.col + 1} nach Reihe ${target.row + 1}, Position ${target.col + 1} versetzt.`
+      );
       this.state.pendingAction = null;
       this.state.pendingTriple = false;
       this.finishTurn();
