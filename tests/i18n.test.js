@@ -76,6 +76,14 @@ test('the HTML contains all language options and flag icons', () => {
   assert.equal((html.match(/class="profile-file-input"/g) || []).length, 2);
 });
 
+test('the die is a pip-based button beside the board', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /<div class="board-stage">/);
+  assert.match(html, /<button id="roll" class="dice-roll"/);
+  assert.match(html, /<span id="dice" class="dice"/);
+  assert.ok(!html.includes('data-i18n="roll">Roll 1 die</button>'));
+});
+
 test('game logs and errors use the active translator and retain retranslation keys', () => {
   const game = new NeonGame({
     t: (key, vars) => i18n.t('de', key, vars),

@@ -517,13 +517,26 @@
     });
   }
 
+  const DICE_PIPS = {
+    1: [4],
+    2: [0, 8],
+    3: [0, 4, 8],
+    4: [0, 2, 6, 8],
+    5: [0, 2, 4, 6, 8],
+    6: [0, 2, 3, 5, 6, 8]
+  };
+
   function renderDice() {
+    const value = game.state.dice[0] || 6;
+    const direction = game.state.dice.length ? DIRECTIONS[value] : null;
+    const visiblePips = DICE_PIPS[value] || DICE_PIPS[6];
     elements.dice.replaceChildren();
-    const dice = game.state.dice.length ? game.state.dice : [null];
-    dice.forEach((value) => {
-      const direction = value ? DIRECTIONS[value] : null;
-      elements.dice.append(makeElement('span', 'die', direction ? `${value} ${direction.arrow}` : '–'));
-    });
+    elements.dice.dataset.direction = direction ? direction.arrow : '';
+    elements.dice.classList.toggle('dice--empty', !game.state.dice.length);
+    for (let index = 0; index < 9; index += 1) {
+      const visible = visiblePips.includes(index);
+      elements.dice.append(makeElement('span', `dice__pip${visible ? ' dice__pip--visible' : ''}`));
+    }
   }
 
   function renderStatus() {

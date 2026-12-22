@@ -33,11 +33,16 @@
           <span id="rotation-badge" class="badge">0°</span>
         </div>
         <div id="lives-top" class="lives-banner lives-banner--top"></div>
-        <div class="board" id="board">
-          <div class="board__rotor" id="board-rotor"></div>
-          <div class="board__center">
-            <span id="board-turn">Greg is on turn</span>
-            <small id="board-rotation">Rotation 0°</small>
+        <div class="board-stage">
+          <button id="roll" class="dice-roll" type="button" aria-label="Roll die" data-i18n-aria-label="roll">
+            <span id="dice" class="dice" aria-hidden="true"></span>
+          </button>
+          <div class="board" id="board">
+            <div class="board__rotor" id="board-rotor"></div>
+            <div class="board__center">
+              <span id="board-turn">Greg is on turn</span>
+              <small id="board-rotation">Rotation 0°</small>
+            </div>
           </div>
         </div>
         <p class="board-hint" data-i18n="boardHint">27 hexagonal fields · roll a direction and wrap at the edges</p>
@@ -87,14 +92,12 @@
             <h2 id="turn-title" data-i18n="turn">Turn</h2>
             <span id="turn-number" class="badge badge--lime">Turn 1</span>
           </div>
-          <div id="dice" class="dice" aria-label="Die" data-i18n-aria-label="dice"></div>
           <p id="status" class="status"></p>
           <div class="actions">
-            <button id="roll" class="button button--primary" type="button" data-i18n="roll">Roll 1 die</button>
             <button id="skip-cheese" class="button button--ghost" type="button" data-i18n="skipCheese" hidden>Skip cheese selection</button>
             <button id="reset-cheese" class="button button--ghost" type="button" data-i18n="resetSelection" hidden>Reset selection</button>
           </div>
-          <p class="hint" data-i18n="turnHint">Per turn: roll 1 die and move 1 field. You can turn board rotation on or off for each mode in Settings.</p>
+          <p class="hint" data-i18n="turnHint">Per turn: roll 1 die and move 1 field in the shown direction (1 ↖, 2 ↗, 3 →, 4 ↘, 5 ↙, 6 ←). At an edge, continue on the opposite side. Board rotation can be set per mode in Settings.</p>
         </section>
 
         <section class="panel log-panel" aria-labelledby="log-title">
