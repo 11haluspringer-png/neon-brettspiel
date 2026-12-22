@@ -24,6 +24,8 @@ Das Brett hat 27 sechseckige Felder in einem regelmäßigen Bienenwabenmuster mi
 
 Der Track ist geschlossen. Wenn ein Zug über das letzte Feld hinausgeht, erscheint die Figur auf der anderen Seite.
 
+Die hellblauen Linien verlaufen nur zwischen den Hexagons, niemals innerhalb eines Feldes. Spielerfiguren stehen mittig und vergrößert auf ihrem Feld.
+
 ## Regeln
 
 - Greg startet auf Start rot, Rupert auf Start blau. Namen können während des Spiels editiert werden.

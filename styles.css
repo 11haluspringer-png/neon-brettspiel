@@ -199,7 +199,7 @@ h2 {
 }
 
 .board__line {
-  stroke: rgba(0, 246, 255, 0.45);
+  stroke: rgba(0, 246, 255, 0.6);
   stroke-width: 1.5;
   vector-effect: non-scaling-stroke;
 }
@@ -210,7 +210,7 @@ h2 {
   display: flex;
   width: 18.5%;
   height: 17.1%;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%) scale(0.9);
   flex-direction: column;
   align-items: center;
   justify-content: center;
@@ -234,29 +234,30 @@ h2 {
 
 .field--start {
   color: var(--cyan);
-  background: rgba(0, 246, 255, 0.16);
+  background: #0b2530;
   filter: drop-shadow(0 0 6px rgba(0, 246, 255, 0.45));
 }
 
 .field--heart {
   color: var(--magenta);
-  background: rgba(255, 43, 214, 0.14);
+  background: #2a0b26;
   filter: drop-shadow(0 0 6px rgba(255, 43, 214, 0.4));
 }
 
 .field--cheese {
   color: var(--lime);
-  background: rgba(183, 255, 42, 0.14);
+  background: #1d2608;
   filter: drop-shadow(0 0 6px rgba(183, 255, 42, 0.4));
 }
 
 .field--plus {
   color: var(--cyan);
-  background: rgba(0, 246, 255, 0.1);
+  background: #0b2530;
   filter: drop-shadow(0 0 5px rgba(0, 246, 255, 0.35));
 }
 
 .field--normal {
+  background: #0d0a23;
   filter: drop-shadow(0 0 4px rgba(167, 160, 200, 0.25));
 }
 
@@ -284,19 +285,22 @@ h2 {
 
 .field__tokens {
   position: absolute;
-  bottom: 4px;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
   display: flex;
-  gap: 2px;
+  gap: 4px;
+  transform: translate(-50%, -50%);
 }
 
 .token {
   display: grid;
-  width: 20px;
-  height: 20px;
+  width: 32px;
+  height: 32px;
   place-items: center;
   border: 2px solid var(--bg);
   border-radius: 50%;
-  font-size: 0.65rem;
+  font-size: 0.8rem;
   font-weight: 900;
 }
 
@@ -651,9 +655,9 @@ h2 {
   }
 
   .token {
-    width: 16px;
-    height: 16px;
-    font-size: 0.55rem;
+    width: 24px;
+    height: 24px;
+    font-size: 0.7rem;
   }
 
   .die {

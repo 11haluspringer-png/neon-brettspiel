@@ -105,6 +105,7 @@
         lines.append(line);
       });
     });
+    elements.rotor.append(lines);
 
     fields.forEach((field, index) => {
       const fieldElement = makeElement('div', `field field--hex field--${field.type}`);
@@ -141,7 +142,6 @@
       fieldElement.append(content);
       elements.rotor.append(fieldElement);
     });
-    elements.rotor.append(lines);
 
     elements.rotationBadge.textContent = `${game.state.rotation}°`;
     elements.boardRotation.textContent = `Drehung ${game.state.rotation}°`;
