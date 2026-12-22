@@ -4,6 +4,7 @@
   const { NeonGame, MAX_LIVES, START_LIVES, MAX_EXTRA_HEARTS } = window.NeonGame;
   const { choosePlusChoice, chooseCheeseMove } = window.NeonBot;
   const { DEFAULT_SETTINGS, normalizeSettings, shouldRotate, normalizeProfilePictures } = window.NeonSettings;
+  const i18n = window.NeonI18n;
   const game = new NeonGame();
   const elements = {
     rotor: document.getElementById('board-rotor'),
@@ -28,6 +29,8 @@
     settingsReset: document.getElementById('reset-settings'),
     textSizeSelect: document.getElementById('setting-text-size'),
     uiSizeSelect: document.getElementById('setting-ui-size'),
+    languageSelect: document.getElementById('setting-language'),
+    languageFlag: document.getElementById('language-flag'),
     rotatePvpInput: document.getElementById('setting-rotate-pvp'),
     rotateBotInput: document.getElementById('setting-rotate-bot'),
     highlightCheeseInput: document.getElementById('setting-highlight-cheese'),
@@ -64,8 +67,13 @@
   const PROFILE_STORAGE_KEY = 'hexwander-profile-pictures-v1';
   const MAX_PROFILE_IMAGE_BYTES = 1024 * 1024;
   let settings = loadSettings();
+  game.setTranslator((key, vars) => i18n.t(settings.language, key, vars));
   let profilePictures = loadProfilePictures();
   let playerNameDrafts = game.state.players.map((player) => player.name);
+
+  function t(key, vars) {
+    return i18n.t(settings.language, key, vars);
+  }
 
   function makeElement(tag, className, text) {
     const element = document.createElement(tag);
@@ -116,6 +124,14 @@
   function applySettings() {
     document.documentElement.dataset.textSize = settings.textSize;
     document.documentElement.dataset.uiSize = settings.uiSize;
+    document.documentElement.lang = settings.language;
+    document.documentElement.dir = settings.language === 'ar' ? 'rtl' : 'ltr';
+    i18n.applyTranslations(document, settings.language);
+    elements.languageFlag.textContent = i18n.getLanguage(settings.language).flag;
+    if (botMode) {
+      game.state.players[botPlayerIndex].name = t('botName');
+      playerNameDrafts[botPlayerIndex] = game.state.players[botPlayerIndex].name;
+    }
     game.state.rotateBoard = shouldRotate(botMode ? 'bot' : 'pvp', settings);
   }
 
@@ -138,6 +154,8 @@
   function syncSettingsControls() {
     elements.textSizeSelect.value = settings.textSize;
     elements.uiSizeSelect.value = settings.uiSize;
+    elements.languageSelect.value = settings.language;
+    elements.languageFlag.textContent = i18n.getLanguage(settings.language).flag;
     elements.rotatePvpInput.checked = settings.rotatePvp;
     elements.rotateBotInput.checked = settings.rotateBot;
     elements.highlightCheeseInput.checked = settings.highlightCheese;
@@ -154,17 +172,23 @@
   }
 
   function handleSettingsChange() {
+    const previousLanguage = settings.language;
     settings = normalizeSettings({
       textSize: elements.textSizeSelect.value,
       uiSize: elements.uiSizeSelect.value,
+      language: elements.languageSelect.value,
       rotatePvp: elements.rotatePvpInput.checked,
       rotateBot: elements.rotateBotInput.checked,
       highlightCheese: elements.highlightCheeseInput.checked
     });
     applySettings();
-    renderBoard();
+    if (previousLanguage !== settings.language) {
+      renderAll();
+    } else {
+      renderBoard();
+    }
     if (!persistSettings()) {
-      showToast('Einstellungen konnten nicht dauerhaft gespeichert werden.');
+      showToast(t('settingsSaveError'));
     }
   }
 
@@ -172,8 +196,8 @@
     settings = normalizeSettings(DEFAULT_SETTINGS);
     applySettings();
     syncSettingsControls();
-    renderBoard();
-    showToast(persistSettings() ? 'Einstellungen zurückgesetzt.' : 'Einstellungen nur für diese Sitzung zurückgesetzt.');
+    renderAll();
+    showToast(persistSettings() ? t('settingsReset') : t('settingsResetSession'));
   }
 
   function refreshProfilePictures() {
@@ -188,12 +212,12 @@
     if (!file) return;
     const allowedTypes = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'];
     if (!allowedTypes.includes(file.type)) {
-      showToast('Bitte PNG, JPEG, GIF oder WebP verwenden.');
+      showToast(t('profileTypeError'));
       event.target.value = '';
       return;
     }
     if (file.size > MAX_PROFILE_IMAGE_BYTES) {
-      showToast('Das Profilbild darf höchstens 1 MB groß sein.');
+      showToast(t('profileSizeError'));
       event.target.value = '';
       return;
     }
@@ -202,15 +226,15 @@
     reader.addEventListener('load', () => {
       const [picture] = normalizeProfilePictures([reader.result]);
       if (!picture) {
-        showToast('Das Bild konnte nicht gelesen werden.');
+        showToast(t('profileReadError'));
         return;
       }
       profilePictures[index] = picture;
       const stored = persistProfilePictures();
       refreshProfilePictures();
-      showToast(stored ? 'Profilbild gespeichert.' : 'Profilbild nur für diese Sitzung gespeichert.');
+      showToast(stored ? t('profileSaved') : t('profileSavedSession'));
     });
-    reader.addEventListener('error', () => showToast('Das Bild konnte nicht gelesen werden.'));
+    reader.addEventListener('error', () => showToast(t('profileReadError')));
     reader.readAsDataURL(file);
     event.target.value = '';
   }
@@ -220,7 +244,7 @@
     const stored = persistProfilePictures();
     elements.profileInputs[index].value = '';
     refreshProfilePictures();
-    showToast(stored ? 'Profilbild entfernt.' : 'Profilbild nur für diese Sitzung entfernt.');
+    showToast(stored ? t('profileRemoved') : t('profileRemovedSession'));
   }
 
   function fieldIcon(field) {
@@ -236,24 +260,28 @@
   }
 
   function fieldLabel(field) {
-    if (field.type === 'start') return field.startPlayer === 0 ? 'START ROT' : 'START BLAU';
-    if (field.type === 'heart') return 'HERZ';
-    if (field.type === 'cheese') return 'KÄSE';
-    if (field.type === 'plus') return field.armed ? 'SPÄTER' : '+';
+    if (field.type === 'start') return t(field.startPlayer === 0 ? 'startRed' : 'startBlue');
+    if (field.type === 'heart') return t('heart');
+    if (field.type === 'cheese') return t('cheese');
+    if (field.type === 'plus') return field.armed ? t('later') : '+';
     return '';
   }
 
   function fieldTitle(field) {
     const names = {
-      start: field.startPlayer === 0 ? 'Start rot' : 'Start blau',
-      normal: 'Normales Feld',
-      heart: 'Herzfeld',
-      cheese: 'Käsefeld',
-      plus: 'Plusfeld'
+      start: t(field.startPlayer === 0 ? 'startRedTitle' : 'startBlueTitle'),
+      normal: t('normalField'),
+      heart: t('heartField'),
+      cheese: t('cheeseField'),
+      plus: t('plusField')
     };
-    let title = `Reihe ${field.row + 1}, Position ${field.col + 1}: ${names[field.type]}`;
+    let title = t('fieldTitle', {
+      row: field.row + 1,
+      column: field.col + 1,
+      type: names[field.type]
+    });
     if (field.type === 'plus' && field.armed) {
-      title += ` · wirkt später als ${field.armed === 'heart' ? 'Herz' : 'Käse'}`;
+      title += t('fieldArmedTitle', { type: t(field.armed === 'heart' ? 'heartField' : 'cheeseField') });
     }
     return title;
   }
@@ -328,11 +356,11 @@
     });
 
     elements.rotationBadge.textContent = `${displayRotation}°`;
-    elements.boardRotation.textContent = `Drehung ${displayRotation}°`;
+    elements.boardRotation.textContent = t('rotationValue', { degrees: displayRotation });
     elements.boardTurn.textContent =
       game.state.phase === 'gameover'
-        ? `${game.state.players[game.state.winner].name} gewinnt`
-        : `${game.activePlayer.name} ist am Zug`;
+        ? t('winnerText', { name: game.state.players[game.state.winner].name })
+        : t('playerTurnText', { name: game.activePlayer.name });
   }
 
   function renderLivesBanner(container, player, playerIndex, isActive, large = false) {
@@ -423,32 +451,32 @@
       if (isBotPlayer) {
         input.disabled = true;
       }
-      input.setAttribute('aria-label', `Name von Spieler ${index + 1}`);
+      input.setAttribute('aria-label', t('playerNameLabel', { number: index + 1 }));
       input.addEventListener('input', () => {
         playerNameDrafts[index] = input.value;
       });
-      const saveNameButton = makeElement('button', 'button button--ghost button--small player-name-save', 'Name speichern');
+      const saveNameButton = makeElement('button', 'button button--ghost button--small player-name-save', t('saveName'));
       saveNameButton.type = 'button';
       saveNameButton.disabled = isBotPlayer;
-      saveNameButton.setAttribute('aria-label', `Name von Spieler ${index + 1} speichern`);
+      saveNameButton.setAttribute('aria-label', t('saveNameLabel', { number: index + 1 }));
       saveNameButton.addEventListener('click', () => {
         const previousName = player.name;
         if (!game.setPlayerName(index, input.value)) {
-          showToast('Der Name darf nicht leer sein.');
+          showToast(t('nameEmptyError'));
           playerNameDrafts[index] = previousName;
           input.value = previousName;
           return;
         }
         playerNameDrafts[index] = game.state.players[index].name;
-        game.addLog(`${previousName} heißt jetzt ${game.state.players[index].name}.`);
+        game.addLog('nameChanged', { previousName, name: game.state.players[index].name });
         renderAll();
-        showToast('Name gespeichert.');
+        showToast(t('nameSaved'));
       });
       const picture = profilePictures[index];
       if (picture) {
         const avatar = makeElement('img', 'player-avatar');
         avatar.src = picture;
-        avatar.alt = `Profilbild von ${player.name}`;
+        avatar.alt = t('profileAlt', { name: player.name });
         top.append(avatar);
       } else {
         top.append(makeElement('span', 'player-dot'));
@@ -456,7 +484,7 @@
       top.append(input);
 
       const hearts = makeElement('div', 'hearts');
-      hearts.setAttribute('aria-label', `${player.lives} von ${MAX_LIVES} Leben`);
+      hearts.setAttribute('aria-label', t('livesLabel', { lives: player.lives, max: MAX_LIVES }));
       for (let heartIndex = 0; heartIndex < MAX_LIVES; heartIndex += 1) {
         const heart = makeElement('span', 'heart', '♥');
         if (heartIndex < player.lives) {
@@ -472,7 +500,13 @@
       const meta = makeElement(
         'p',
         'player-meta',
-        `${player.lives}/${MAX_LIVES} Leben · ${extraHearts}/${MAX_EXTRA_HEARTS} Extra-Herzen${game.state.activePlayer === index && game.state.phase === 'playing' ? ' · am Zug' : ''}`
+        t('playerMeta', {
+          lives: player.lives,
+          max: MAX_LIVES,
+          extra: extraHearts,
+          maxExtra: MAX_EXTRA_HEARTS,
+          active: game.state.activePlayer === index && game.state.phase === 'playing' ? t('activeSuffix') : ''
+        })
       );
 
       card.append(top, saveNameButton, hearts, meta);
@@ -489,31 +523,33 @@
   }
 
   function renderStatus() {
-    elements.turnNumber.textContent = `Zug ${game.state.turn}`;
+    elements.turnNumber.textContent = t('turnNumber', { number: game.state.turn });
     if (game.state.phase === 'gameover') {
-      elements.status.textContent = `${game.state.players[game.state.winner].name} hat gewonnen.`;
+      elements.status.textContent = t('gameWinnerStatus', { name: game.state.players[game.state.winner].name });
       return;
     }
     if (game.state.pendingAction === 'plus') {
-      elements.status.textContent = '+-Feld: Käse oder Herz wählen.';
+      elements.status.textContent = t('plusChoiceStatus');
       return;
     }
     if (game.state.pendingAction === 'cheese') {
       if (cheeseAnimating) {
-        elements.status.textContent = 'Käse wird bewegt…';
+        elements.status.textContent = t('cheeseMoving');
       } else if (cheeseSourceIndex === null) {
-        elements.status.textContent = 'Käsefeld anklicken.';
+        elements.status.textContent = t('clickCheese');
       } else {
-        elements.status.textContent = 'Leeres Feld anklicken.';
+        elements.status.textContent = t('clickEmpty');
       }
       return;
     }
-    elements.status.textContent = `${game.activePlayer.name} ist am Zug.`;
+    elements.status.textContent = t('playerTurnStatus', { name: game.activePlayer.name });
   }
 
   function renderLog() {
     elements.log.replaceChildren();
-    game.state.log.forEach((message) => {
+    const entries = game.state.logEntries || game.state.log.map((message) => ({ message }));
+    entries.forEach((entry) => {
+      const message = entry.key ? t(entry.key, entry.vars) : entry.message;
       elements.log.append(makeElement('li', '', message));
     });
   }
@@ -614,7 +650,7 @@
       botPlayerIndex = 1 - humanPlayerIndex;
       game.state.rotateBoard = shouldRotate('bot', settings);
       game.state.rotation = humanColor === 'blue' ? 180 : 0;
-      game.state.players[botPlayerIndex].name = 'Bot';
+      game.state.players[botPlayerIndex].name = t('botName');
     } else {
       humanColor = 'red';
       humanPlayerIndex = 0;
@@ -626,7 +662,11 @@
     closeModal();
     closeSettings();
     renderAll();
-    showToast(botMode ? `Bot-Level ${botLevel}: Du bist ${humanColor}` : '2-Spieler-Modus');
+    showToast(
+      botMode
+        ? t('botStartToast', { level: botLevel, color: t(humanColor === 'red' ? 'redColor' : 'blueColor') })
+        : t('pvpStartToast')
+    );
   }
 
   function renderAll(displayRotation) {
@@ -713,22 +753,22 @@
 
   function openPlusModal() {
     openModal({
-      kicker: '+-Feld',
-      title: 'Was wird daraus?',
-      description: 'Die Wahl wirkt erst, wenn jemand dieses Feld später erneut betritt.',
+      kicker: t('plusModalKicker'),
+      title: t('plusModalTitle'),
+      description: t('plusModalDescription'),
       actions: [
         {
-          label: 'Käsefeld',
+          label: t('cheeseField'),
           style: 'button--secondary',
           onClick: () => completePlusAction(() => game.armPlus('cheese'))
         },
         {
-          label: 'Herzfeld',
+          label: t('heartField'),
           style: 'button--primary',
           onClick: () => completePlusAction(() => game.armPlus('heart'))
         },
         {
-          label: 'Abbrechen',
+          label: t('cancel'),
           onClick: () => completePlusAction(() => game.skipPlus())
         }
       ]
@@ -780,17 +820,17 @@
   function showGameOver() {
     const winner = game.state.players[game.state.winner];
     openModal({
-      kicker: 'Spiel beendet',
-      title: `${winner.name} gewinnt!`,
-      description: 'Der andere Spieler hat alle Leben verloren.',
+      kicker: t('gameOverKicker'),
+      title: t('gameOverTitle', { name: winner.name }),
+      description: t('gameOverDescription'),
       actions: [
         {
-          label: 'Nochmal spielen',
+          label: t('playAgain'),
           style: 'button--primary',
           onClick: () => startNewGame()
         },
         {
-          label: 'Board ansehen',
+          label: t('viewBoard'),
           onClick: closeModal
         }
       ]
@@ -836,7 +876,7 @@
   });
 
   elements.newGame.addEventListener('click', () => {
-    if (!window.confirm('Neues Spiel starten?')) {
+    if (!window.confirm(t('newGameConfirm'))) {
       return;
     }
     startNewGame();
@@ -852,7 +892,7 @@
   elements.settingsClose.addEventListener('click', closeSettings);
   elements.settingsDone.addEventListener('click', closeSettings);
   elements.settingsReset.addEventListener('click', resetSettings);
-  [elements.textSizeSelect, elements.uiSizeSelect, elements.rotatePvpInput, elements.rotateBotInput, elements.highlightCheeseInput]
+  [elements.textSizeSelect, elements.uiSizeSelect, elements.languageSelect, elements.rotatePvpInput, elements.rotateBotInput, elements.highlightCheeseInput]
     .forEach((control) => control.addEventListener('change', handleSettingsChange));
   elements.profileInputs.forEach((input, index) => {
     input.addEventListener('change', (event) => handleProfileUpload(index, event));

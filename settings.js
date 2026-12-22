@@ -10,10 +10,12 @@
   const DEFAULT_SETTINGS = Object.freeze({
     textSize: 'medium',
     uiSize: 'normal',
+    language: 'en',
     rotatePvp: true,
     rotateBot: false,
     highlightCheese: true
   });
+  const LANGUAGE_CODES = ['de', 'en', 'ru', 'es', 'it', 'fr', 'pt', 'sk', 'zh', 'ja', 'ar'];
   const TEXT_SIZES = ['small', 'medium', 'large'];
   const UI_SIZES = ['compact', 'normal', 'large'];
   const PROFILE_IMAGE_PATTERN = /^data:image\/(?:png|jpeg|gif|webp);base64,/i;
@@ -23,6 +25,7 @@
     return {
       textSize: TEXT_SIZES.includes(source.textSize) ? source.textSize : DEFAULT_SETTINGS.textSize,
       uiSize: UI_SIZES.includes(source.uiSize) ? source.uiSize : DEFAULT_SETTINGS.uiSize,
+      language: LANGUAGE_CODES.includes(source.language) ? source.language : DEFAULT_SETTINGS.language,
       rotatePvp: typeof source.rotatePvp === 'boolean' ? source.rotatePvp : DEFAULT_SETTINGS.rotatePvp,
       rotateBot: typeof source.rotateBot === 'boolean' ? source.rotateBot : DEFAULT_SETTINGS.rotateBot,
       highlightCheese: typeof source.highlightCheese === 'boolean'

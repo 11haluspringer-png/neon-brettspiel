@@ -12,6 +12,7 @@ test('settings defaults preserve the existing game behavior', () => {
   assert.equal(DEFAULT_SETTINGS.rotatePvp, true);
   assert.equal(DEFAULT_SETTINGS.rotateBot, false);
   assert.equal(DEFAULT_SETTINGS.highlightCheese, true);
+  assert.equal(DEFAULT_SETTINGS.language, 'en');
 });
 
 test('invalid stored settings fall back to safe defaults', () => {
@@ -27,8 +28,10 @@ test('valid settings are retained', () => {
     uiSize: 'compact',
     rotatePvp: false,
     rotateBot: true,
-    highlightCheese: false
+    highlightCheese: false,
+    language: 'ja'
   });
+  assert.equal(settings.language, 'ja');
   assert.equal(settings.textSize, 'large');
   assert.equal(settings.uiSize, 'compact');
   assert.equal(settings.rotatePvp, false);

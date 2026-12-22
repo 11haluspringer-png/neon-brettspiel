@@ -1,10 +1,11 @@
 (function (root, factory) {
-  const api = factory();
+  const i18n = root.NeonI18n || (typeof module === 'object' && module.exports ? require('./i18n.js') : null);
+  const api = factory(i18n);
   if (typeof module === 'object' && module.exports) {
     module.exports = api;
   }
   root.NeonGame = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (i18n) {
   'use strict';
 
   const START_LIVES = 3;
@@ -62,7 +63,12 @@
   class NeonGame {
     constructor(options = {}) {
       this.rng = options.rng || Math.random;
+      this.t = options.t || ((key, vars) => (i18n ? i18n.t('en', key, vars) : key));
       this.state = this.createState();
+    }
+
+    setTranslator(translator) {
+      this.t = translator;
     }
 
     createState() {
@@ -81,6 +87,8 @@
           armed: null
         };
       });
+
+      const initialMessage = this.t('playerTurn', { name: 'Greg' });
 
       return {
         fields,
@@ -113,7 +121,10 @@
         pendingCheeseSelection: false,
         phase: 'playing',
         winner: null,
-        log: ['Greg ist am Zug.']
+        log: [initialMessage],
+        logEntries: [
+          { key: 'playerTurn', vars: { name: 'Greg' }, message: initialMessage }
+        ]
       };
     }
 
@@ -121,9 +132,12 @@
       return this.state.players[this.state.activePlayer];
     }
 
-    addLog(message) {
+    addLog(key, vars = {}) {
+      const message = this.t(key, vars);
       this.state.log.unshift(message);
       this.state.log = this.state.log.slice(0, 12);
+      this.state.logEntries.unshift({ key, vars, message });
+      this.state.logEntries = this.state.logEntries.slice(0, 12);
     }
 
     setPlayerName(index, name) {
@@ -143,10 +157,10 @@
 
     roll() {
       if (this.state.phase !== 'playing') {
-        return { ok: false, error: 'Das Spiel ist beendet.' };
+        return { ok: false, error: this.t('errorGameOver') };
       }
       if (this.state.pendingAction) {
-        return { ok: false, error: 'Bitte zuerst die offene Aktion abschließen.' };
+        return { ok: false, error: this.t('errorPendingAction') };
       }
 
       const die = this.randomDie();
@@ -170,12 +184,12 @@
         gameOver: false
       };
 
-      this.addLog(`${player.name} würfelt ${die} und geht 1 Feld.`);
+      this.addLog('playerRoll', { name: player.name, die });
 
       if (field.type === 'plus' && !field.armed) {
         this.state.pendingAction = 'plus';
         result.needsPlusChoice = true;
-        this.addLog(`${player.name} landet auf einem +-Feld.`);
+        this.addLog('landedPlus', { name: player.name });
         return result;
       }
 
@@ -189,7 +203,7 @@
       if (this.state.pendingCheeseSelection) {
         this.state.pendingAction = 'cheese';
         result.needsCheeseSelection = true;
-        this.addLog('Zwei gleiche Zahlen: Käsefeld auswählen.');
+        this.addLog('doubleRollCheese');
       } else {
         this.finishTurn();
       }
@@ -209,7 +223,7 @@
       if (field.type === 'plus' && field.armed) {
         const armedType = field.armed;
         field.armed = null;
-        this.addLog(`Das vorgesehene ${armedType === 'heart' ? 'Herz' : 'Käse'}-Feld wird ausgelöst.`);
+        this.addLog(armedType === 'heart' ? 'armedHeartTriggered' : 'armedCheeseTriggered');
         return armedType === 'heart' ? this.applyHeart(player) : this.applyCheese(player);
       }
       return null;
@@ -217,23 +231,19 @@
 
     applyHeart(player) {
       if (player.lives >= MAX_LIVES) {
-        this.addLog(`${player.name} hat bereits 3 Basis- und 3 Extra-Herzen.`);
+        this.addLog('heartFull', { name: player.name });
         return 'heart-full';
       }
 
       player.lives += 1;
-      this.addLog(
-        player.lives > START_LIVES
-          ? `${player.name} erhält ein Extra-Herz.`
-          : `${player.name} erhält ein Leben zurück.`
-      );
+      this.addLog(player.lives > START_LIVES ? 'extraHeart' : 'heartRestored', { name: player.name });
       return 'heart';
     }
 
     applyCheese(player) {
       player.lives = Math.max(0, player.lives - 1);
       player.position = player.startPosition;
-      this.addLog(`${player.name} landet auf Käse, verliert ein Leben und kehrt zu seinem Start zurück.`);
+      this.addLog('cheeseLanded', { name: player.name });
 
       if (player.lives === 0) {
         if (this.state.rotateBoard) {
@@ -242,7 +252,7 @@
         this.state.phase = 'gameover';
         this.state.winner = 1 - this.state.activePlayer;
         this.state.pendingAction = null;
-        this.addLog(`${this.state.players[this.state.winner].name} gewinnt!`);
+        this.addLog('winner', { name: this.state.players[this.state.winner].name });
         return 'cheese-gameover';
       }
       return 'cheese';
@@ -250,29 +260,27 @@
 
     armPlus(choice) {
       if (this.state.pendingAction !== 'plus') {
-        return { ok: false, error: 'Kein +-Feld ist offen.' };
+        return { ok: false, error: this.t('errorNoPlusAction') };
       }
       if (!['cheese', 'heart'].includes(choice)) {
-        return { ok: false, error: 'Ungültige Feldart.' };
+        return { ok: false, error: this.t('errorInvalidFieldType') };
       }
 
       const player = this.activePlayer;
       const field = this.state.fields[player.position];
       field.armed = choice;
       this.state.pendingAction = null;
-      this.addLog(
-        `${player.name} wählt ${choice === 'heart' ? 'Herz' : 'Käse'} für das +-Feld. Wirkung erst beim nächsten Betreten.`
-      );
+      this.addLog(choice === 'heart' ? 'armPlusHeart' : 'armPlusCheese', { name: player.name });
       return this.completePendingTurn();
     }
 
     skipPlus() {
       if (this.state.pendingAction !== 'plus') {
-        return { ok: false, error: 'Kein +-Feld ist offen.' };
+        return { ok: false, error: this.t('errorNoPlusAction') };
       }
 
       this.state.pendingAction = null;
-      this.addLog('Das +-Feld bleibt unverändert.');
+      this.addLog('plusSkipped');
       return this.completePendingTurn();
     }
 
@@ -303,32 +311,35 @@
 
     relocateCheese(sourceIndex, targetIndex) {
       if (this.state.pendingAction !== 'cheese') {
-        return { ok: false, error: 'Keine Käsefeld-Auswahl ist offen.' };
+        return { ok: false, error: this.t('errorNoCheeseAction') };
       }
 
       const source = this.state.fields[sourceIndex];
       const target = this.state.fields[targetIndex];
       if (!source || source.type !== 'cheese') {
-        return { ok: false, error: 'Bitte ein Käsefeld auswählen.' };
+        return { ok: false, error: this.t('errorSelectCheese') };
       }
       if (
         !target ||
         target.type !== 'normal' ||
         this.state.players.some((player) => player.position === targetIndex)
       ) {
-        return { ok: false, error: 'Bitte ein leeres normales Feld auswählen.' };
+        return { ok: false, error: this.t('errorSelectEmptyNormal') };
       }
       if (sourceIndex === targetIndex) {
-        return { ok: false, error: 'Quelle und Ziel müssen verschieden sein.' };
+        return { ok: false, error: this.t('errorSourceTargetSame') };
       }
 
       source.type = 'normal';
       target.type = 'cheese';
       source.armed = null;
       target.armed = null;
-      this.addLog(
-        `Käsefeld von Reihe ${source.row + 1}, Position ${source.col + 1} nach Reihe ${target.row + 1}, Position ${target.col + 1} versetzt.`
-      );
+      this.addLog('cheeseMoved', {
+        sourceRow: source.row + 1,
+        sourceColumn: source.col + 1,
+        targetRow: target.row + 1,
+        targetColumn: target.col + 1
+      });
       this.state.pendingAction = null;
       this.state.pendingCheeseSelection = false;
       this.finishTurn();
@@ -337,12 +348,12 @@
 
     skipCheeseSelection() {
       if (this.state.pendingAction !== 'cheese') {
-        return { ok: false, error: 'Keine Käsefeld-Auswahl ist offen.' };
+        return { ok: false, error: this.t('errorNoCheeseAction') };
       }
 
       this.state.pendingAction = null;
       this.state.pendingCheeseSelection = false;
-      this.addLog('Käsefeld bleibt unverändert.');
+      this.addLog('cheeseSkipped');
       this.finishTurn();
       return { ok: true };
     }
@@ -357,9 +368,9 @@
       this.state.pendingCheeseSelection = false;
       if (this.state.rotateBoard) {
         this.state.rotation = (this.state.rotation + 180) % 360;
-        this.addLog('Das Brett dreht sich um 180°.');
+        this.addLog('boardRotated');
       }
-      this.addLog(`${this.activePlayer.name} ist am Zug.`);
+      this.addLog('playerTurn', { name: this.activePlayer.name });
     }
 
     reset() {
@@ -367,7 +378,7 @@
       this.state = this.createState();
       this.state.players[0].name = names[0] || 'Greg';
       this.state.players[1].name = names[1] || 'Rupert';
-      this.addLog('Neues Spiel gestartet.');
+      this.addLog('gameStarted');
     }
   }
 
