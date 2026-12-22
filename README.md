@@ -20,6 +20,8 @@ Nach dem erstmaligen Laden auf einem HTTPS-Hosting kann die Seite über den Brow
 
 ## Menüs und Rendering
 
+Die Oberfläche hat eine linke Menüleiste mit **Spielen, Erfolge, Regeln und Einstellungen**. Der Spielbereich füllt den verbleibenden Vollbildbereich; geöffnete Menüs werden als seitliche Schubladen angezeigt und schieben das Spiel zur Seite. Auf kleinen Displays öffnen die Schubladen über dem Spiel.
+
 Achievements, Settings und Regeln werden erst beim Öffnen initialisiert. Geschlossene Menüs werden bei Spielupdates nicht neu gerendert; die Fortschrittsanzeige bleibt trotzdem aktuell. Das Rendering verzichtet auf aufwendige Backdrop-Blur-Effekte für eine stabilere Darstellung auf Handys.
 
 ## Feldaufbau

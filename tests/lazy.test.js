@@ -18,7 +18,7 @@ test('heavy menus are empty during startup', () => {
 });
 
 test('menu open handlers initialize their content on demand', () => {
-  assert.match(app, /function openSettings\(\) \{\n    syncSettingsControls\(\);/);
+  assert.match(app, /function openSettings\(\) \{[\s\S]*?syncSettingsControls\(\);/);
   assert.match(app, /function handleAchievementsToggle\(\)/);
   assert.match(app, /achievementsInitialized = true/);
   assert.match(app, /if \(!achievementsInitialized \|\| !elements\.achievementsMenu\.open\) return;/);

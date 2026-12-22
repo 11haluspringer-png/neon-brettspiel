@@ -21,13 +21,21 @@
   </head>
   <body>
     <div class="ambient" aria-hidden="true"></div>
+    <div id="app-shell" class="app-shell">
+      <nav class="menu-rail" aria-label="Menu">
+        <button id="menu-play" class="menu-rail__button menu-rail__button--active" type="button" data-i18n="menuPlay" aria-controls="game-stage">Play</button>
+        <button id="menu-achievements" class="menu-rail__button" type="button" data-i18n="achievements" aria-controls="achievements-menu">Achievements</button>
+        <button id="menu-rules" class="menu-rail__button" type="button" data-i18n="menuRules" aria-controls="rules-menu">Rules</button>
+        <button id="menu-settings" class="menu-rail__button" type="button" data-i18n="settings" aria-controls="settings-modal">Settings</button>
+      </nav>
+      <div id="game-stage" class="game-stage">
     <header class="topbar">
       <div>
         <p class="eyebrow" data-i18n="appTagline">2 Players · Neon Edition</p>
         <h1>HEX<span>WANDER</span></h1>
       </div>
       <div class="topbar__actions">
-        <button id="open-settings" class="button button--ghost" type="button" data-i18n="settings">Settings</button>
+        <button id="open-settings" class="button button--ghost" type="button" data-i18n="settings" hidden>Settings</button>
         <button id="new-game" class="button button--ghost" type="button" data-i18n="newGame">Start / new game</button>
       </div>
     </header>
@@ -140,6 +148,8 @@
         </ul>
       </template>
     </details>
+      </div>
+    </div>
 
     <div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
       <div class="modal__panel">
