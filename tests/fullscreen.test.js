@@ -18,7 +18,8 @@ test('the fullscreen shell has neon navigation and full-view menus', () => {
   assert.match(css, /\.app-shell\.menu-open \.game-stage\s*\{[\s\S]*?margin-left: 0/);
   assert.match(css, /\.app-shell\[data-active-menu="achievements"\] \.achievements-panel\[open\]\s*\{[\s\S]*?position: static/);
   assert.match(css, /\.app-shell\[data-active-menu="rules"\] \.rules\[open\]\s*\{[\s\S]*?height: 100%/);
-  assert.match(css, /#settings-modal:not\(\[hidden\]\)\s*\{[\s\S]*?inset: 0 0 0 var\(--rail-width\)/);
+  assert.match(css, /:root\s*\{[\s\S]*?--rail-width:/);
+  assert.match(css, /#settings-modal:not\(\[hidden\]\)\s*\{[\s\S]*?inset: 0 0 0 var\(--rail-width, 180px\)/);
 });
 
 test('the navigation controls exclusive full-view menus', () => {
