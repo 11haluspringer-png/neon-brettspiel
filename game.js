@@ -10,18 +10,24 @@
   const START_LIVES = 3;
   const MAX_LIVES = 6;
   const MAX_EXTRA_HEARTS = MAX_LIVES - START_LIVES;
-  const BOARD_WIDTH = 522;
-  const BOARD_HEIGHT = 389;
-  const ROW_Y = [37, 89, 140, 194, 246, 298, 350];
-  const ROW_X = [
-    [103, 209, 314, 416],
-    [158, 264, 365],
-    [106, 209, 313, 416],
-    [55, 158, 262, 364, 468],
-    [106, 210, 314, 416],
-    [158, 262, 365],
-    [106, 208, 314, 416]
-  ];
+  const HEX_SIZE = 56;
+  const HEX_WIDTH = Math.sqrt(3) * HEX_SIZE;
+  const HEX_HEIGHT = 2 * HEX_SIZE;
+  const ROW_STEP = 1.5 * HEX_SIZE;
+  const ROW_COUNTS = [4, 3, 4, 5, 4, 3, 4];
+  const MARGIN = 20;
+  const BOARD_WIDTH = 5 * HEX_WIDTH + 2 * MARGIN;
+  const BOARD_HEIGHT = 11 * HEX_SIZE + 2 * MARGIN;
+
+  function fieldCenter(field) {
+    const rowWidth = ROW_COUNTS[field.row] * HEX_WIDTH;
+    const maxWidth = 5 * HEX_WIDTH;
+    const rowLeft = MARGIN + (maxWidth - rowWidth) / 2;
+    return {
+      x: rowLeft + (field.col + 0.5) * HEX_WIDTH,
+      y: MARGIN + HEX_SIZE + field.row * ROW_STEP
+    };
+  }
 
   const TRACK_LAYOUT = [
     { id: 'r6_c1', row: 6, col: 1, type: 'start', startPlayer: 0 },
@@ -63,13 +69,18 @@
       const startPositions = [0, 1].map((playerId) =>
         TRACK_LAYOUT.findIndex((field) => field.startPlayer === playerId)
       );
-      const fields = TRACK_LAYOUT.map((field, index) => ({
-        ...field,
-        index,
-        x: (ROW_X[field.row][field.col] / BOARD_WIDTH) * 100,
-        y: (ROW_Y[field.row] / BOARD_HEIGHT) * 100,
-        armed: null
-      }));
+      const fields = TRACK_LAYOUT.map((field, index) => {
+        const center = fieldCenter(field);
+        return {
+          ...field,
+          index,
+          x: (center.x / BOARD_WIDTH) * 100,
+          y: (center.y / BOARD_HEIGHT) * 100,
+          width: (HEX_WIDTH / BOARD_WIDTH) * 100,
+          height: (HEX_HEIGHT / BOARD_HEIGHT) * 100,
+          armed: null
+        };
+      });
 
       return {
         fields,

@@ -110,6 +110,8 @@
       const fieldElement = makeElement('div', `field field--hex field--${field.type}`);
       fieldElement.style.left = `${field.x}%`;
       fieldElement.style.top = `${field.y}%`;
+      fieldElement.style.width = `${field.width}%`;
+      fieldElement.style.height = `${field.height}%`;
       fieldElement.title = fieldTitle(field);
 
       if (field.armed) {

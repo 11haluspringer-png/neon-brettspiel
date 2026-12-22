@@ -24,6 +24,10 @@ test('initial state has 27 hexagonal fields and separate starts', () => {
   const game = new NeonGame();
   assert.deepEqual(game.state.players.map((player) => player.name), ['Greg', 'Rupert']);
   assert.equal(game.state.fields.length, 27);
+  assert.deepEqual(
+    [0, 1, 2, 3, 4, 5, 6].map((row) => game.state.fields.filter((field) => field.row === row).length),
+    [4, 3, 4, 5, 4, 3, 4]
+  );
   assert.equal(game.state.fields.filter((field) => field.type === 'cheese').length, 4);
   assert.equal(game.state.fields.filter((field) => field.type === 'heart').length, 3);
   assert.equal(game.state.fields.filter((field) => field.type === 'plus').length, 4);
@@ -33,6 +37,18 @@ test('initial state has 27 hexagonal fields and separate starts', () => {
   assert.equal(game.state.players[1].position, fieldIndex(game, 'r0_c2'));
   assert.equal(game.state.players[0].lives, 3);
   assert.equal(game.state.players[1].lives, 3);
+});
+
+test('hexagons form a regular honeycomb grid', () => {
+  const game = new NeonGame();
+  const topLeft = game.state.fields.find((field) => field.id === 'r0_c0');
+  const topRight = game.state.fields.find((field) => field.id === 'r0_c1');
+  const below = game.state.fields.find((field) => field.id === 'r1_c0');
+
+  assert.ok(Math.abs(topRight.x - topLeft.x - topLeft.width) < 1e-9);
+  assert.ok(Math.abs(topRight.y - topLeft.y) < 1e-9);
+  assert.ok(Math.abs(Math.abs(below.x - topLeft.x) - topLeft.width / 2) < 1e-9);
+  assert.ok(Math.abs(Math.abs(below.y - topLeft.y) - topLeft.height * 0.75) < 1e-9);
 });
 
 test('player names can be edited but not left empty', () => {
