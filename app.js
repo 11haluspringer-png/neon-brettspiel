@@ -8,6 +8,8 @@
     rotationBadge: document.getElementById('rotation-badge'),
     boardTurn: document.getElementById('board-turn'),
     boardRotation: document.getElementById('board-rotation'),
+    livesTop: document.getElementById('lives-top'),
+    livesBottom: document.getElementById('lives-bottom'),
     players: document.getElementById('players'),
     dice: document.getElementById('dice'),
     status: document.getElementById('status'),
@@ -30,6 +32,7 @@
   let cheeseSourceIndex = null;
   let cheeseAnimating = false;
   let cheeseTimer;
+  let previousLives = [START_LIVES, START_LIVES];
 
   function makeElement(tag, className, text) {
     const element = document.createElement(tag);
@@ -140,6 +143,49 @@
         : `${game.activePlayer.name} ist am Zug`;
   }
 
+  function renderLivesBanner(container, player, playerIndex) {
+    container.replaceChildren();
+    container.classList.toggle(
+      'lives-banner--active',
+      game.state.activePlayer === playerIndex && game.state.phase === 'playing'
+    );
+
+    const name = makeElement('span', 'lives-banner__name', player.name);
+    const hearts = makeElement('span', 'lives-banner__hearts');
+    for (let heartIndex = 0; heartIndex < MAX_LIVES; heartIndex += 1) {
+      const heart = makeElement('span', 'life', '♥');
+      if (heartIndex < player.lives) {
+        heart.classList.add('life--filled');
+        if (heartIndex >= START_LIVES) {
+          heart.classList.add('life--extra');
+        }
+      }
+      hearts.append(heart);
+    }
+    container.append(name, hearts);
+
+    const previous = previousLives[playerIndex];
+    if (player.lives !== previous) {
+      const gained = player.lives > previous;
+      container.classList.remove('life-gain', 'life-loss');
+      container.classList.add(gained ? 'life-gain' : 'life-loss');
+      const float = makeElement(
+        'span',
+        `life-float life-float--${gained ? 'gain' : 'loss'}`,
+        gained ? '+1' : '-1'
+      );
+      container.append(float);
+      float.addEventListener('animationend', () => float.remove());
+      setTimeout(() => container.classList.remove('life-gain', 'life-loss'), 900);
+    }
+    previousLives[playerIndex] = player.lives;
+  }
+
+  function renderLives() {
+    renderLivesBanner(elements.livesTop, game.state.players[0], 0);
+    renderLivesBanner(elements.livesBottom, game.state.players[1], 1);
+  }
+
   function renderPlayers() {
     elements.players.replaceChildren();
 
@@ -239,6 +285,7 @@
   function renderAll(displayRotation) {
     renderBoard(displayRotation);
     renderPlayers();
+    renderLives();
     renderDice();
     renderStatus();
     renderLog();
@@ -394,6 +441,7 @@
           style: 'button--primary',
           onClick: () => {
             game.reset();
+            previousLives = [START_LIVES, START_LIVES];
             closeModal();
             renderAll();
           }
@@ -447,6 +495,7 @@
     cheeseAnimating = false;
     cheeseSourceIndex = null;
     game.reset();
+    previousLives = [START_LIVES, START_LIVES];
     closeModal();
     renderAll();
     showToast('Neues Spiel gestartet');

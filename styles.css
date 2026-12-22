@@ -354,6 +354,113 @@ h2 {
   text-align: center;
 }
 
+.lives-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: rgba(5, 3, 15, 0.75);
+}
+
+.lives-banner--active {
+  box-shadow: 0 0 20px rgba(0, 246, 255, 0.25);
+}
+
+.lives-banner__name {
+  font-size: 1.2rem;
+  font-weight: 900;
+}
+
+.lives-banner__hearts {
+  display: flex;
+  gap: 6px;
+  font-size: 2rem;
+}
+
+.life {
+  color: #39304f;
+}
+
+.life--filled {
+  color: var(--magenta);
+  text-shadow: 0 0 10px var(--magenta);
+}
+
+.life--extra.life--filled {
+  color: var(--lime);
+  text-shadow: 0 0 10px var(--lime);
+}
+
+.lives-banner.life-gain {
+  animation: life-gain 0.8s ease;
+}
+
+.lives-banner.life-loss {
+  animation: life-loss 0.8s ease;
+}
+
+.life-float {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 2rem;
+  font-weight: 900;
+  pointer-events: none;
+  animation: life-float 0.9s ease forwards;
+}
+
+.life-float--gain {
+  color: var(--lime);
+}
+
+.life-float--loss {
+  color: var(--red);
+}
+
+@keyframes life-gain {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+    filter: brightness(1.5);
+  }
+}
+
+@keyframes life-loss {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+
+@keyframes life-float {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.6);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -140%) scale(1.2);
+  }
+}
+
 .sidebar {
   display: grid;
   gap: 16px;
