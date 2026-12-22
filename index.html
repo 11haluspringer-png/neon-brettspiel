@@ -11,6 +11,7 @@
     <script src="game.js" defer></script>
     <script src="bot.js" defer></script>
     <script src="settings.js" defer></script>
+    <script src="achievements.js" defer></script>
     <script src="app.js" defer></script>
   </head>
   <body>
@@ -47,6 +48,16 @@
         </div>
         <p class="board-hint" data-i18n="boardHint">27 hexagonal fields · roll a direction and wrap at the edges</p>
         <div id="lives-bottom" class="lives-banner lives-banner--bottom"></div>
+        <section class="achievements-panel" aria-labelledby="achievements-title">
+          <div class="panel__header">
+            <h2 id="achievements-title" data-i18n="achievements">Achievements</h2>
+            <span id="achievement-overall" class="badge badge--lime">0%</span>
+          </div>
+          <p class="hint" data-i18n="achievementHint">Defeat each bot 10 times as red and 10 times as blue to unlock the next bot.</p>
+          <div id="bot-achievements" class="bot-achievements"></div>
+          <h3 class="rewards-title" data-i18n="rewards">Rewards</h3>
+          <div id="reward-list" class="reward-list"></div>
+        </section>
       </section>
 
       <aside class="sidebar">
@@ -70,12 +81,8 @@
             </select>
           </label>
           <label id="bot-level-label" class="field-select" hidden>
-            <span data-i18n="botLevel">Bot level</span>
-            <select id="bot-level-select">
-              <option value="1" data-i18n="botLevel1">1 – Random</option>
-              <option value="2" data-i18n="botLevel2">2 – Cheese near opponent</option>
-              <option value="3" data-i18n="botLevel3">3 – Near &amp; safe</option>
-            </select>
+            <span data-i18n="botName">Bot</span>
+            <select id="bot-level-select"></select>
           </label>
         </section>
 

@@ -84,6 +84,15 @@ test('the die is a pip-based button beside the board', () => {
   assert.ok(!html.includes('data-i18n="roll">Roll 1 die</button>'));
 });
 
+test('the achievement panel and module are connected below the board', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.ok(html.indexOf('achievements.js') < html.indexOf('app.js'));
+  assert.match(html, /id="achievements-title"/);
+  assert.match(html, /id="achievement-overall"/);
+  assert.match(html, /id="bot-achievements"/);
+  assert.match(html, /id="reward-list"/);
+});
+
 test('game logs and errors use the active translator and retain retranslation keys', () => {
   const game = new NeonGame({
     t: (key, vars) => i18n.t('de', key, vars),

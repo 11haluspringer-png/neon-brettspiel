@@ -5,6 +5,7 @@
   const { choosePlusChoice, chooseCheeseMove } = window.NeonBot;
   const { DEFAULT_SETTINGS, normalizeSettings, shouldRotate, normalizeProfilePictures } = window.NeonSettings;
   const i18n = window.NeonI18n;
+  const Achievements = window.NeonAchievements;
   const game = new NeonGame();
   const elements = {
     rotor: document.getElementById('board-rotor'),
@@ -13,6 +14,9 @@
     boardRotation: document.getElementById('board-rotation'),
     livesTop: document.getElementById('lives-top'),
     livesBottom: document.getElementById('lives-bottom'),
+    achievementOverall: document.getElementById('achievement-overall'),
+    botAchievements: document.getElementById('bot-achievements'),
+    rewardList: document.getElementById('reward-list'),
     players: document.getElementById('players'),
     dice: document.getElementById('dice'),
     status: document.getElementById('status'),
@@ -64,10 +68,14 @@
   let humanColor = 'red';
   let botTimer = null;
   let botLevel = 1;
+  let selectedBotId = 1;
+  let winRecorded = false;
   const SETTINGS_STORAGE_KEY = 'hexwander-settings-v1';
   const PROFILE_STORAGE_KEY = 'hexwander-profile-pictures-v1';
+  const ACHIEVEMENT_STORAGE_KEY = 'hexwander-achievements-v1';
   const MAX_PROFILE_IMAGE_BYTES = 1024 * 1024;
   let settings = loadSettings();
+  let achievementProgress = loadAchievementProgress();
   game.setTranslator((key, vars) => i18n.t(settings.language, key, vars));
   let profilePictures = loadProfilePictures();
   let playerNameDrafts = game.state.players.map((player) => player.name);
@@ -122,6 +130,27 @@
     }
   }
 
+  function loadAchievementProgress() {
+    return Achievements.normalizeSelections(
+      Achievements.normalizeProgress(readStoredJson(ACHIEVEMENT_STORAGE_KEY, {}))
+    );
+  }
+
+  function persistAchievementProgress() {
+    try {
+      window.localStorage.setItem(ACHIEVEMENT_STORAGE_KEY, JSON.stringify(achievementProgress));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function applyCosmetics() {
+    Object.entries(achievementProgress.selected).forEach(([category, value]) => {
+      document.documentElement.dataset[category] = value;
+    });
+  }
+
   function applySettings() {
     document.documentElement.dataset.textSize = settings.textSize;
     document.documentElement.dataset.uiSize = settings.uiSize;
@@ -130,10 +159,12 @@
     i18n.applyTranslations(document, settings.language);
     elements.languageFlag.textContent = i18n.getLanguage(settings.language).flag;
     if (botMode) {
-      game.state.players[botPlayerIndex].name = t('botName');
-      playerNameDrafts[botPlayerIndex] = game.state.players[botPlayerIndex].name;
+      const bot = Achievements.getBotById(selectedBotId) || Achievements.BOTS[0];
+      game.state.players[botPlayerIndex].name = bot.name;
+      playerNameDrafts[botPlayerIndex] = bot.name;
     }
     game.state.rotateBoard = shouldRotate(botMode ? 'bot' : 'pvp', settings);
+    applyCosmetics();
   }
 
   function updateProfilePreviews() {
@@ -162,6 +193,7 @@
     elements.rotatePvpInput.checked = settings.rotatePvp;
     elements.rotateBotInput.checked = settings.rotateBot;
     elements.highlightCheeseInput.checked = settings.highlightCheese;
+    renderBotOptions();
     updateProfilePreviews();
   }
 
@@ -187,6 +219,7 @@
     applySettings();
     if (previousLanguage !== settings.language) {
       renderAll();
+      renderAchievements();
     } else {
       renderBoard();
     }
@@ -200,6 +233,7 @@
     applySettings();
     syncSettingsControls();
     renderAll();
+    renderAchievements();
     showToast(persistSettings() ? t('settingsReset') : t('settingsResetSession'));
   }
 
@@ -208,6 +242,99 @@
     renderBoard();
     renderPlayers();
     renderLives();
+  }
+
+  function renderBotOptions() {
+    if (!Achievements.isBotUnlocked(achievementProgress, selectedBotId)) selectedBotId = 1;
+    elements.botLevelSelect.replaceChildren();
+    Achievements.BOTS.forEach((bot) => {
+      const unlocked = Achievements.isBotUnlocked(achievementProgress, bot.id);
+      const option = makeElement(
+        'option',
+        '',
+        `${bot.id} – ${bot.name} · L${bot.level}${unlocked ? '' : ' 🔒'}`
+      );
+      option.value = String(bot.id);
+      option.disabled = !unlocked;
+      elements.botLevelSelect.append(option);
+    });
+    elements.botLevelSelect.value = String(selectedBotId);
+  }
+
+  function renderAchievements() {
+    elements.achievementOverall.textContent = `${Achievements.getOverallPercent(achievementProgress)}%`;
+    const unlockedRewards = Achievements.getUnlockedRewards(achievementProgress);
+    elements.botAchievements.replaceChildren();
+    Achievements.BOTS.forEach((bot) => {
+      const progress = Achievements.getBotProgress(achievementProgress, bot.id);
+      const card = makeElement('article', `achievement-bot${progress.unlocked ? '' : ' achievement-bot--locked'}`);
+      const heading = makeElement('div', 'achievement-bot__heading');
+      heading.append(
+        makeElement('strong', '', `${bot.id}. ${bot.name}`),
+        makeElement('span', 'achievement-status', progress.unlocked ? '✓' : '🔒')
+      );
+      card.append(heading);
+      Achievements.COLORS.forEach((color) => {
+        const count = progress[color];
+        const row = makeElement('div', 'achievement-color');
+        const track = makeElement('span', 'achievement-track');
+        const fill = makeElement('span', 'achievement-fill');
+        fill.style.width = `${Math.min(100, (count / Achievements.WINS_REQUIRED) * 100)}%`;
+        track.append(fill);
+        row.append(
+          makeElement('span', 'achievement-color__label', t(color)),
+          track,
+          makeElement('span', 'achievement-count', `${Math.min(count, Achievements.WINS_REQUIRED)}/${Achievements.WINS_REQUIRED}`)
+        );
+        card.append(row);
+      });
+      card.append(makeElement('span', 'achievement-percent', `${progress.percent}%`));
+      elements.botAchievements.append(card);
+    });
+
+    elements.rewardList.replaceChildren();
+    Achievements.REWARDS.forEach((reward) => {
+      const unlocked = unlockedRewards.includes(reward.id);
+      const selected = achievementProgress.selected[reward.category] === reward.id;
+      const button = makeElement(
+        'button',
+        `reward-button${selected ? ' reward-button--selected' : ''}${unlocked ? '' : ' reward-button--locked'}`,
+        `${reward.icon} ${reward.name}`
+      );
+      button.type = 'button';
+      button.disabled = !unlocked;
+      button.title = reward.name;
+      button.setAttribute('aria-pressed', String(selected));
+      button.addEventListener('click', () => selectCosmetic(reward));
+      elements.rewardList.append(button);
+    });
+  }
+
+  function selectCosmetic(reward) {
+    const next = Achievements.selectReward(achievementProgress, reward.id);
+    if (next.selected[reward.category] !== reward.id) return;
+    achievementProgress = next;
+    persistAchievementProgress();
+    applyCosmetics();
+    renderAchievements();
+    showToast(`${reward.name} ✓`);
+  }
+
+  function recordHumanWinIfNeeded() {
+    if (!botMode || winRecorded || game.state.phase !== 'gameover') return;
+    winRecorded = true;
+    if (game.state.winner !== humanPlayerIndex) return;
+    const result = Achievements.recordWin(achievementProgress, selectedBotId, humanColor);
+    achievementProgress = result.progress;
+    persistAchievementProgress();
+    applyCosmetics();
+    renderAchievements();
+    renderBotOptions();
+    const unlocks = [
+      ...result.newBots.map((bot) => bot.name),
+      ...result.newRewards.map((reward) => reward.name)
+    ];
+    if (unlocks.length) showToast(`${unlocks.join(' · ')} ✓`);
   }
 
   function handleProfileUpload(index, event) {
@@ -652,7 +779,11 @@
     clearTimeout(botTimer);
     botTimer = null;
     botMode = elements.modeSelect.value === 'bot';
-    botLevel = botMode ? Number(elements.botLevelSelect.value) : 1;
+    const requestedBotId = botMode ? Number(elements.botLevelSelect.value) : 1;
+    selectedBotId = Achievements.isBotUnlocked(achievementProgress, requestedBotId) ? requestedBotId : 1;
+    const selectedBot = Achievements.getBotById(selectedBotId) || Achievements.BOTS[0];
+    botLevel = botMode ? selectedBot.level : 1;
+    winRecorded = false;
     cheeseAnimating = false;
     cheeseSourceIndex = null;
     game.reset();
@@ -667,7 +798,7 @@
       botPlayerIndex = 1 - humanPlayerIndex;
       game.state.rotateBoard = shouldRotate('bot', settings);
       game.state.rotation = humanColor === 'blue' ? 180 : 0;
-      game.state.players[botPlayerIndex].name = t('botName');
+      game.state.players[botPlayerIndex].name = selectedBot.name;
     } else {
       humanColor = 'red';
       humanPlayerIndex = 0;
@@ -676,6 +807,7 @@
     }
 
     playerNameDrafts = game.state.players.map((player) => player.name);
+    renderBotOptions();
     closeModal();
     closeSettings();
     renderAll();
@@ -835,6 +967,7 @@
   }
 
   function showGameOver() {
+    recordHumanWinIfNeeded();
     const winner = game.state.players[game.state.winner];
     openModal({
       kicker: t('gameOverKicker'),
@@ -905,6 +1038,12 @@
     elements.botLevelLabel.hidden = !isBot;
   });
 
+  elements.botLevelSelect.addEventListener('change', () => {
+    const botId = Number(elements.botLevelSelect.value);
+    if (Achievements.isBotUnlocked(achievementProgress, botId)) selectedBotId = botId;
+    renderBotOptions();
+  });
+
   elements.settingsOpen.addEventListener('click', openSettings);
   elements.settingsClose.addEventListener('click', closeSettings);
   elements.settingsDone.addEventListener('click', closeSettings);
@@ -927,4 +1066,5 @@
   applySettings();
   syncSettingsControls();
   renderAll();
+  renderAchievements();
 })();

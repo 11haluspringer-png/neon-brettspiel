@@ -48,6 +48,15 @@ Alle Hexagons sind hellblau umrandet. Spielerfiguren stehen mittig und vergröß
 - **Level 2:** Käse wird möglichst nah am Gegner platziert.
 - **Level 3:** Wählt die beste sichere Entscheidung: Käse auf direkt erreichbaren Feldern des Bots wird entfernt, direkt erreichbare Ziele werden vermieden und Käse wird möglichst nah am Gegner platziert. Bei Plusfeldern wählt der Bot Herz.
 
+## Achievements und 15 Bots
+
+- Im Bot-Modus stehen 15 Bots zur Auswahl. Ihre KI-Level wechseln zwischen Level 1, 2 und 3.
+- Bot 1 ist zunächst verfügbar. Um Bot 2 freizuschalten, besiege Bot 1 **10-mal als Rot und 10-mal als Blau**. Dieselbe Regel gilt für jeden folgenden Bot.
+- Siege werden pro Bot und deiner tatsächlichen Spielerfarbe gezählt; bei „Zufällig“ wird die geloste Farbe verwendet. Ein Sieg wird pro Runde nur einmal gezählt.
+- Jeder vollständig besiegte Bot schaltet den nächsten Bot und eine kosmetische Belohnung frei: Hintergründe, Spieler-Effekte sowie Käse-, Herz- und Plus-Skins.
+- Unter dem Spielfeld siehst du alle Bots mit roten/blauen Fortschrittsbalken, Prozentwerten und die Gesamtfortschrittsanzeige. Freigeschaltete Belohnungen kannst du dort anklicken und aktivieren.
+- Achievements und ausgewählte Belohnungen werden lokal unter `hexwander-achievements-v1` gespeichert. Das Zurücksetzen der Einstellungen löscht sie nicht.
+
 ## Einstellungen
 
 Über **Einstellungen** im Kopfbereich kannst du folgende Optionen anpassen:
