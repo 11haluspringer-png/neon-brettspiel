@@ -3,6 +3,7 @@
 
   const { NeonGame, MAX_LIVES, START_LIVES, MAX_EXTRA_HEARTS } = window.NeonGame;
   const { choosePlusChoice, chooseCheeseMove } = window.NeonBot;
+  const { DEFAULT_SETTINGS, normalizeSettings, shouldRotate, normalizeProfilePictures } = window.NeonSettings;
   const game = new NeonGame();
   const elements = {
     rotor: document.getElementById('board-rotor'),
@@ -20,6 +21,19 @@
     skipCheese: document.getElementById('skip-cheese'),
     resetCheese: document.getElementById('reset-cheese'),
     newGame: document.getElementById('new-game'),
+    settingsOpen: document.getElementById('open-settings'),
+    settingsModal: document.getElementById('settings-modal'),
+    settingsClose: document.getElementById('close-settings'),
+    settingsDone: document.getElementById('save-settings'),
+    settingsReset: document.getElementById('reset-settings'),
+    textSizeSelect: document.getElementById('setting-text-size'),
+    uiSizeSelect: document.getElementById('setting-ui-size'),
+    rotatePvpInput: document.getElementById('setting-rotate-pvp'),
+    rotateBotInput: document.getElementById('setting-rotate-bot'),
+    highlightCheeseInput: document.getElementById('setting-highlight-cheese'),
+    profileInputs: [0, 1].map((index) => document.getElementById(`profile-input-${index}`)),
+    profilePreviews: [0, 1].map((index) => document.getElementById(`profile-preview-${index}`)),
+    profileRemoveButtons: [0, 1].map((index) => document.getElementById(`profile-remove-${index}`)),
     modeSelect: document.getElementById('mode-select'),
     colorSelect: document.getElementById('color-select'),
     colorSelectLabel: document.getElementById('color-select-label'),
@@ -46,6 +60,11 @@
   let humanColor = 'red';
   let botTimer = null;
   let botLevel = 1;
+  const SETTINGS_STORAGE_KEY = 'hexwander-settings-v1';
+  const PROFILE_STORAGE_KEY = 'hexwander-profile-pictures-v1';
+  const MAX_PROFILE_IMAGE_BYTES = 1024 * 1024;
+  let settings = loadSettings();
+  let profilePictures = loadProfilePictures();
 
   function makeElement(tag, className, text) {
     const element = document.createElement(tag);
@@ -56,6 +75,151 @@
       element.textContent = text;
     }
     return element;
+  }
+
+  function readStoredJson(key, fallback) {
+    try {
+      const value = window.localStorage.getItem(key);
+      return value ? JSON.parse(value) : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function loadSettings() {
+    return normalizeSettings(readStoredJson(SETTINGS_STORAGE_KEY, {}));
+  }
+
+  function loadProfilePictures() {
+    return normalizeProfilePictures(readStoredJson(PROFILE_STORAGE_KEY, []));
+  }
+
+  function persistSettings() {
+    try {
+      window.localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function persistProfilePictures() {
+    try {
+      window.localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profilePictures));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function applySettings() {
+    document.documentElement.dataset.textSize = settings.textSize;
+    document.documentElement.dataset.uiSize = settings.uiSize;
+    game.state.rotateBoard = shouldRotate(botMode ? 'bot' : 'pvp', settings);
+  }
+
+  function updateProfilePreviews() {
+    elements.profilePreviews.forEach((preview, index) => {
+      const picture = profilePictures[index];
+      const removeButton = elements.profileRemoveButtons[index];
+      if (picture) {
+        preview.src = picture;
+        preview.hidden = false;
+        removeButton.hidden = false;
+      } else {
+        preview.hidden = true;
+        preview.removeAttribute('src');
+        removeButton.hidden = true;
+      }
+    });
+  }
+
+  function syncSettingsControls() {
+    elements.textSizeSelect.value = settings.textSize;
+    elements.uiSizeSelect.value = settings.uiSize;
+    elements.rotatePvpInput.checked = settings.rotatePvp;
+    elements.rotateBotInput.checked = settings.rotateBot;
+    elements.highlightCheeseInput.checked = settings.highlightCheese;
+    updateProfilePreviews();
+  }
+
+  function openSettings() {
+    syncSettingsControls();
+    elements.settingsModal.hidden = false;
+  }
+
+  function closeSettings() {
+    elements.settingsModal.hidden = true;
+  }
+
+  function handleSettingsChange() {
+    settings = normalizeSettings({
+      textSize: elements.textSizeSelect.value,
+      uiSize: elements.uiSizeSelect.value,
+      rotatePvp: elements.rotatePvpInput.checked,
+      rotateBot: elements.rotateBotInput.checked,
+      highlightCheese: elements.highlightCheeseInput.checked
+    });
+    applySettings();
+    renderBoard();
+    if (!persistSettings()) {
+      showToast('Einstellungen konnten nicht dauerhaft gespeichert werden.');
+    }
+  }
+
+  function resetSettings() {
+    settings = normalizeSettings(DEFAULT_SETTINGS);
+    applySettings();
+    syncSettingsControls();
+    renderBoard();
+    showToast(persistSettings() ? 'Einstellungen zurückgesetzt.' : 'Einstellungen nur für diese Sitzung zurückgesetzt.');
+  }
+
+  function refreshProfilePictures() {
+    updateProfilePreviews();
+    renderBoard();
+    renderPlayers();
+    renderLives();
+  }
+
+  function handleProfileUpload(index, event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const allowedTypes = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'];
+    if (!allowedTypes.includes(file.type)) {
+      showToast('Bitte PNG, JPEG, GIF oder WebP verwenden.');
+      event.target.value = '';
+      return;
+    }
+    if (file.size > MAX_PROFILE_IMAGE_BYTES) {
+      showToast('Das Profilbild darf höchstens 1 MB groß sein.');
+      event.target.value = '';
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.addEventListener('load', () => {
+      const [picture] = normalizeProfilePictures([reader.result]);
+      if (!picture) {
+        showToast('Das Bild konnte nicht gelesen werden.');
+        return;
+      }
+      profilePictures[index] = picture;
+      const stored = persistProfilePictures();
+      refreshProfilePictures();
+      showToast(stored ? 'Profilbild gespeichert.' : 'Profilbild nur für diese Sitzung gespeichert.');
+    });
+    reader.addEventListener('error', () => showToast('Das Bild konnte nicht gelesen werden.'));
+    reader.readAsDataURL(file);
+    event.target.value = '';
+  }
+
+  function removeProfilePicture(index) {
+    profilePictures[index] = null;
+    const stored = persistProfilePictures();
+    elements.profileInputs[index].value = '';
+    refreshProfilePictures();
+    showToast(stored ? 'Profilbild entfernt.' : 'Profilbild nur für diese Sitzung entfernt.');
   }
 
   function fieldIcon(field) {
@@ -116,13 +280,18 @@
       if (game.state.pendingAction === 'cheese' && !cheeseAnimating) {
         const occupied = game.state.players.some((player) => player.position === index);
         if (field.type === 'cheese') {
-          fieldElement.classList.add('field--glow-cheese');
+          fieldElement.classList.add('field--selectable');
+          if (settings.highlightCheese) {
+            fieldElement.classList.add('field--glow-cheese');
+          } else {
+            fieldElement.classList.add('field--selection-highlight-off');
+          }
           fieldElement.addEventListener('click', () => selectCheeseSource(index));
         } else if (field.type === 'normal' && cheeseSourceIndex !== null && !occupied) {
           fieldElement.classList.add('field--glow-empty');
           fieldElement.addEventListener('click', () => selectCheeseTarget(index));
         }
-        if (index === cheeseSourceIndex) {
+        if (index === cheeseSourceIndex && settings.highlightCheese) {
           fieldElement.classList.add('field--selected-cheese');
         }
       }
@@ -132,7 +301,16 @@
         .filter((player) => player.position === index)
         .forEach((player) => {
           const initial = player.name.trim().charAt(0).toUpperCase() || (player.id === 0 ? 'G' : 'R');
-          const token = makeElement('span', `token token--${player.color}`, initial);
+          const token = makeElement('span', `token token--${player.color}`);
+          const picture = profilePictures[player.id];
+          if (picture) {
+            const avatar = makeElement('img', 'token__avatar');
+            avatar.src = picture;
+            avatar.alt = '';
+            token.append(avatar);
+          } else {
+            token.textContent = initial;
+          }
           token.title = player.name;
           tokens.append(token);
         });
@@ -175,6 +353,13 @@
         }
       }
       hearts.append(heart);
+    }
+    const picture = profilePictures[playerIndex];
+    if (picture) {
+      const avatar = makeElement('img', 'lives-banner__avatar');
+      avatar.src = picture;
+      avatar.alt = '';
+      container.append(avatar);
     }
     container.append(name, hearts);
 
@@ -247,7 +432,16 @@
           input.value = game.state.players[index].name;
         }
       });
-      top.append(makeElement('span', 'player-dot'), input);
+      const picture = profilePictures[index];
+      if (picture) {
+        const avatar = makeElement('img', 'player-avatar');
+        avatar.src = picture;
+        avatar.alt = `Profilbild von ${player.name}`;
+        top.append(avatar);
+      } else {
+        top.append(makeElement('span', 'player-dot'));
+      }
+      top.append(input);
 
       const hearts = makeElement('div', 'hearts');
       hearts.setAttribute('aria-label', `${player.lives} von ${MAX_LIVES} Leben`);
@@ -406,17 +600,18 @@
       humanColor = choice === 'random' ? (Math.random() < 0.5 ? 'red' : 'blue') : choice;
       humanPlayerIndex = humanColor === 'red' ? 0 : 1;
       botPlayerIndex = 1 - humanPlayerIndex;
-      game.state.rotateBoard = false;
+      game.state.rotateBoard = shouldRotate('bot', settings);
       game.state.rotation = humanColor === 'blue' ? 180 : 0;
       game.state.players[botPlayerIndex].name = 'Bot';
     } else {
       humanColor = 'red';
       humanPlayerIndex = 0;
       botPlayerIndex = 1;
-      game.state.rotateBoard = true;
+      game.state.rotateBoard = shouldRotate('pvp', settings);
     }
 
     closeModal();
+    closeSettings();
     renderAll();
     showToast(botMode ? `Bot-Level ${botLevel}: Du bist ${humanColor}` : '2-Spieler-Modus');
   }
@@ -640,5 +835,26 @@
     elements.botLevelLabel.hidden = !isBot;
   });
 
+  elements.settingsOpen.addEventListener('click', openSettings);
+  elements.settingsClose.addEventListener('click', closeSettings);
+  elements.settingsDone.addEventListener('click', closeSettings);
+  elements.settingsReset.addEventListener('click', resetSettings);
+  [elements.textSizeSelect, elements.uiSizeSelect, elements.rotatePvpInput, elements.rotateBotInput, elements.highlightCheeseInput]
+    .forEach((control) => control.addEventListener('change', handleSettingsChange));
+  elements.profileInputs.forEach((input, index) => {
+    input.addEventListener('change', (event) => handleProfileUpload(index, event));
+  });
+  elements.profileRemoveButtons.forEach((button, index) => {
+    button.addEventListener('click', () => removeProfilePicture(index));
+  });
+  elements.settingsModal.addEventListener('click', (event) => {
+    if (event.target === elements.settingsModal) closeSettings();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !elements.settingsModal.hidden) closeSettings();
+  });
+
+  applySettings();
+  syncSettingsControls();
   renderAll();
 })();

@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="styles.css" />
     <script src="game.js" defer></script>
     <script src="bot.js" defer></script>
+    <script src="settings.js" defer></script>
     <script src="app.js" defer></script>
   </head>
   <body>
@@ -17,7 +18,10 @@
         <p class="eyebrow">2-Spieler · Neon Edition</p>
         <h1>HEX<span>WANDER</span></h1>
       </div>
-      <button id="new-game" class="button button--ghost" type="button">Spiel starten / neu</button>
+      <div class="topbar__actions">
+        <button id="open-settings" class="button button--ghost" type="button">Einstellungen</button>
+        <button id="new-game" class="button button--ghost" type="button">Spiel starten / neu</button>
+      </div>
     </header>
 
     <main class="layout">
@@ -88,7 +92,7 @@
             <button id="skip-cheese" class="button button--ghost" type="button" hidden>Käse-Auswahl überspringen</button>
             <button id="reset-cheese" class="button button--ghost" type="button" hidden>Auswahl zurücksetzen</button>
           </div>
-          <p class="hint">Pro Zug: 1 Würfel und 1 Feld. Nach jedem Zug dreht sich das Brett um 180°.</p>
+          <p class="hint">Pro Zug: 1 Würfel und 1 Feld. Die Brettdrehung kannst du in den Einstellungen für jeden Modus an oder aus stellen.</p>
         </section>
 
         <section class="panel log-panel" aria-labelledby="log-title">
@@ -107,8 +111,8 @@
         <li>Herzfelder geben ein Leben zurück bzw. sichern ein Extra-Herz bis zum Maximum von 6 Leben.</li>
         <li>Käsefelder kosten ein Leben und schicken die Figur zurück zu ihrem eigenen Start. Bei 0 Leben gewinnt der andere Spieler.</li>
         <li>Auf einem +-Feld wird Käse oder Herz gewählt. Die Wirkung kommt erst beim nächsten Betreten und das Feld wird wieder zu einem +-Feld.</li>
-        <li>Bei zwei gleichen Zahlen nacheinander leuchten die Käsefelder; nach dem Anklicken leuchten die leeren Felder und der Käse wird animiert bewegt.</li>
-        <li>Nach jedem abgeschlossenen Zug dreht sich das gesamte Brett um 180°.</li>
+        <li>Bei zwei gleichen Zahlen nacheinander leuchten die Käsefelder standardmäßig; die Hervorhebung kann in den Einstellungen ausgestellt werden. Nach dem Anklicken leuchten die leeren Felder und der Käse wird animiert bewegt.</li>
+        <li>Standardmäßig dreht sich das Brett nach jedem abgeschlossenen Zug im 2-Spieler-Modus um 180°. Die Drehung kann für beide Modi in den Einstellungen an oder aus gestellt werden.</li>
       </ul>
     </details>
 
@@ -120,6 +124,73 @@
         <div id="modal-content"></div>
         <p id="modal-error" class="form-error" hidden></p>
         <div id="modal-actions" class="modal__actions"></div>
+      </div>
+    </div>
+
+    <div id="settings-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+      <div class="modal__panel settings-panel">
+        <div class="panel__header">
+          <div>
+            <p class="eyebrow">Hexwander</p>
+            <h2 id="settings-title">Einstellungen</h2>
+          </div>
+          <button id="close-settings" class="button button--ghost" type="button">Schließen</button>
+        </div>
+        <div class="settings-grid">
+          <label class="field-select" for="setting-text-size">
+            Textgröße
+            <select id="setting-text-size">
+              <option value="small">Klein</option>
+              <option value="medium">Mittel</option>
+              <option value="large">Groß</option>
+            </select>
+          </label>
+          <label class="field-select" for="setting-ui-size">
+            UI-Größe
+            <select id="setting-ui-size">
+              <option value="compact">Kompakt</option>
+              <option value="normal">Normal</option>
+              <option value="large">Groß</option>
+            </select>
+          </label>
+        </div>
+        <fieldset class="settings-section">
+          <legend>Profilbilder</legend>
+          <div class="profile-settings">
+            <div class="profile-setting">
+              <label for="profile-input-0">Spieler 1</label>
+              <input id="profile-input-0" type="file" accept="image/png,image/jpeg,image/gif,image/webp">
+              <img id="profile-preview-0" class="profile-preview" alt="Profilbild Spieler 1" hidden>
+              <button id="profile-remove-0" class="button button--ghost button--small" type="button" hidden>Entfernen</button>
+            </div>
+            <div class="profile-setting">
+              <label for="profile-input-1">Spieler 2</label>
+              <input id="profile-input-1" type="file" accept="image/png,image/jpeg,image/gif,image/webp">
+              <img id="profile-preview-1" class="profile-preview" alt="Profilbild Spieler 2" hidden>
+              <button id="profile-remove-1" class="button button--ghost button--small" type="button" hidden>Entfernen</button>
+            </div>
+          </div>
+          <p class="hint">Bilder werden nur lokal in diesem Browser gespeichert.</p>
+        </fieldset>
+        <fieldset class="settings-section">
+          <legend>Brettdrehung</legend>
+          <label class="toggle-field">
+            <input id="setting-rotate-pvp" type="checkbox">
+            2-Spieler-Modus
+          </label>
+          <label class="toggle-field">
+            <input id="setting-rotate-bot" type="checkbox">
+            Bot-Modus
+          </label>
+        </fieldset>
+        <label class="toggle-field settings-highlight">
+          <input id="setting-highlight-cheese" type="checkbox">
+          Käsefelder bei der Auswahl hervorheben
+        </label>
+        <div class="modal__actions">
+          <button id="save-settings" class="button button--primary" type="button">Fertig</button>
+          <button id="reset-settings" class="button button--ghost" type="button">Grundeinstellungen zurücksetzen</button>
+        </div>
       </div>
     </div>
 
