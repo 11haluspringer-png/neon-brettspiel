@@ -43,6 +43,9 @@ Alle Hexagons sind hellblau umrandet. Spielerfiguren stehen mittig und vergröß
 - Das Brett dreht sich im Bot-Modus nicht.
 - Vor dem Start wählst du **rot**, **blau** oder **zufällig**. Bei „Zufällig“ wird die Farbe gelost.
 - Der Bot würfelt, wählt Plusfelder und verschiebt bei Doppelwurf automatisch Käse.
+- **Level 1:** komplett zufällige Entscheidungen.
+- **Level 2:** Käse wird möglichst nah am Gegner platziert.
+- **Level 3:** Käse nahe dem Gegner, aber nicht auf dem nächsten Feld des Bots. Bei Plusfeldern steigt die Käse-Wahrscheinlichkeit mit der Nähe des Gegners.
 
 ## Tests
 

@@ -22,6 +22,8 @@
     modeSelect: document.getElementById('mode-select'),
     colorSelect: document.getElementById('color-select'),
     colorSelectLabel: document.getElementById('color-select-label'),
+    botLevelSelect: document.getElementById('bot-level-select'),
+    botLevelLabel: document.getElementById('bot-level-label'),
     modal: document.getElementById('modal'),
     modalKicker: document.getElementById('modal-kicker'),
     modalTitle: document.getElementById('modal-title'),
@@ -42,6 +44,7 @@
   let botPlayerIndex = 1;
   let humanColor = 'red';
   let botTimer = null;
+  let botLevel = 1;
 
   function makeElement(tag, className, text) {
     const element = document.createElement(tag);
@@ -315,29 +318,80 @@
     }, delay);
   }
 
+  function circularDistance(first, second) {
+    const count = game.state.fields.length;
+    const direct = Math.abs(first - second);
+    return Math.min(direct, count - direct);
+  }
+
+  function chooseBotPlusChoice() {
+    if (botLevel === 3) {
+      const opponentIndex = 1 - botPlayerIndex;
+      const distance = circularDistance(
+        game.activePlayer.position,
+        game.state.players[opponentIndex].position
+      );
+      const probability = Math.max(0.1, Math.min(0.9, 1 - distance / 14));
+      return Math.random() < probability ? 'cheese' : 'heart';
+    }
+    return Math.random() < 0.5 ? 'heart' : 'cheese';
+  }
+
+  function chooseBotCheeseMove() {
+    const sources = game.getCheeseSources();
+    let targets = game.getEmptyTargets();
+    if (!sources.length || !targets.length) return null;
+
+    const sourceIndex = sources[Math.floor(Math.random() * sources.length)];
+    if (botLevel === 1) {
+      return {
+        sourceIndex,
+        targetIndex: targets[Math.floor(Math.random() * targets.length)]
+      };
+    }
+
+    const opponentIndex = 1 - botPlayerIndex;
+    const opponentPosition = game.state.players[opponentIndex].position;
+
+    if (botLevel === 3) {
+      const botPosition = game.activePlayer.position;
+      const botNext = (botPosition + 1) % game.state.fields.length;
+      const safeTargets = targets.filter(
+        (index) => index !== botPosition && index !== botNext
+      );
+      if (!safeTargets.length) return null;
+      targets = safeTargets;
+    }
+
+    targets.sort(
+      (first, second) =>
+        circularDistance(first, opponentPosition) -
+        circularDistance(second, opponentPosition)
+    );
+    return { sourceIndex, targetIndex: targets[0] };
+  }
+
   function runBotTurn() {
     if (!botMode || game.state.phase !== 'playing' || game.state.activePlayer !== botPlayerIndex) {
       return;
     }
 
     if (game.state.pendingAction === 'plus') {
-      const choice = Math.random() < 0.5 ? 'heart' : 'cheese';
+      const choice = chooseBotPlusChoice();
       game.armPlus(choice);
       renderAll();
       return;
     }
 
     if (game.state.pendingAction === 'cheese') {
-      const sources = game.getCheeseSources();
-      const targets = game.getEmptyTargets();
-      if (!sources.length || !targets.length) {
+      const move = chooseBotCheeseMove();
+      if (!move) {
         game.skipCheeseSelection();
         renderAll();
         return;
       }
 
-      const sourceIndex = sources[Math.floor(Math.random() * sources.length)];
-      const targetIndex = targets[Math.floor(Math.random() * targets.length)];
+      const { sourceIndex, targetIndex } = move;
       cheeseAnimating = true;
       cheeseSourceIndex = sourceIndex;
       renderAll();
@@ -366,6 +420,7 @@
     clearTimeout(botTimer);
     botTimer = null;
     botMode = elements.modeSelect.value === 'bot';
+    botLevel = botMode ? Number(elements.botLevelSelect.value) : 1;
     cheeseAnimating = false;
     cheeseSourceIndex = null;
     game.reset();
@@ -387,7 +442,7 @@
 
     closeModal();
     renderAll();
-    showToast(botMode ? `Bot-Modus: Du bist ${humanColor}` : '2-Spieler-Modus');
+    showToast(botMode ? `Bot-Level ${botLevel}: Du bist ${humanColor}` : '2-Spieler-Modus');
   }
 
   function renderAll(displayRotation) {
@@ -604,7 +659,9 @@
   });
 
   elements.modeSelect.addEventListener('change', () => {
-    elements.colorSelectLabel.hidden = elements.modeSelect.value !== 'bot';
+    const isBot = elements.modeSelect.value === 'bot';
+    elements.colorSelectLabel.hidden = !isBot;
+    elements.botLevelLabel.hidden = !isBot;
   });
 
   renderAll();
