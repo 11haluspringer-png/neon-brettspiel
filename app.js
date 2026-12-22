@@ -65,6 +65,7 @@
   const MAX_PROFILE_IMAGE_BYTES = 1024 * 1024;
   let settings = loadSettings();
   let profilePictures = loadProfilePictures();
+  let playerNameDrafts = game.state.players.map((player) => player.name);
 
   function makeElement(tag, className, text) {
     const element = document.createElement(tag);
@@ -416,21 +417,32 @@
       const top = makeElement('div', 'player-card__top');
       const input = document.createElement('input');
       input.className = 'player-name';
-      input.value = player.name;
+      input.value = playerNameDrafts[index] ?? player.name;
       input.maxLength = 16;
-      if (botMode && index === botPlayerIndex) {
+      const isBotPlayer = botMode && index === botPlayerIndex;
+      if (isBotPlayer) {
         input.disabled = true;
       }
       input.setAttribute('aria-label', `Name von Spieler ${index + 1}`);
       input.addEventListener('input', () => {
-        if (game.setPlayerName(index, input.value)) {
-          renderBoard();
-        }
+        playerNameDrafts[index] = input.value;
       });
-      input.addEventListener('blur', () => {
-        if (!input.value.trim()) {
-          input.value = game.state.players[index].name;
+      const saveNameButton = makeElement('button', 'button button--ghost button--small player-name-save', 'Name speichern');
+      saveNameButton.type = 'button';
+      saveNameButton.disabled = isBotPlayer;
+      saveNameButton.setAttribute('aria-label', `Name von Spieler ${index + 1} speichern`);
+      saveNameButton.addEventListener('click', () => {
+        const previousName = player.name;
+        if (!game.setPlayerName(index, input.value)) {
+          showToast('Der Name darf nicht leer sein.');
+          playerNameDrafts[index] = previousName;
+          input.value = previousName;
+          return;
         }
+        playerNameDrafts[index] = game.state.players[index].name;
+        game.addLog(`${previousName} heißt jetzt ${game.state.players[index].name}.`);
+        renderAll();
+        showToast('Name gespeichert.');
       });
       const picture = profilePictures[index];
       if (picture) {
@@ -463,7 +475,7 @@
         `${player.lives}/${MAX_LIVES} Leben · ${extraHearts}/${MAX_EXTRA_HEARTS} Extra-Herzen${game.state.activePlayer === index && game.state.phase === 'playing' ? ' · am Zug' : ''}`
       );
 
-      card.append(top, hearts, meta);
+      card.append(top, saveNameButton, hearts, meta);
       elements.players.append(card);
     });
   }
@@ -610,6 +622,7 @@
       game.state.rotateBoard = shouldRotate('pvp', settings);
     }
 
+    playerNameDrafts = game.state.players.map((player) => player.name);
     closeModal();
     closeSettings();
     renderAll();

@@ -28,7 +28,7 @@ Alle Hexagons sind hellblau umrandet. Spielerfiguren stehen mittig und vergröß
 
 ## Regeln
 
-- Greg startet auf Start rot, Rupert auf Start blau. Namen können während des Spiels editiert werden.
+- Greg startet auf Start rot, Rupert auf Start blau. Namen können während des Spiels editiert und mit **„Name speichern“** übernommen werden.
 - Beide starten mit 3 Leben und können bis zu 3 Extra-Herzen sammeln, also maximal 6 Leben.
 - Pro Zug wird 1 Würfel geworfen und die aktive Figur geht genau 1 Feld auf dem geschlossenen Hexagon-Track.
 - Herzfelder geben ein Leben zurück. Sind alle 3 Basis-Leben voll, wird stattdessen ein Extra-Herz gesichert.
