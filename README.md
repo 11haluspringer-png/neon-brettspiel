@@ -40,6 +40,7 @@ Alle Hexagons sind hellblau umrandet. Spielerfiguren stehen mittig und vergröß
 ## Bot-Modus
 
 - Im Spielmodus „Gegen Bot“ spielt der Bot automatisch.
+- In Bot-Modus steht der menschliche Spieler immer groß unten, der Bot oben.
 - Das Brett dreht sich im Bot-Modus nicht.
 - Vor dem Start wählst du **rot**, **blau** oder **zufällig**. Bei „Zufällig“ wird die Farbe gelost.
 - Der Bot würfelt, wählt Plusfelder und verschiebt bei Doppelwurf automatisch Käse.

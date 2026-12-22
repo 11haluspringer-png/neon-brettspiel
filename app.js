@@ -195,6 +195,23 @@
   }
 
   function renderLives() {
+    if (botMode) {
+      renderLivesBanner(
+        elements.livesTop,
+        game.state.players[botPlayerIndex],
+        botPlayerIndex,
+        game.state.activePlayer === botPlayerIndex && game.state.phase === 'playing'
+      );
+      renderLivesBanner(
+        elements.livesBottom,
+        game.state.players[humanPlayerIndex],
+        humanPlayerIndex,
+        game.state.activePlayer === humanPlayerIndex && game.state.phase === 'playing',
+        true
+      );
+      return;
+    }
+
     const activeIndex = game.state.phase === 'gameover' ? game.state.winner : game.state.activePlayer;
     const inactiveIndex = 1 - activeIndex;
     renderLivesBanner(elements.livesTop, game.state.players[inactiveIndex], inactiveIndex, false);
