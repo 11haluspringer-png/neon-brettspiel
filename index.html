@@ -126,7 +126,6 @@
           <div class="achievement-tabs" role="tablist" aria-labelledby="achievements-title">
             <button id="achievement-tab-bots" class="achievement-tab achievement-tab--active" type="button" role="tab" aria-selected="true" aria-controls="achievement-bots-panel" data-i18n="bots">Bots</button>
             <button id="achievement-tab-rewards" class="achievement-tab" type="button" role="tab" aria-selected="false" aria-controls="achievement-rewards-panel" data-i18n="rewards">Rewards</button>
-            <button id="achievement-tab-credits" class="achievement-tab" type="button" role="tab" aria-selected="false" aria-controls="achievement-credits-panel" data-i18n="credits">Credits</button>
           </div>
           <div id="achievement-bots-panel" class="achievement-tab-panel" role="tabpanel" aria-labelledby="achievement-tab-bots">
             <div id="bot-achievements" class="bot-achievements"></div>
@@ -138,13 +137,6 @@
               <div id="reward-list" class="reward-grid"></div>
               <div id="reward-detail" class="reward-detail" hidden></div>
             </div>
-          </div>
-          <div id="achievement-credits-panel" class="achievement-tab-panel credits-panel" role="tabpanel" aria-labelledby="achievement-tab-credits" hidden>
-            <h3 data-i18n="credits">Credits</h3>
-            <p>HEX-wander was a school projekt where we had to read a book in the holydays and then make a game based on it. Everyone made games that already exist in a way but mine was something new. This game is based on ,,Dairy of a wimpy kid'' thats why cheese is a hazard</p>
-            <p>Created with Mistral, but the idea is mine.</p>
-            <p>Here is also my YouTube channel: <a href="https://www.youtube.com/@jonky-h" target="_blank" rel="noopener noreferrer">jonky-h</a></p>
-            <p>and this is my gd username: Hansludwig10</p>
           </div>
         </div>
       </details>
@@ -189,84 +181,108 @@
           </div>
           <button id="close-settings" class="button button--ghost" type="button" data-i18n="close">Close</button>
         </div>
-        <div class="settings-grid">
-          <label class="field-select" for="setting-text-size">
-            <span data-i18n="textSize">Text size</span>
-            <select id="setting-text-size">
-              <option value="small" data-i18n="small">Small</option>
-              <option value="medium" data-i18n="medium">Medium</option>
-              <option value="large" data-i18n="large">Large</option>
-            </select>
-          </label>
-          <label class="field-select" for="setting-ui-size">
-            <span data-i18n="uiSize">UI size</span>
-            <select id="setting-ui-size">
-              <option value="compact" data-i18n="compact">Compact</option>
-              <option value="normal" data-i18n="normal">Normal</option>
-              <option value="large" data-i18n="large">Large</option>
-            </select>
-          </label>
-          <label class="field-select language-field" for="setting-language">
-            <span data-i18n="language">Language</span>
-            <span class="language-control">
-              <span id="language-flag" class="flag-icon" aria-hidden="true">🇬🇧</span>
-              <select id="setting-language">
-                <option value="de">🇩🇪 Deutsch</option>
-                <option value="en" selected>🇬🇧 English</option>
-                <option value="ru">🇷🇺 Русский</option>
-                <option value="es">🇪🇸 Español</option>
-                <option value="it">🇮🇹 Italiano</option>
-                <option value="fr">🇫🇷 Français</option>
-                <option value="pt">🇵🇹 Português</option>
-                <option value="sk">🇸🇰 Slovenčina</option>
-                <option value="zh">🇨🇳 中文</option>
-                <option value="ja">🇯🇵 日本語</option>
-                <option value="ar">🇸🇦 العربية</option>
+        <div class="achievement-tabs settings-tabs" role="tablist" aria-labelledby="settings-title">
+          <button id="settings-tab-general" class="achievement-tab achievement-tab--active" type="button" role="tab" aria-selected="true" aria-controls="settings-general-panel" data-i18n="settings">Settings</button>
+          <button id="settings-tab-credits" class="achievement-tab" type="button" role="tab" aria-selected="false" aria-controls="settings-credits-panel" data-i18n="credits">Credits</button>
+        </div>
+        <div id="settings-general-panel" class="achievement-tab-panel settings-tab-panel" role="tabpanel" aria-labelledby="settings-tab-general">
+          <div class="settings-grid">
+            <label class="field-select" for="setting-text-size">
+              <span data-i18n="textSize">Text size</span>
+              <select id="setting-text-size">
+                <option value="small" data-i18n="small">Small</option>
+                <option value="medium" data-i18n="medium">Medium</option>
+                <option value="large" data-i18n="large">Large</option>
               </select>
-            </span>
+            </label>
+            <label class="field-select" for="setting-ui-size">
+              <span data-i18n="uiSize">UI size</span>
+              <select id="setting-ui-size">
+                <option value="compact" data-i18n="compact">Compact</option>
+                <option value="normal" data-i18n="normal">Normal</option>
+                <option value="large" data-i18n="large">Large</option>
+              </select>
+            </label>
+            <label class="field-select language-field" for="setting-language">
+              <span data-i18n="language">Language</span>
+              <span class="language-control">
+                <span id="language-flag" class="flag-icon" aria-hidden="true">🇬🇧</span>
+                <select id="setting-language">
+                  <option value="de">🇩🇪 Deutsch</option>
+                  <option value="en" selected>🇬🇧 English</option>
+                  <option value="ru">🇷🇺 Русский</option>
+                  <option value="es">🇪🇸 Español</option>
+                  <option value="it">🇮🇹 Italiano</option>
+                  <option value="fr">🇫🇷 Français</option>
+                  <option value="pt">🇵🇹 Português</option>
+                  <option value="sk">🇸🇰 Slovenčina</option>
+                  <option value="zh">🇨🇳 中文</option>
+                  <option value="ja">🇯🇵 日本語</option>
+                  <option value="ar">🇸🇦 العربية</option>
+                </select>
+              </span>
+            </label>
+          </div>
+          <fieldset class="settings-section">
+            <legend data-i18n="profilePictures">Profile pictures</legend>
+            <div class="profile-settings">
+              <div class="profile-setting">
+                <label for="profile-input-0" data-i18n="player1">Player 1</label>
+                <div class="profile-file-control">
+                  <input id="profile-input-0" class="profile-file-input" type="file" accept="image/png,image/jpeg,image/gif,image/webp">
+                  <label for="profile-input-0" class="button button--ghost button--small profile-file-button" data-i18n="browse">Browse...</label>
+                  <span id="profile-file-status-0" class="profile-file-status" data-i18n="noFileSelected">No file selected</span>
+                </div>
+                <img id="profile-preview-0" class="profile-preview" alt="Profile picture player 1" data-i18n-alt="profile1Alt" hidden>
+                <button id="profile-remove-0" class="button button--ghost button--small" type="button" data-i18n="remove" hidden>Remove</button>
+              </div>
+              <div class="profile-setting">
+                <label for="profile-input-1" data-i18n="player2">Player 2</label>
+                <div class="profile-file-control">
+                  <input id="profile-input-1" class="profile-file-input" type="file" accept="image/png,image/jpeg,image/gif,image/webp">
+                  <label for="profile-input-1" class="button button--ghost button--small profile-file-button" data-i18n="browse">Browse...</label>
+                  <span id="profile-file-status-1" class="profile-file-status" data-i18n="noFileSelected">No file selected</span>
+                </div>
+                <img id="profile-preview-1" class="profile-preview" alt="Profile picture player 2" data-i18n-alt="profile2Alt" hidden>
+                <button id="profile-remove-1" class="button button--ghost button--small" type="button" data-i18n="remove" hidden>Remove</button>
+              </div>
+            </div>
+            <p class="hint" data-i18n="profileStorageHint">Images are stored only locally in this browser.</p>
+          </fieldset>
+          <fieldset class="settings-section">
+            <legend data-i18n="boardRotationSetting">Board rotation</legend>
+            <label class="toggle-field">
+              <input id="setting-rotate-pvp" type="checkbox">
+              <span data-i18n="pvpMode">2-player mode</span>
+            </label>
+            <label class="toggle-field">
+              <input id="setting-rotate-bot" type="checkbox">
+              <span data-i18n="botMode">Bot mode</span>
+            </label>
+          </fieldset>
+          <label class="toggle-field settings-highlight">
+            <input id="setting-highlight-cheese" type="checkbox">
+            <span data-i18n="highlightCheese">Highlight cheese fields during selection</span>
           </label>
         </div>
-        <fieldset class="settings-section">
-          <legend data-i18n="profilePictures">Profile pictures</legend>
-          <div class="profile-settings">
-            <div class="profile-setting">
-              <label for="profile-input-0" data-i18n="player1">Player 1</label>
-              <div class="profile-file-control">
-                <input id="profile-input-0" class="profile-file-input" type="file" accept="image/png,image/jpeg,image/gif,image/webp">
-                <label for="profile-input-0" class="button button--ghost button--small profile-file-button" data-i18n="browse">Browse...</label>
-                <span id="profile-file-status-0" class="profile-file-status" data-i18n="noFileSelected">No file selected</span>
-              </div>
-              <img id="profile-preview-0" class="profile-preview" alt="Profile picture player 1" data-i18n-alt="profile1Alt" hidden>
-              <button id="profile-remove-0" class="button button--ghost button--small" type="button" data-i18n="remove" hidden>Remove</button>
-            </div>
-            <div class="profile-setting">
-              <label for="profile-input-1" data-i18n="player2">Player 2</label>
-              <div class="profile-file-control">
-                <input id="profile-input-1" class="profile-file-input" type="file" accept="image/png,image/jpeg,image/gif,image/webp">
-                <label for="profile-input-1" class="button button--ghost button--small profile-file-button" data-i18n="browse">Browse...</label>
-                <span id="profile-file-status-1" class="profile-file-status" data-i18n="noFileSelected">No file selected</span>
-              </div>
-              <img id="profile-preview-1" class="profile-preview" alt="Profile picture player 2" data-i18n-alt="profile2Alt" hidden>
-              <button id="profile-remove-1" class="button button--ghost button--small" type="button" data-i18n="remove" hidden>Remove</button>
-            </div>
-          </div>
-          <p class="hint" data-i18n="profileStorageHint">Images are stored only locally in this browser.</p>
-        </fieldset>
-        <fieldset class="settings-section">
-          <legend data-i18n="boardRotationSetting">Board rotation</legend>
-          <label class="toggle-field">
-            <input id="setting-rotate-pvp" type="checkbox">
-            <span data-i18n="pvpMode">2-player mode</span>
-          </label>
-          <label class="toggle-field">
-            <input id="setting-rotate-bot" type="checkbox">
-            <span data-i18n="botMode">Bot mode</span>
-          </label>
-        </fieldset>
-        <label class="toggle-field settings-highlight">
-          <input id="setting-highlight-cheese" type="checkbox">
-          <span data-i18n="highlightCheese">Highlight cheese fields during selection</span>
-        </label>
+        <div id="settings-credits-panel" class="achievement-tab-panel settings-tab-panel credits-panel" role="tabpanel" aria-labelledby="settings-tab-credits" hidden>
+          <section class="credits-section">
+            <h3 data-i18n="credits">Credits</h3>
+            <p>HEX-wander was a school projekt where we had to read a book in the holydays and then make a game based on it. Everyone made games that already exist in a way but mine was something new. This game is based on ,,Dairy of a wimpy kid'' thats why cheese is a hazard</p>
+          </section>
+          <section class="credits-section">
+            <h3>Mistral</h3>
+            <p>Created with Mistral, but the idea is mine.</p>
+          </section>
+          <section class="credits-section">
+            <h3>YouTube</h3>
+            <p>Here is also my YouTube channel: <a href="https://www.youtube.com/@jonky-h" target="_blank" rel="noopener noreferrer">jonky-h</a></p>
+          </section>
+          <section class="credits-section">
+            <h3>GD</h3>
+            <p>and this is my gd username: Hansludwig10</p>
+          </section>
+        </div>
         <div class="modal__actions">
           <button id="save-settings" class="button button--primary" type="button" data-i18n="done">Done</button>
           <button id="reset-settings" class="button button--ghost" type="button" data-i18n="resetSettings">Reset to defaults</button>

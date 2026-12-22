@@ -925,6 +925,14 @@ h2 {
   overflow: auto;
 }
 
+.settings-tabs {
+  margin-top: 16px;
+}
+
+.settings-tab-panel {
+  min-width: 0;
+}
+
 .settings-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1998,6 +2006,25 @@ h2 {
 
 .credits-panel {
   line-height: 1.7;
+}
+
+.credits-section {
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(13, 10, 35, 0.72);
+}
+
+.credits-section + .credits-section {
+  margin-top: 12px;
+}
+
+.credits-section h3 {
+  margin: 0 0 6px;
+}
+
+.credits-section p {
+  margin: 0;
 }
 
 .credits-panel h3 {

@@ -24,10 +24,8 @@
     achievementsContent: document.getElementById('achievements-content'),
     achievementTabBots: document.getElementById('achievement-tab-bots'),
     achievementTabRewards: document.getElementById('achievement-tab-rewards'),
-    achievementTabCredits: document.getElementById('achievement-tab-credits'),
     achievementBotsPanel: document.getElementById('achievement-bots-panel'),
     achievementRewardsPanel: document.getElementById('achievement-rewards-panel'),
-    achievementCreditsPanel: document.getElementById('achievement-credits-panel'),
     botAchievements: document.getElementById('bot-achievements'),
     rewardCategories: document.getElementById('reward-categories'),
     rewardPanel: document.getElementById('reward-panel'),
@@ -47,6 +45,10 @@
     settingsClose: document.getElementById('close-settings'),
     settingsDone: document.getElementById('save-settings'),
     settingsReset: document.getElementById('reset-settings'),
+    settingsTabGeneral: document.getElementById('settings-tab-general'),
+    settingsTabCredits: document.getElementById('settings-tab-credits'),
+    settingsGeneralPanel: document.getElementById('settings-general-panel'),
+    settingsCreditsPanel: document.getElementById('settings-credits-panel'),
     textSizeSelect: document.getElementById('setting-text-size'),
     uiSizeSelect: document.getElementById('setting-ui-size'),
     languageSelect: document.getElementById('setting-language'),
@@ -90,6 +92,7 @@
   let selectedBotId = 1;
   let winRecorded = false;
   let activeAchievementTab = 'bots';
+  let activeSettingsTab = 'general';
   let activeRewardCategory = 'playerEffect';
   let detailedRewardId = null;
   let achievementsInitialized = false;
@@ -272,6 +275,7 @@
   function openSettings() {
     closeOtherMenus('settings');
     syncSettingsControls();
+    showSettingsTab(activeSettingsTab);
     elements.settingsModal.hidden = false;
     syncMenuState();
   }
@@ -343,12 +347,25 @@
   function showAchievementTab(tab) {
     const tabs = [
       { name: 'bots', button: elements.achievementTabBots, panel: elements.achievementBotsPanel },
-      { name: 'rewards', button: elements.achievementTabRewards, panel: elements.achievementRewardsPanel },
-      { name: 'credits', button: elements.achievementTabCredits, panel: elements.achievementCreditsPanel }
+      { name: 'rewards', button: elements.achievementTabRewards, panel: elements.achievementRewardsPanel }
     ];
     activeAchievementTab = tabs.some((item) => item.name === tab) ? tab : 'bots';
     tabs.forEach((item) => {
       const active = item.name === activeAchievementTab;
+      item.button.classList.toggle('achievement-tab--active', active);
+      item.button.setAttribute('aria-selected', String(active));
+      item.panel.hidden = !active;
+    });
+  }
+
+  function showSettingsTab(tab) {
+    const tabs = [
+      { name: 'general', button: elements.settingsTabGeneral, panel: elements.settingsGeneralPanel },
+      { name: 'credits', button: elements.settingsTabCredits, panel: elements.settingsCreditsPanel }
+    ];
+    activeSettingsTab = tabs.some((item) => item.name === tab) ? tab : 'general';
+    tabs.forEach((item) => {
+      const active = item.name === activeSettingsTab;
       item.button.classList.toggle('achievement-tab--active', active);
       item.button.setAttribute('aria-selected', String(active));
       item.panel.hidden = !active;
@@ -1325,7 +1342,8 @@
   elements.achievementsMenu.addEventListener('toggle', handleAchievementsToggle);
   elements.achievementTabBots.addEventListener('click', () => showAchievementTab('bots'));
   elements.achievementTabRewards.addEventListener('click', () => showAchievementTab('rewards'));
-  elements.achievementTabCredits.addEventListener('click', () => showAchievementTab('credits'));
+  elements.settingsTabGeneral.addEventListener('click', () => showSettingsTab('general'));
+  elements.settingsTabCredits.addEventListener('click', () => showSettingsTab('credits'));
   elements.rulesMenu.addEventListener('toggle', handleRulesToggle);
   elements.menuPlay.addEventListener('click', showGame);
   elements.menuAchievements.addEventListener('click', () => toggleSideMenu(elements.achievementsMenu));

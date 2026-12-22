@@ -22,7 +22,7 @@ Nach dem erstmaligen Laden auf einem HTTPS-Hosting kann die Seite über den Brow
 
 Die Oberfläche hat eine neonfarbene linke Menüleiste mit **Spielen, Erfolge, Regeln und Einstellungen**. Erfolge, Regeln und Einstellungen füllen beim Öffnen den gesamten Inhaltsbereich. Im Spielmodus bleiben oben nur Namen, Leben, Würfel und Brett; Protokoll und weitere Controls stehen beim Herunterscrollen darunter.
 
-Innerhalb der Achievements sind **Bots, Belohnungen und Credits** als Browser-Tabs mit Tastatursteuerung umgesetzt. Der Credits-Tab enthält das Schulprojekt, „Created with Mistral, but the idea is mine.“, den YouTube-Kanal `@jonky-h` und den GD-Namen `Hansludwig10`.
+Innerhalb der Achievements sind **Bots und Belohnungen** als Browser-Tabs umgesetzt. Unter **Einstellungen** befinden sich die Tabs **Einstellungen** und **Credits**. Der strukturierte Credits-Tab enthält das Schulprojekt, „Created with Mistral, but the idea is mine.“, den YouTube-Kanal `@jonky-h` und den GD-Namen `Hansludwig10`.
 
 Gespeicherte Spielernamen werden lokal unter `hexwander-player-names-v1` abgelegt und bei Neustarts sowie neuen Runden wiederverwendet, bis du sie erneut änderst.
 
@@ -76,7 +76,7 @@ Alle Hexagons sind hellblau umrandet. Spielerfiguren stehen mittig und vergröß
 
 ## Einstellungen
 
-Über **Einstellungen** im Kopfbereich kannst du folgende Optionen anpassen:
+Über **Einstellungen** in der Menüleiste kannst du folgende Optionen anpassen. Die Einstellungen und Credits sind als eigene Tabs im Einstellungsmenü erreichbar:
 
 - **Textgröße:** klein, mittel oder groß.
 - **UI-Größe:** kompakt, normal oder groß; verändert Layout, Brett und Abstände.

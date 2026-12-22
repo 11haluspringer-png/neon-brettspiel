@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hexwander-v7';
+const CACHE_NAME = 'hexwander-v8';
 const APP_SHELL = [
   './index.html',
   './styles.css',

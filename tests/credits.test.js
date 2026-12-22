@@ -7,15 +7,19 @@ const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 
-test('the credits tab contains the project, Mistral, YouTube and GD details', () => {
-  assert.match(html, /id="achievement-tab-credits"/);
-  assert.match(html, /id="achievement-credits-panel"/);
+test('the settings credits tab contains structured project, Mistral, YouTube and GD details', () => {
+  assert.match(html, /id="settings-tab-credits"/);
+  assert.match(html, /id="settings-credits-panel"/);
+  assert.doesNotMatch(html, /id="achievement-tab-credits"/);
+  assert.doesNotMatch(html, /id="achievement-credits-panel"/);
+  assert.equal((html.match(/class="credits-section"/g) || []).length, 4);
   assert.ok(html.includes('Created with Mistral, but the idea is mine.'));
   assert.ok(html.includes('https://www.youtube.com/@jonky-h'));
   assert.ok(html.includes('Hansludwig10'));
   assert.ok(html.includes('school projekt'));
   assert.ok(html.includes('cheese is a hazard'));
-  assert.match(app, /showAchievementTab\('credits'\)/);
+  assert.match(app, /function showSettingsTab\(tab\)/);
+  assert.match(app, /showSettingsTab\('credits'\)/);
 });
 
 test('saved player names are loaded, persisted and reused for new games', () => {
