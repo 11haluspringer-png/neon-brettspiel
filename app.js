@@ -15,6 +15,8 @@
     livesTop: document.getElementById('lives-top'),
     livesBottom: document.getElementById('lives-bottom'),
     achievementOverall: document.getElementById('achievement-overall'),
+    achievementsMenu: document.getElementById('achievements-menu'),
+    achievementsContent: document.getElementById('achievements-content'),
     botAchievements: document.getElementById('bot-achievements'),
     rewardCategories: document.getElementById('reward-categories'),
     rewardList: document.getElementById('reward-list'),
@@ -56,6 +58,9 @@
     modalContent: document.getElementById('modal-content'),
     modalError: document.getElementById('modal-error'),
     modalActions: document.getElementById('modal-actions'),
+    rulesMenu: document.getElementById('rules-menu'),
+    rulesContent: document.getElementById('rules-content'),
+    rulesTemplate: document.getElementById('rules-template'),
     toast: document.getElementById('toast')
   };
   let toastTimer;
@@ -74,6 +79,9 @@
   let winRecorded = false;
   let activeRewardCategory = 'playerEffect';
   let detailedRewardId = null;
+  let achievementsInitialized = false;
+  let settingsInitialized = false;
+  let rulesLoaded = false;
   const SETTINGS_STORAGE_KEY = 'hexwander-settings-v1';
   const PROFILE_STORAGE_KEY = 'hexwander-profile-pictures-v1';
   const ACHIEVEMENT_STORAGE_KEY = 'hexwander-achievements-v1';
@@ -214,6 +222,7 @@
   }
 
   function syncSettingsControls() {
+    settingsInitialized = true;
     elements.textSizeSelect.value = settings.textSize;
     elements.uiSizeSelect.value = settings.uiSize;
     elements.languageSelect.value = settings.language;
@@ -289,8 +298,13 @@
     elements.botLevelSelect.value = String(selectedBotId);
   }
 
-  function renderAchievements() {
+  function updateAchievementBadge() {
     elements.achievementOverall.textContent = `${Achievements.getOverallPercent(achievementProgress)}%`;
+  }
+
+  function renderAchievements() {
+    updateAchievementBadge();
+    if (!achievementsInitialized || !elements.achievementsMenu.open) return;
     elements.botAchievements.replaceChildren();
     Achievements.BOTS.forEach((bot) => {
       const progress = Achievements.getBotProgress(achievementProgress, bot.id);
@@ -324,6 +338,14 @@
     const detailedReward = Achievements.getRewardById(detailedRewardId);
     if (detailedReward) renderRewardDetail(detailedReward);
     else elements.rewardDetail.hidden = true;
+  }
+
+  function handleAchievementsToggle() {
+    const open = Boolean(elements.achievementsMenu.open);
+    elements.achievementsContent.hidden = !open;
+    if (!open) return;
+    achievementsInitialized = true;
+    renderAchievements();
   }
 
   function renderRewardCategories() {
@@ -442,7 +464,7 @@
     persistAchievementProgress();
     applyCosmetics();
     renderAchievements();
-    renderBotOptions();
+    if (settingsInitialized) renderBotOptions();
     const unlocks = [
       ...result.newBots.map((bot) => bot.name),
       ...result.newRewards.map((reward) => reward.name)
@@ -978,6 +1000,13 @@
     elements.modal.hidden = true;
   }
 
+  function loadRules() {
+    if (rulesLoaded || !elements.rulesTemplate.content) return;
+    rulesLoaded = true;
+    elements.rulesContent.append(elements.rulesTemplate.content.cloneNode(true));
+    i18n.applyTranslations(elements.rulesContent, settings.language);
+  }
+
   function showModalError(message) {
     elements.modalError.textContent = message;
     elements.modalError.hidden = false;
@@ -1149,6 +1178,7 @@
     const isBot = elements.modeSelect.value === 'bot';
     elements.colorSelectLabel.hidden = !isBot;
     elements.botLevelLabel.hidden = !isBot;
+    if (isBot) renderBotOptions();
   });
 
   elements.botLevelSelect.addEventListener('change', () => {
@@ -1157,6 +1187,10 @@
     renderBotOptions();
   });
 
+  elements.achievementsMenu.addEventListener('toggle', handleAchievementsToggle);
+  elements.rulesMenu.addEventListener('toggle', () => {
+    if (elements.rulesMenu.open) loadRules();
+  });
   elements.settingsOpen.addEventListener('click', openSettings);
   elements.settingsClose.addEventListener('click', closeSettings);
   elements.settingsDone.addEventListener('click', closeSettings);
@@ -1177,9 +1211,8 @@
   });
 
   applySettings();
-  syncSettingsControls();
+  updateAchievementBadge();
   renderAll();
-  renderAchievements();
 
   if (
     typeof window !== 'undefined'

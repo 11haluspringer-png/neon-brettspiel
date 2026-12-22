@@ -108,32 +108,37 @@
         </section>
       </aside>
 
-      <section class="panel achievements-panel" aria-labelledby="achievements-title">
-        <div class="panel__header">
-          <h2 id="achievements-title" data-i18n="achievements">Achievements</h2>
+      <details id="achievements-menu" class="panel achievements-panel" aria-labelledby="achievements-title">
+        <summary class="panel__header">
+          <span id="achievements-title" class="menu-title" data-i18n="achievements">Achievements</span>
           <span id="achievement-overall" class="badge badge--lime">0%</span>
+        </summary>
+        <div id="achievements-content" class="achievements-content" hidden>
+          <p class="hint" data-i18n="achievementHint">Defeat each bot 10 times as red and 10 times as blue to unlock the next bot.</p>
+          <div id="bot-achievements" class="bot-achievements"></div>
+          <h3 class="rewards-title" data-i18n="rewards">Rewards</h3>
+          <div id="reward-categories" class="reward-categories" role="tablist"></div>
+          <div id="reward-list" class="reward-grid"></div>
+          <div id="reward-detail" class="reward-detail" hidden></div>
         </div>
-        <p class="hint" data-i18n="achievementHint">Defeat each bot 10 times as red and 10 times as blue to unlock the next bot.</p>
-        <div id="bot-achievements" class="bot-achievements"></div>
-        <h3 class="rewards-title" data-i18n="rewards">Rewards</h3>
-        <div id="reward-categories" class="reward-categories" role="tablist"></div>
-        <div id="reward-list" class="reward-grid"></div>
-        <div id="reward-detail" class="reward-detail" hidden></div>
-      </section>
+      </details>
     </main>
 
-    <details class="rules panel">
+    <details id="rules-menu" class="rules panel">
       <summary data-i18n="rulesSummary">Rules overview</summary>
-      <ul>
-        <li data-i18n="ruleFields">The board has 27 hexagonal fields: 4 cheese, 3 heart, 4 plus, 2 start, and 14 normal fields.</li>
-        <li data-i18n="ruleStart">Greg starts on red start, Rupert on blue start. Both have 3 lives and can collect up to 3 extra hearts.</li>
-        <li data-i18n="ruleTurn">Each turn, roll 1 die and move exactly 1 field in that direction: 1 ↖, 2 ↗, 3 →, 4 ↘, 5 ↙, 6 ←. If the field is outside the board, you continue on the opposite side like a loop.</li>
-        <li data-i18n="ruleHeart">Heart fields restore a life or secure an extra heart up to a maximum of 6 lives.</li>
-        <li data-i18n="ruleCheese">Cheese fields cost a life and send the player back to their own start. At 0 lives, the other player wins.</li>
-        <li data-i18n="rulePlus">On a plus field, choose cheese or heart. The effect occurs on the next entry; the field then becomes a plus field again.</li>
-        <li data-i18n="ruleDouble">After two identical rolls in a row, cheese fields glow by default; you can disable highlighting in Settings. After clicking, empty fields glow and the cheese moves with animation.</li>
-        <li data-i18n="ruleRotation">By default, the board rotates 180° after each completed turn in 2-player mode. Rotation can be turned on or off for both modes in Settings.</li>
-      </ul>
+      <div id="rules-content"></div>
+      <template id="rules-template">
+        <ul>
+          <li data-i18n="ruleFields">The board has 27 hexagonal fields: 4 cheese, 3 heart, 4 plus, 2 start, and 14 normal fields.</li>
+          <li data-i18n="ruleStart">Greg starts on red start, Rupert on blue start. Both have 3 lives and can collect up to 3 extra hearts.</li>
+          <li data-i18n="ruleTurn">Each turn, roll 1 die and move exactly 1 field in that direction: 1 ↖, 2 ↗, 3 →, 4 ↘, 5 ↙, 6 ←. If the field is outside the board, you continue on the opposite side like a loop.</li>
+          <li data-i18n="ruleHeart">Heart fields restore a life or secure an extra heart up to a maximum of 6 lives.</li>
+          <li data-i18n="ruleCheese">Cheese fields cost a life and send the player back to their own start. At 0 lives, the other player wins.</li>
+          <li data-i18n="rulePlus">On a plus field, choose cheese or heart. The effect occurs on the next entry; the field then becomes a plus field again.</li>
+          <li data-i18n="ruleDouble">After two identical rolls in a row, cheese fields glow by default; you can disable highlighting in Settings. After clicking, empty fields glow and the cheese moves with animation.</li>
+          <li data-i18n="ruleRotation">By default, the board rotates 180° after each completed turn in 2-player mode. Rotation can be turned on or off for both modes in Settings.</li>
+        </ul>
+      </template>
     </details>
 
     <div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>

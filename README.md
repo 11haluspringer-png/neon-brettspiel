@@ -18,6 +18,10 @@ Die Seite ist für schmale Bildschirme optimiert: Brett und Würfel stehen oben,
 
 Nach dem erstmaligen Laden auf einem HTTPS-Hosting kann die Seite über den Browser als App zum Startbildschirm hinzugefügt werden. Der Service Worker speichert das Spiel lokal für die Offline-Nutzung. Für die Handy-Nutzung ist ein HTTPS-Hosting erforderlich; das Repository erzeugt keinen öffentlichen Spiel-Link automatisch.
 
+## Menüs und Rendering
+
+Achievements, Settings und Regeln werden erst beim Öffnen initialisiert. Geschlossene Menüs werden bei Spielupdates nicht neu gerendert; die Fortschrittsanzeige bleibt trotzdem aktuell. Das Rendering verzichtet auf aufwendige Backdrop-Blur-Effekte für eine stabilere Darstellung auf Handys.
+
 ## Feldaufbau
 
 Das Brett hat 27 sechseckige Felder in einem lückenlosen, regelmäßigen Bienenwabenmuster mit 7 versetzten Reihen (4–3–4–5–4–3–4):

@@ -166,7 +166,6 @@ h2 {
   box-shadow:
     0 0 30px rgba(0, 246, 255, 0.06),
     inset 0 0 24px rgba(255, 43, 214, 0.03);
-  backdrop-filter: blur(12px);
   padding: var(--panel-padding);
 }
 
@@ -850,7 +849,6 @@ h2 {
   padding: 18px;
   place-items: center;
   background: rgba(2, 0, 12, 0.82);
-  backdrop-filter: blur(8px);
 }
 
 .modal__panel {
@@ -1136,6 +1134,25 @@ h2 {
   grid-area: achievements;
   min-width: 0;
   margin-top: 0;
+}
+
+.menu-title {
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.achievements-panel summary {
+  cursor: pointer;
+}
+
+.achievements-panel:not([open]) summary {
+  margin-bottom: 0;
+}
+
+.achievements-content {
+  padding-top: 4px;
 }
 
 .rewards-title {
