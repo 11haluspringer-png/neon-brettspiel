@@ -20,9 +20,8 @@ function setDice(game, dice) {
 function rollActiveToId(game, id, dice = [1, 2, 3]) {
   setDice(game, dice);
   const targetIndex = fieldIndex(game, id);
-  const total = dice.reduce((sum, die) => sum + die, 0);
   const fieldCount = game.state.fields.length;
-  game.activePlayer.position = (targetIndex - total + fieldCount * 2) % fieldCount;
+  game.activePlayer.position = (targetIndex - 1 + fieldCount) % fieldCount;
   return game.roll();
 }
 
@@ -49,20 +48,24 @@ test('player names can be edited but not left empty', () => {
   assert.equal(game.state.players[0].name, 'Ada');
 });
 
-test('drawing a player card rotates the board by 180 degrees once per turn', () => {
+test('each turn moves exactly one field', () => {
   const game = new NeonGame();
-  game.rng = () => 0.25;
-  const first = game.drawPlayerCard();
-  assert.equal(first.ok, true);
-  assert.equal(first.card.name, 'Greg');
-  assert.equal(game.state.rotation, 180);
-  assert.equal(game.drawPlayerCard().ok, false);
+  game.activePlayer.position = fieldIndex(game, 'r2_c1');
+  setDice(game, [1, 2, 3]);
+  const result = game.roll();
+  assert.equal(result.steps, 1);
+  assert.equal(result.position, fieldIndex(game, 'r1_c0'));
+});
 
-  game.finishTurn();
-  game.rng = () => 0.75;
-  const second = game.drawPlayerCard();
-  assert.equal(second.card.name, 'Rupert');
+test('board rotates 180 degrees after each completed turn', () => {
+  const game = new NeonGame();
+  rollActiveToId(game, 'r2_c1');
+  assert.equal(game.state.rotation, 180);
+  assert.equal(game.state.activePlayer, 1);
+
+  rollActiveToId(game, 'r2_c2');
   assert.equal(game.state.rotation, 0);
+  assert.equal(game.state.activePlayer, 0);
 });
 
 test('heart fields restore lives and grant extra hearts up to six', () => {
@@ -183,7 +186,7 @@ test('a triple on a plus field combines both special actions', () => {
 test('rolling past the last field wraps to the other side', () => {
   const game = new NeonGame();
   setDice(game, [1, 1, 2]);
-  game.activePlayer.position = game.state.fields.length - 4;
+  game.activePlayer.position = game.state.fields.length - 1;
   const result = game.roll();
   assert.equal(result.position, 0);
   assert.equal(result.effect, null);

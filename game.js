@@ -95,7 +95,6 @@
         rotation: 0,
         turn: 1,
         dice: [],
-        cardDrawnThisTurn: false,
         pendingAction: null,
         pendingTriple: false,
         phase: 'playing',
@@ -128,30 +127,6 @@
       return Math.floor(value * 6) + 1;
     }
 
-    drawPlayerCard() {
-      if (this.state.phase !== 'playing') {
-        return { ok: false, error: 'Das Spiel ist beendet.' };
-      }
-      if (this.state.pendingAction) {
-        return { ok: false, error: 'Bitte zuerst die offene Aktion abschließen.' };
-      }
-      if (this.state.cardDrawnThisTurn) {
-        return { ok: false, error: 'Pro Zug kann nur eine Spielerkarte gezogen werden.' };
-      }
-
-      const cardIndex = this.rng() < 0.5 ? 0 : 1;
-      const card = this.state.players[cardIndex];
-      this.state.rotation = (this.state.rotation + 180) % 360;
-      this.state.cardDrawnThisTurn = true;
-      this.addLog(`${card.name}: Spielerkarte gezogen. Brett um 180° gedreht.`);
-
-      return {
-        ok: true,
-        card: { ...card },
-        rotation: this.state.rotation
-      };
-    }
-
     roll() {
       if (this.state.phase !== 'playing') {
         return { ok: false, error: 'Das Spiel ist beendet.' };
@@ -165,7 +140,7 @@
       const isTriple = dice.every((die) => die === dice[0]);
       const player = this.activePlayer;
 
-      player.position = (player.position + total) % this.state.fields.length;
+      player.position = (player.position + 1) % this.state.fields.length;
       this.state.dice = dice;
       this.state.pendingTriple = isTriple;
 
@@ -174,6 +149,7 @@
         ok: true,
         dice,
         total,
+        steps: 1,
         isTriple,
         position: player.position,
         fieldType: field.type,
@@ -183,7 +159,7 @@
         gameOver: false
       };
 
-      this.addLog(`${player.name} würfelt ${dice.join(' + ')} = ${total}.`);
+      this.addLog(`${player.name} würfelt ${dice.join(' + ')} = ${total} und geht 1 Feld.`);
 
       if (field.type === 'plus' && !field.armed) {
         this.state.pendingAction = 'plus';
@@ -250,6 +226,7 @@
       this.addLog(`${player.name} landet auf Käse, verliert ein Leben und kehrt zu seinem Start zurück.`);
 
       if (player.lives === 0) {
+        this.state.rotation = (this.state.rotation + 180) % 360;
         this.state.phase = 'gameover';
         this.state.winner = 1 - this.state.activePlayer;
         this.state.pendingAction = null;
@@ -395,9 +372,10 @@
 
       this.state.activePlayer = 1 - this.state.activePlayer;
       this.state.turn += 1;
-      this.state.cardDrawnThisTurn = false;
       this.state.pendingAction = null;
       this.state.pendingTriple = false;
+      this.state.rotation = (this.state.rotation + 180) % 360;
+      this.addLog('Das Brett dreht sich um 180°.');
       this.addLog(`${this.activePlayer.name} ist am Zug.`);
     }
 

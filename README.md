@@ -28,12 +28,12 @@ Der Track ist geschlossen. Wenn ein Zug über das letzte Feld hinausgeht, ersche
 
 - Greg startet auf Start rot, Rupert auf Start blau. Namen können während des Spiels editiert werden.
 - Beide starten mit 3 Leben und können bis zu 3 Extra-Herzen sammeln, also maximal 6 Leben.
-- Pro Zug werden 3 Würfel geworfen. Ihre Summe bewegt die aktive Figur auf dem geschlossenen Hexagon-Track.
+- Pro Zug bewegt sich die aktive Figur genau 1 Feld auf dem geschlossenen Hexagon-Track. Die 3 Würfel bestimmen die Dreifach-Regel.
 - Herzfelder geben ein Leben zurück. Sind alle 3 Basis-Leben voll, wird stattdessen ein Extra-Herz gesichert.
 - Käsefelder kosten ein Leben und schicken die Figur zurück zu ihrem eigenen Start. Bei 0 Leben gewinnt der andere Spieler.
 - Auf einem Plusfeld wird Käse oder Herz gewählt. Die Wirkung tritt erst beim nächsten Betreten ein; danach wird das Feld wieder zu einem Plusfeld.
 - Bei drei gleichen Würfeln kann ein Käsefeld auf ein anderes Feld versetzt werden. Start-, Plus- und besetzte Felder sowie bestehende Käsefelder sind als Ziel geschützt.
-- Pro Zug kann eine Spielerkarte gezogen werden. Dabei dreht sich das gesamte Brett um 180°.
+- Nach jedem abgeschlossenen Zug dreht sich das gesamte Brett um 180°.
 
 ## Tests
 

@@ -189,6 +189,21 @@ h2 {
   transition: transform 0.65s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+.board__lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 0 2px rgba(0, 246, 255, 0.6));
+}
+
+.board__line {
+  stroke: rgba(0, 246, 255, 0.65);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
 .field {
   position: absolute;
   z-index: 1;

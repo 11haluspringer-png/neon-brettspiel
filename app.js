@@ -14,7 +14,6 @@
     turnNumber: document.getElementById('turn-number'),
     log: document.getElementById('log'),
     roll: document.getElementById('roll'),
-    drawCard: document.getElementById('draw-card'),
     newGame: document.getElementById('new-game'),
     modal: document.getElementById('modal'),
     modalKicker: document.getElementById('modal-kicker'),
@@ -47,7 +46,7 @@
       if (field.armed === 'cheese') return '🧀';
       return '+';
     }
-    return '·';
+    return '';
   }
 
   function fieldLabel(field) {
@@ -77,6 +76,22 @@
     const fields = game.state.fields;
     elements.rotor.style.transform = `rotate(${game.state.rotation}deg)`;
     elements.rotor.replaceChildren();
+
+    const svgNamespace = 'http://www.w3.org/2000/svg';
+    const lines = document.createElementNS(svgNamespace, 'svg');
+    lines.setAttribute('class', 'board__lines');
+    lines.setAttribute('viewBox', '0 0 100 100');
+    lines.setAttribute('preserveAspectRatio', 'none');
+    fields.forEach((field, index) => {
+      const nextField = fields[(index + 1) % fields.length];
+      const line = document.createElementNS(svgNamespace, 'line');
+      line.setAttribute('x1', field.x);
+      line.setAttribute('y1', field.y);
+      line.setAttribute('x2', nextField.x);
+      line.setAttribute('y2', nextField.y);
+      line.setAttribute('class', 'board__line');
+      lines.append(line);
+    });
 
     fields.forEach((field, index) => {
       const fieldElement = makeElement('div', `field field--hex field--${field.type}`);
@@ -108,6 +123,7 @@
       );
       elements.rotor.append(fieldElement);
     });
+    elements.rotor.append(lines);
 
     elements.rotationBadge.textContent = `${game.state.rotation}°`;
     elements.boardRotation.textContent = `Drehung ${game.state.rotation}°`;
@@ -204,7 +220,6 @@
   function updateButtons() {
     const locked = game.state.phase !== 'playing' || Boolean(game.state.pendingAction);
     elements.roll.disabled = locked;
-    elements.drawCard.disabled = locked || game.state.cardDrawnThisTurn;
   }
 
   function renderAll() {
@@ -455,16 +470,6 @@
     if (result.needsCheeseRelocation) {
       openCheeseModal();
     }
-  });
-
-  elements.drawCard.addEventListener('click', () => {
-    const result = game.drawPlayerCard();
-    if (!result.ok) {
-      showToast(result.error);
-      return;
-    }
-    renderAll();
-    showToast(`${result.card.name}: Spielerkarte gezogen · Brett ${result.rotation}°`);
   });
 
   elements.newGame.addEventListener('click', () => {
