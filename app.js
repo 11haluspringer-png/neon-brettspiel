@@ -72,6 +72,14 @@
     return title;
   }
 
+  function areNeighbors(first, second) {
+    const dx = Math.abs(first.x - second.x);
+    const dy = Math.abs(first.y - second.y);
+    const horizontal = dy < 2 && dx > 15 && dx < 24;
+    const diagonal = Math.abs(dy - 13.4) < 3 && dx > 6 && dx < 14;
+    return horizontal || diagonal;
+  }
+
   function renderBoard() {
     const fields = game.state.fields;
     elements.rotor.style.transform = `rotate(${game.state.rotation}deg)`;
@@ -82,15 +90,20 @@
     lines.setAttribute('class', 'board__lines');
     lines.setAttribute('viewBox', '0 0 100 100');
     lines.setAttribute('preserveAspectRatio', 'none');
+
     fields.forEach((field, index) => {
-      const nextField = fields[(index + 1) % fields.length];
-      const line = document.createElementNS(svgNamespace, 'line');
-      line.setAttribute('x1', field.x);
-      line.setAttribute('y1', field.y);
-      line.setAttribute('x2', nextField.x);
-      line.setAttribute('y2', nextField.y);
-      line.setAttribute('class', 'board__line');
-      lines.append(line);
+      fields.slice(index + 1).forEach((otherField) => {
+        if (!areNeighbors(field, otherField)) {
+          return;
+        }
+        const line = document.createElementNS(svgNamespace, 'line');
+        line.setAttribute('x1', field.x);
+        line.setAttribute('y1', field.y);
+        line.setAttribute('x2', otherField.x);
+        line.setAttribute('y2', otherField.y);
+        line.setAttribute('class', 'board__line');
+        lines.append(line);
+      });
     });
 
     fields.forEach((field, index) => {
@@ -116,11 +129,14 @@
           tokens.append(token);
         });
 
-      fieldElement.append(
+      const content = makeElement('div', 'field__content');
+      content.style.transform = `rotate(${-game.state.rotation}deg)`;
+      content.append(
         makeElement('span', 'field__icon', fieldIcon(field)),
         makeElement('span', 'field__label', fieldLabel(field)),
         tokens
       );
+      fieldElement.append(content);
       elements.rotor.append(fieldElement);
     });
     elements.rotor.append(lines);
@@ -187,7 +203,7 @@
 
   function renderDice() {
     elements.dice.replaceChildren();
-    const dice = game.state.dice.length ? game.state.dice : [null, null, null];
+    const dice = game.state.dice.length ? game.state.dice : [null];
     dice.forEach((value) => {
       elements.dice.append(makeElement('span', 'die', value ?? '–'));
     });
@@ -203,10 +219,6 @@
       elements.status.textContent = '+-Feld: Käse oder Herz wählen.';
       return;
     }
-    if (game.state.pendingAction === 'cheese') {
-      elements.status.textContent = 'Dreifach: Käsefeld versetzen oder überspringen.';
-      return;
-    }
     elements.status.textContent = `${game.activePlayer.name} ist am Zug.`;
   }
 
@@ -218,8 +230,7 @@
   }
 
   function updateButtons() {
-    const locked = game.state.phase !== 'playing' || Boolean(game.state.pendingAction);
-    elements.roll.disabled = locked;
+    elements.roll.disabled = game.state.phase !== 'playing' || Boolean(game.state.pendingAction);
   }
 
   function renderAll() {
@@ -255,9 +266,6 @@
       const button = makeElement('button', `button ${action.style || 'button--ghost'}`, action.label);
       button.type = 'button';
       button.disabled = Boolean(action.disabled);
-      if (action.action) {
-        button.dataset.action = action.action;
-      }
       button.addEventListener('click', action.onClick);
       elements.modalActions.append(button);
     });
@@ -282,10 +290,6 @@
     }
     if (game.state.pendingAction === 'plus') {
       openPlusModal();
-      return;
-    }
-    if (game.state.pendingAction === 'cheese') {
-      openCheeseModal();
       return;
     }
     closeModal();
@@ -335,99 +339,6 @@
     });
   }
 
-  function openCheeseModal() {
-    const sources = game.getCheeseSources();
-    const content = makeElement('div');
-    let confirmButton = null;
-
-    if (!sources.length) {
-      content.textContent = 'Es sind keine Käsefelder vorhanden.';
-    } else {
-      const sourceLabel = makeElement('label', 'field-select', 'Käsefeld wählen');
-      const sourceSelect = document.createElement('select');
-      sources.forEach((index) => {
-        const option = document.createElement('option');
-        option.value = String(index);
-        option.textContent = `Reihe ${game.state.fields[index].row + 1}, Position ${game.state.fields[index].col + 1} · Käsefeld`;
-        sourceSelect.append(option);
-      });
-      sourceLabel.append(sourceSelect);
-
-      const targetLabel = makeElement('label', 'field-select', 'Neues Zielfeld');
-      const targetSelect = document.createElement('select');
-      targetLabel.append(targetSelect);
-
-      function updateTargets() {
-        const targets = game.getCheeseTargets(Number(sourceSelect.value));
-        targetSelect.replaceChildren();
-        targets.forEach((index) => {
-          const option = document.createElement('option');
-          option.value = String(index);
-          option.textContent = `Reihe ${game.state.fields[index].row + 1}, Position ${game.state.fields[index].col + 1} · ${game.state.fields[index].type === 'heart' ? 'Herzfeld' : 'Normales Feld'}`;
-          targetSelect.append(option);
-        });
-        if (confirmButton) {
-          confirmButton.disabled = targets.length === 0;
-        }
-      }
-
-      sourceSelect.addEventListener('change', updateTargets);
-      content.append(sourceLabel, targetLabel);
-
-      openModal({
-        kicker: 'Dreifach gewürfelt',
-        title: 'Käsefeld versetzen',
-        description: 'Wähle ein Käsefeld und ein neues Zielfeld. Start-, +- und besetzte Felder sind geschützt.',
-        content,
-        actions: [
-          {
-            label: 'Versetzen',
-            style: 'button--primary',
-            action: 'confirm',
-            onClick: () => {
-              const result = game.relocateCheese(Number(sourceSelect.value), Number(targetSelect.value));
-              if (!result.ok) {
-                showModalError(result.error);
-                return;
-              }
-              closeModal();
-              afterPendingAction();
-            }
-          },
-          {
-            label: 'Überspringen',
-            onClick: () => {
-              game.skipCheeseRelocation();
-              closeModal();
-              afterPendingAction();
-            }
-          }
-        ]
-      });
-
-      confirmButton = elements.modalActions.querySelector('[data-action="confirm"]');
-      updateTargets();
-      return;
-    }
-
-    openModal({
-      kicker: 'Dreifach gewürfelt',
-      title: 'Käsefeld versetzen',
-      description: 'Es gibt aktuell kein versetzbares Käsefeld.',
-      actions: [
-        {
-          label: 'Weiter',
-          style: 'button--primary',
-          onClick: () => {
-            game.skipCheeseRelocation();
-            closeModal();
-            afterPendingAction();
-          }
-        }
-      ]
-    });
-  }
-
   function showGameOver() {
     const winner = game.state.players[game.state.winner];
     openModal({
@@ -465,10 +376,6 @@
     }
     if (result.needsPlusChoice) {
       openPlusModal();
-      return;
-    }
-    if (result.needsCheeseRelocation) {
-      openCheeseModal();
     }
   });
 

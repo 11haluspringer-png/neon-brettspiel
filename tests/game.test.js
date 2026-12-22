@@ -8,17 +8,12 @@ function fieldIndex(game, id) {
   return index;
 }
 
-function setDice(game, dice) {
-  let rollIndex = 0;
-  game.rng = () => {
-    const die = dice[Math.min(rollIndex, dice.length - 1)];
-    rollIndex += 1;
-    return (die - 1 + 0.1) / 6;
-  };
+function setDie(game, die) {
+  game.rng = () => (die - 1 + 0.1) / 6;
 }
 
-function rollActiveToId(game, id, dice = [1, 2, 3]) {
-  setDice(game, dice);
+function rollActiveToId(game, id, die = 3) {
+  setDie(game, die);
   const targetIndex = fieldIndex(game, id);
   const fieldCount = game.state.fields.length;
   game.activePlayer.position = (targetIndex - 1 + fieldCount) % fieldCount;
@@ -48,13 +43,15 @@ test('player names can be edited but not left empty', () => {
   assert.equal(game.state.players[0].name, 'Ada');
 });
 
-test('each turn moves exactly one field', () => {
+test('one die roll moves exactly one field', () => {
   const game = new NeonGame();
   game.activePlayer.position = fieldIndex(game, 'r2_c1');
-  setDice(game, [1, 2, 3]);
+  setDie(game, 6);
   const result = game.roll();
+  assert.equal(result.die, 6);
   assert.equal(result.steps, 1);
   assert.equal(result.position, fieldIndex(game, 'r1_c0'));
+  assert.deepEqual(game.state.dice, [6]);
 });
 
 test('board rotates 180 degrees after each completed turn', () => {
@@ -110,6 +107,7 @@ test('losing the last life ends the game', () => {
   assert.equal(game.state.phase, 'gameover');
   assert.equal(game.state.winner, 1);
   assert.equal(game.state.players[0].lives, 0);
+  assert.equal(game.state.rotation, 180);
 });
 
 test('plus fields only trigger on a later landing', () => {
@@ -145,47 +143,9 @@ test('an armed cheese plus field removes a life and returns to the blue start', 
   assert.equal(game.state.fields[fieldIndex(game, 'r6_c0')].armed, null);
 });
 
-test('a triple allows cheese relocation with protected targets', () => {
-  const game = new NeonGame();
-  const result = rollActiveToId(game, 'r2_c1', [2, 2, 2]);
-  assert.equal(result.isTriple, true);
-  assert.equal(result.needsCheeseRelocation, true);
-  assert.equal(game.state.pendingAction, 'cheese');
-  assert.equal(game.getCheeseSources().length, 4);
-
-  const sourceIndex = fieldIndex(game, 'r0_c0');
-  assert.equal(game.validateCheeseMove(sourceIndex, fieldIndex(game, 'r6_c1')).ok, false);
-  assert.equal(game.validateCheeseMove(sourceIndex, fieldIndex(game, 'r0_c2')).ok, false);
-  assert.equal(game.validateCheeseMove(sourceIndex, fieldIndex(game, 'r6_c0')).ok, false);
-  assert.equal(game.validateCheeseMove(sourceIndex, fieldIndex(game, 'r2_c1')).ok, false);
-  assert.equal(game.validateCheeseMove(sourceIndex, fieldIndex(game, 'r5_c1')).ok, false);
-  assert.equal(game.validateCheeseMove(sourceIndex, fieldIndex(game, 'r4_c1')).ok, true);
-
-  const relocation = game.relocateCheese(sourceIndex, fieldIndex(game, 'r4_c1'));
-  assert.equal(relocation.ok, true);
-  assert.equal(game.state.fields[sourceIndex].type, 'normal');
-  assert.equal(game.state.fields[fieldIndex(game, 'r4_c1')].type, 'cheese');
-  assert.equal(game.state.activePlayer, 1);
-  assert.equal(game.state.pendingAction, null);
-});
-
-test('a triple on a plus field combines both special actions', () => {
-  const game = new NeonGame();
-  const result = rollActiveToId(game, 'r3_c4', [3, 3, 3]);
-  assert.equal(result.needsPlusChoice, true);
-
-  const armed = game.armPlus('heart');
-  assert.equal(armed.needsCheeseRelocation, true);
-  assert.equal(game.state.pendingAction, 'cheese');
-
-  game.skipCheeseRelocation();
-  assert.equal(game.state.activePlayer, 1);
-  assert.equal(game.state.pendingAction, null);
-});
-
 test('rolling past the last field wraps to the other side', () => {
   const game = new NeonGame();
-  setDice(game, [1, 1, 2]);
+  setDie(game, 2);
   game.activePlayer.position = game.state.fields.length - 1;
   const result = game.roll();
   assert.equal(result.position, 0);
@@ -196,8 +156,7 @@ test('rolling past the last field wraps to the other side', () => {
 test('reset preserves names and restores the initial hexagonal board', () => {
   const game = new NeonGame();
   game.setPlayerName(0, 'Ada');
-  rollActiveToId(game, 'r2_c1', [2, 2, 2]);
-  game.relocateCheese(fieldIndex(game, 'r0_c0'), fieldIndex(game, 'r4_c1'));
+  rollActiveToId(game, 'r0_c1');
   game.reset();
 
   assert.equal(game.state.players[0].name, 'Ada');

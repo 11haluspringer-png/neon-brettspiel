@@ -96,7 +96,6 @@
         turn: 1,
         dice: [],
         pendingAction: null,
-        pendingTriple: false,
         phase: 'playing',
         winner: null,
         log: ['Greg ist am Zug.']
@@ -135,31 +134,24 @@
         return { ok: false, error: 'Bitte zuerst die offene Aktion abschließen.' };
       }
 
-      const dice = [this.randomDie(), this.randomDie(), this.randomDie()];
-      const total = dice.reduce((sum, die) => sum + die, 0);
-      const isTriple = dice.every((die) => die === dice[0]);
+      const die = this.randomDie();
       const player = this.activePlayer;
-
       player.position = (player.position + 1) % this.state.fields.length;
-      this.state.dice = dice;
-      this.state.pendingTriple = isTriple;
+      this.state.dice = [die];
 
       const field = this.state.fields[player.position];
       const result = {
         ok: true,
-        dice,
-        total,
+        die,
         steps: 1,
-        isTriple,
         position: player.position,
         fieldType: field.type,
         needsPlusChoice: false,
-        needsCheeseRelocation: false,
         effect: null,
         gameOver: false
       };
 
-      this.addLog(`${player.name} würfelt ${dice.join(' + ')} = ${total} und geht 1 Feld.`);
+      this.addLog(`${player.name} würfelt ${die} und geht 1 Feld.`);
 
       if (field.type === 'plus' && !field.armed) {
         this.state.pendingAction = 'plus';
@@ -175,14 +167,7 @@
         return result;
       }
 
-      if (isTriple) {
-        this.state.pendingAction = 'cheese';
-        result.needsCheeseRelocation = true;
-        this.addLog('Dreifach! Ein Käsefeld kann versetzt werden.');
-      } else {
-        this.finishTurn();
-      }
-
+      this.finishTurn();
       return result;
     }
 
@@ -251,8 +236,8 @@
       this.addLog(
         `${player.name} wählt ${choice === 'heart' ? 'Herz' : 'Käse'} für das +-Feld. Wirkung erst beim nächsten Betreten.`
       );
-
-      return this.completePendingTurn();
+      this.finishTurn();
+      return { ok: true, gameOver: false };
     }
 
     skipPlus() {
@@ -262,107 +247,8 @@
 
       this.state.pendingAction = null;
       this.addLog('Das +-Feld bleibt unverändert.');
-      return this.completePendingTurn();
-    }
-
-    completePendingTurn() {
-      const result = {
-        ok: true,
-        needsCheeseRelocation: false,
-        gameOver: this.state.phase === 'gameover'
-      };
-
-      if (this.state.phase === 'gameover') {
-        return result;
-      }
-
-      if (this.state.pendingTriple) {
-        this.state.pendingAction = 'cheese';
-        result.needsCheeseRelocation = true;
-        this.addLog('Dreifach! Ein Käsefeld kann versetzt werden.');
-      } else {
-        this.finishTurn();
-      }
-
-      return result;
-    }
-
-    getCheeseSources() {
-      return this.state.fields
-        .filter((field) => field.type === 'cheese')
-        .map((field) => field.index);
-    }
-
-    getCheeseTargets(sourceIndex) {
-      return this.state.fields
-        .map((field) => field.index)
-        .filter((targetIndex) => this.validateCheeseMove(sourceIndex, targetIndex).ok);
-    }
-
-    validateCheeseMove(sourceIndex, targetIndex) {
-      const fields = this.state.fields;
-      if (!Number.isInteger(sourceIndex) || !fields[sourceIndex]) {
-        return { ok: false, error: 'Quellfeld ungültig.' };
-      }
-      if (!Number.isInteger(targetIndex) || !fields[targetIndex]) {
-        return { ok: false, error: 'Zielfeld ungültig.' };
-      }
-      if (sourceIndex === targetIndex) {
-        return { ok: false, error: 'Quelle und Ziel müssen verschieden sein.' };
-      }
-      if (fields[sourceIndex].type !== 'cheese') {
-        return { ok: false, error: 'Das Quellfeld ist kein Käsefeld.' };
-      }
-
-      const target = fields[targetIndex];
-      if (target.type === 'start' || target.type === 'plus') {
-        return { ok: false, error: 'Start- und +-Felder sind geschützt.' };
-      }
-      if (target.type === 'cheese') {
-        return { ok: false, error: 'Das Zielfeld ist bereits ein Käsefeld.' };
-      }
-      if (this.state.players.some((player) => player.position === targetIndex)) {
-        return { ok: false, error: 'Auf Spielerfeldern darf kein Käsefeld platziert werden.' };
-      }
-      return { ok: true };
-    }
-
-    relocateCheese(sourceIndex, targetIndex) {
-      if (this.state.pendingAction !== 'cheese') {
-        return { ok: false, error: 'Kein Käsefeld-Versetzen ist offen.' };
-      }
-
-      const validation = this.validateCheeseMove(sourceIndex, targetIndex);
-      if (!validation.ok) {
-        return validation;
-      }
-
-      const source = this.state.fields[sourceIndex];
-      const target = this.state.fields[targetIndex];
-      source.type = 'normal';
-      source.armed = null;
-      target.type = 'cheese';
-      target.armed = null;
-
-      this.addLog(
-        `Käsefeld von Reihe ${source.row + 1}, Position ${source.col + 1} nach Reihe ${target.row + 1}, Position ${target.col + 1} versetzt.`
-      );
-      this.state.pendingAction = null;
-      this.state.pendingTriple = false;
       this.finishTurn();
-      return { ok: true };
-    }
-
-    skipCheeseRelocation() {
-      if (this.state.pendingAction !== 'cheese') {
-        return { ok: false, error: 'Kein Käsefeld-Versetzen ist offen.' };
-      }
-
-      this.state.pendingAction = null;
-      this.state.pendingTriple = false;
-      this.addLog('Käsefeld bleibt unverändert.');
-      this.finishTurn();
-      return { ok: true };
+      return { ok: true, gameOver: false };
     }
 
     finishTurn() {
@@ -372,8 +258,6 @@
 
       this.state.activePlayer = 1 - this.state.activePlayer;
       this.state.turn += 1;
-      this.state.pendingAction = null;
-      this.state.pendingTriple = false;
       this.state.rotation = (this.state.rotation + 180) % 360;
       this.addLog('Das Brett dreht sich um 180°.');
       this.addLog(`${this.activePlayer.name} ist am Zug.`);
