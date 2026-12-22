@@ -14,6 +14,7 @@
     turnNumber: document.getElementById('turn-number'),
     log: document.getElementById('log'),
     roll: document.getElementById('roll'),
+    skipCheese: document.getElementById('skip-cheese'),
     newGame: document.getElementById('new-game'),
     modal: document.getElementById('modal'),
     modalKicker: document.getElementById('modal-kicker'),
@@ -27,6 +28,8 @@
   let toastTimer;
   let rotationTimer;
   let cheeseSourceIndex = null;
+  let cheeseAnimating = false;
+  let cheeseTimer;
 
   function makeElement(tag, className, text) {
     const element = document.createElement(tag);
@@ -92,6 +95,20 @@
       }
       if (game.state.phase === 'playing' && game.activePlayer.position === index) {
         fieldElement.classList.add('field--active');
+      }
+
+      if (game.state.pendingAction === 'cheese' && !cheeseAnimating) {
+        const occupied = game.state.players.some((player) => player.position === index);
+        if (field.type === 'cheese' && cheeseSourceIndex === null) {
+          fieldElement.classList.add('field--glow-cheese');
+          fieldElement.addEventListener('click', () => selectCheeseSource(index));
+        } else if (field.type === 'normal' && cheeseSourceIndex !== null && !occupied) {
+          fieldElement.classList.add('field--glow-empty');
+          fieldElement.addEventListener('click', () => selectCheeseTarget(index));
+        }
+        if (index === cheeseSourceIndex) {
+          fieldElement.classList.add('field--selected-cheese');
+        }
       }
 
       const tokens = makeElement('span', 'field__tokens');
@@ -193,6 +210,16 @@
       elements.status.textContent = '+-Feld: Käse oder Herz wählen.';
       return;
     }
+    if (game.state.pendingAction === 'cheese') {
+      if (cheeseAnimating) {
+        elements.status.textContent = 'Käse wird bewegt…';
+      } else if (cheeseSourceIndex === null) {
+        elements.status.textContent = 'Käsefeld anklicken.';
+      } else {
+        elements.status.textContent = 'Leeres Feld anklicken.';
+      }
+      return;
+    }
     elements.status.textContent = `${game.activePlayer.name} ist am Zug.`;
   }
 
@@ -205,6 +232,8 @@
 
   function updateButtons() {
     elements.roll.disabled = game.state.phase !== 'playing' || Boolean(game.state.pendingAction);
+    elements.skipCheese.hidden = game.state.pendingAction !== 'cheese';
+    elements.skipCheese.disabled = cheeseAnimating;
   }
 
   function renderAll(displayRotation) {
@@ -280,9 +309,8 @@
     }
     closeModal();
     if (result.needsCheeseSelection) {
-      renderAll();
       cheeseSourceIndex = null;
-      openCheeseModal();
+      renderAll();
       return;
     }
     animateRotation(previousRotation);
@@ -312,94 +340,46 @@
     });
   }
 
-  function openCheeseModal() {
-    const content = makeElement('div');
-    if (cheeseSourceIndex === null) {
-      content.append(makeElement('p', '', 'Wähle zuerst ein Käsefeld.'));
-      const options = makeElement('div', 'modal__actions');
-      game.getCheeseSources().forEach((index) => {
-        const field = game.state.fields[index];
-        const button = makeElement(
-          'button',
-          'button button--secondary',
-          `Reihe ${field.row + 1}, Position ${field.col + 1}`
-        );
-        button.type = 'button';
-        button.addEventListener('click', () => {
-          cheeseSourceIndex = index;
-          openCheeseModal();
-        });
-        options.append(button);
-      });
-      content.append(options);
-    } else {
-      const source = game.state.fields[cheeseSourceIndex];
-      content.append(
-        makeElement(
-          'p',
-          '',
-          `Käsefeld gewählt: Reihe ${source.row + 1}, Position ${source.col + 1}. Wähle nun ein leeres Feld.`
-        )
-      );
-      const targets = game.getEmptyTargets();
-      if (!targets.length) {
-        content.append(makeElement('p', '', 'Es sind keine leeren Felder verfügbar.'));
-      } else {
-        const options = makeElement('div', 'modal__actions');
-        targets.forEach((index) => {
-          const field = game.state.fields[index];
-          const button = makeElement(
-            'button',
-            'button button--ghost',
-            `Reihe ${field.row + 1}, Position ${field.col + 1}`
-          );
-          button.type = 'button';
-          button.addEventListener('click', () => selectCheeseTarget(index));
-          options.append(button);
-        });
-        content.append(options);
-      }
-    }
+  function selectCheeseSource(index) {
+    if (cheeseAnimating) return;
+    cheeseSourceIndex = index;
+    renderAll();
+  }
 
-    openModal({
-      kicker: 'Zwei gleiche Zahlen',
-      title: 'Käsefeld versetzen',
-      description: 'Wähle ein Käsefeld und danach ein leeres Feld.',
-      content,
-      actions: [
-        {
-          label: 'Auswahl zurücksetzen',
-          onClick: () => {
-            cheeseSourceIndex = null;
-            openCheeseModal();
-          }
-        },
-        {
-          label: 'Überspringen',
-          onClick: () => {
-            const previousRotation = game.state.rotation;
-            const result = game.skipCheeseSelection();
-            if (!result.ok) {
-              showModalError(result.error);
-              return;
-            }
-            closeModal();
-            animateRotation(previousRotation);
-          }
-        }
-      ]
-    });
+  function animateCheeseMove(sourceIndex, targetIndex, onComplete) {
+    const source = game.state.fields[sourceIndex];
+    const target = game.state.fields[targetIndex];
+    const marker = makeElement('div', 'cheese-marker', '🧀');
+    marker.style.left = `${source.x}%`;
+    marker.style.top = `${source.y}%`;
+    elements.rotor.append(marker);
+    marker.offsetWidth;
+    marker.style.left = `${target.x}%`;
+    marker.style.top = `${target.y}%`;
+    clearTimeout(cheeseTimer);
+    cheeseTimer = setTimeout(() => {
+      marker.remove();
+      onComplete();
+    }, 650);
   }
 
   function selectCheeseTarget(index) {
+    if (cheeseAnimating || cheeseSourceIndex === null) return;
+    const sourceIndex = cheeseSourceIndex;
     const previousRotation = game.state.rotation;
-    const result = game.relocateCheese(cheeseSourceIndex, index);
-    if (!result.ok) {
-      showModalError(result.error);
-      return;
-    }
-    closeModal();
-    animateRotation(previousRotation);
+    cheeseAnimating = true;
+    renderAll();
+    animateCheeseMove(sourceIndex, index, () => {
+      cheeseAnimating = false;
+      const result = game.relocateCheese(sourceIndex, index);
+      if (!result.ok) {
+        showToast(result.error);
+        renderAll();
+        return;
+      }
+      cheeseSourceIndex = null;
+      animateRotation(previousRotation);
+    });
   }
 
   function showGameOver() {
@@ -439,12 +419,23 @@
       return;
     }
     if (result.needsCheeseSelection) {
-      renderAll();
       cheeseSourceIndex = null;
-      openCheeseModal();
+      renderAll();
       return;
     }
     animateRotation(previousRotation, result.gameOver ? showGameOver : undefined);
+  });
+
+  elements.skipCheese.addEventListener('click', () => {
+    if (cheeseAnimating) return;
+    const previousRotation = game.state.rotation;
+    const result = game.skipCheeseSelection();
+    if (!result.ok) {
+      showToast(result.error);
+      return;
+    }
+    cheeseSourceIndex = null;
+    animateRotation(previousRotation);
   });
 
   elements.newGame.addEventListener('click', () => {
@@ -452,6 +443,9 @@
       return;
     }
     clearTimeout(rotationTimer);
+    clearTimeout(cheeseTimer);
+    cheeseAnimating = false;
+    cheeseSourceIndex = null;
     game.reset();
     closeModal();
     renderAll();

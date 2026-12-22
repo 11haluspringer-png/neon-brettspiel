@@ -257,6 +257,30 @@ h2 {
   filter: drop-shadow(0 0 8px var(--cyan)) brightness(1.25);
 }
 
+.field--glow-cheese {
+  cursor: pointer;
+  filter: drop-shadow(0 0 10px var(--lime)) brightness(1.35);
+}
+
+.field--glow-empty {
+  cursor: pointer;
+  filter: drop-shadow(0 0 10px var(--cyan)) brightness(1.25);
+}
+
+.field--selected-cheese {
+  filter: drop-shadow(0 0 12px var(--lime)) brightness(1.4);
+}
+
+.cheese-marker {
+  position: absolute;
+  z-index: 5;
+  transform: translate(-50%, -50%);
+  font-size: 2rem;
+  pointer-events: none;
+  transition: left 0.65s ease, top 0.65s ease;
+  filter: drop-shadow(0 0 8px var(--lime));
+}
+
 .field__icon {
   font-size: 1.2rem;
   line-height: 1;
