@@ -24,8 +24,10 @@
     achievementsContent: document.getElementById('achievements-content'),
     achievementTabBots: document.getElementById('achievement-tab-bots'),
     achievementTabRewards: document.getElementById('achievement-tab-rewards'),
+    achievementTabCredits: document.getElementById('achievement-tab-credits'),
     achievementBotsPanel: document.getElementById('achievement-bots-panel'),
     achievementRewardsPanel: document.getElementById('achievement-rewards-panel'),
+    achievementCreditsPanel: document.getElementById('achievement-credits-panel'),
     botAchievements: document.getElementById('bot-achievements'),
     rewardCategories: document.getElementById('reward-categories'),
     rewardPanel: document.getElementById('reward-panel'),
@@ -96,6 +98,8 @@
   const SETTINGS_STORAGE_KEY = 'hexwander-settings-v1';
   const PROFILE_STORAGE_KEY = 'hexwander-profile-pictures-v1';
   const ACHIEVEMENT_STORAGE_KEY = 'hexwander-achievements-v1';
+  const PLAYER_NAMES_STORAGE_KEY = 'hexwander-player-names-v1';
+  const DEFAULT_PLAYER_NAMES = Object.freeze(['Greg', 'Rupert']);
   const MAX_PROFILE_IMAGE_BYTES = 1024 * 1024;
   const REWARD_CATEGORY_INFO = {
     playerEffect: { label: 'rewardPlayerEffects', icon: '✨' },
@@ -107,6 +111,8 @@
   let settings = loadSettings();
   let achievementProgress = loadAchievementProgress();
   game.setTranslator((key, vars) => i18n.t(settings.language, key, vars));
+  let savedPlayerNames = loadPlayerNames();
+  game.state = game.createState(savedPlayerNames);
   let profilePictures = loadProfilePictures();
   let playerNameDrafts = game.state.players.map((player) => player.name);
 
@@ -142,6 +148,15 @@
     return normalizeProfilePictures(readStoredJson(PROFILE_STORAGE_KEY, []));
   }
 
+  function loadPlayerNames() {
+    const stored = readStoredJson(PLAYER_NAMES_STORAGE_KEY, []);
+    const values = Array.isArray(stored) ? stored : [];
+    return DEFAULT_PLAYER_NAMES.map((fallback, index) => {
+      const value = typeof values[index] === 'string' ? values[index].trim().slice(0, 16) : '';
+      return value || fallback;
+    });
+  }
+
   function persistSettings() {
     try {
       window.localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
@@ -154,6 +169,15 @@
   function persistProfilePictures() {
     try {
       window.localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profilePictures));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function persistPlayerNames() {
+    try {
+      window.localStorage.setItem(PLAYER_NAMES_STORAGE_KEY, JSON.stringify(savedPlayerNames));
       return true;
     } catch {
       return false;
@@ -317,14 +341,18 @@
   }
 
   function showAchievementTab(tab) {
-    activeAchievementTab = tab === 'rewards' ? 'rewards' : 'bots';
-    const botsActive = activeAchievementTab === 'bots';
-    elements.achievementTabBots.classList.toggle('achievement-tab--active', botsActive);
-    elements.achievementTabRewards.classList.toggle('achievement-tab--active', !botsActive);
-    elements.achievementTabBots.setAttribute('aria-selected', String(botsActive));
-    elements.achievementTabRewards.setAttribute('aria-selected', String(!botsActive));
-    elements.achievementBotsPanel.hidden = !botsActive;
-    elements.achievementRewardsPanel.hidden = botsActive;
+    const tabs = [
+      { name: 'bots', button: elements.achievementTabBots, panel: elements.achievementBotsPanel },
+      { name: 'rewards', button: elements.achievementTabRewards, panel: elements.achievementRewardsPanel },
+      { name: 'credits', button: elements.achievementTabCredits, panel: elements.achievementCreditsPanel }
+    ];
+    activeAchievementTab = tabs.some((item) => item.name === tab) ? tab : 'bots';
+    tabs.forEach((item) => {
+      const active = item.name === activeAchievementTab;
+      item.button.classList.toggle('achievement-tab--active', active);
+      item.button.setAttribute('aria-selected', String(active));
+      item.panel.hidden = !active;
+    });
   }
 
   function renderAchievements() {
@@ -834,9 +862,11 @@
           return;
         }
         playerNameDrafts[index] = game.state.players[index].name;
+        savedPlayerNames[index] = game.state.players[index].name;
+        const namesPersisted = persistPlayerNames();
         game.addLog('nameChanged', { previousName, name: game.state.players[index].name });
         renderAll();
-        showToast(t('nameSaved'));
+        showToast(namesPersisted ? t('nameSaved') : t('settingsSaveError'));
       });
       const picture = profilePictures[index];
       if (picture) {
@@ -1024,9 +1054,9 @@
     winRecorded = false;
     cheeseAnimating = false;
     cheeseSourceIndex = null;
+    game.state.players[0].name = savedPlayerNames[0];
+    game.state.players[1].name = savedPlayerNames[1];
     game.reset();
-    game.state.players[0].name = 'Greg';
-    game.state.players[1].name = 'Rupert';
     previousLives = [START_LIVES, START_LIVES];
 
     if (botMode) {
@@ -1295,6 +1325,7 @@
   elements.achievementsMenu.addEventListener('toggle', handleAchievementsToggle);
   elements.achievementTabBots.addEventListener('click', () => showAchievementTab('bots'));
   elements.achievementTabRewards.addEventListener('click', () => showAchievementTab('rewards'));
+  elements.achievementTabCredits.addEventListener('click', () => showAchievementTab('credits'));
   elements.rulesMenu.addEventListener('toggle', handleRulesToggle);
   elements.menuPlay.addEventListener('click', showGame);
   elements.menuAchievements.addEventListener('click', () => toggleSideMenu(elements.achievementsMenu));

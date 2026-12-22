@@ -146,7 +146,7 @@
       this.t = translator;
     }
 
-    createState() {
+    createState(names = ['Greg', 'Rupert']) {
       const startPositions = [0, 1].map((playerId) =>
         TRACK_LAYOUT.findIndex((field) => field.startPlayer === playerId)
       );
@@ -163,14 +163,14 @@
         };
       });
 
-      const initialMessage = this.t('playerTurn', { name: 'Greg' });
+      const initialMessage = this.t('playerTurn', { name: names[0] });
 
       return {
         fields,
         players: [
           {
             id: 0,
-            name: 'Greg',
+            name: names[0],
             color: 'red',
             lives: START_LIVES,
             position: startPositions[0],
@@ -179,7 +179,7 @@
           },
           {
             id: 1,
-            name: 'Rupert',
+            name: names[1],
             color: 'blue',
             lives: START_LIVES,
             position: startPositions[1],
@@ -198,7 +198,7 @@
         winner: null,
         log: [initialMessage],
         logEntries: [
-          { key: 'playerTurn', vars: { name: 'Greg' }, message: initialMessage }
+          { key: 'playerTurn', vars: { name: names[0] }, message: initialMessage }
         ]
       };
     }
@@ -455,9 +455,7 @@
 
     reset() {
       const names = this.state.players.map((player) => player.name);
-      this.state = this.createState();
-      this.state.players[0].name = names[0] || 'Greg';
-      this.state.players[1].name = names[1] || 'Rupert';
+      this.state = this.createState(names);
       this.addLog('gameStarted');
     }
   }

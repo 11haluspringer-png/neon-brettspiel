@@ -1996,6 +1996,28 @@ h2 {
   background: rgba(77, 141, 255, 0.18);
 }
 
+.credits-panel {
+  line-height: 1.7;
+}
+
+.credits-panel h3 {
+  color: var(--cyan);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.credits-panel a {
+  color: var(--cyan);
+  text-decoration: none;
+  text-shadow: 0 0 10px rgba(0, 246, 255, 0.35);
+}
+
+.credits-panel a:hover,
+.credits-panel a:focus {
+  color: var(--magenta);
+  text-decoration: underline;
+}
+
 @media (max-width: 520px) {
   .achievement-tabs {
     padding: 0 4px;

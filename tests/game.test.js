@@ -62,6 +62,16 @@ test('player names can be edited but not left empty', () => {
   assert.equal(game.state.players[0].name, 'Ada');
 });
 
+test('reset preserves custom names in the players and turn log', () => {
+  const game = new NeonGame();
+  game.setPlayerName(0, 'Ada');
+  game.setPlayerName(1, 'Grace');
+  game.reset();
+  assert.deepEqual(game.state.players.map((player) => player.name), ['Ada', 'Grace']);
+  const turnEntry = game.state.logEntries.find((entry) => entry.key === 'playerTurn');
+  assert.equal(turnEntry.vars.name, 'Ada');
+});
+
 test('one die roll moves exactly one field in the chosen direction', () => {
   const game = new NeonGame();
   game.activePlayer.position = fieldIndex(game, 'r2_c1');
