@@ -424,6 +424,8 @@
     cheeseAnimating = false;
     cheeseSourceIndex = null;
     game.reset();
+    game.state.players[0].name = 'Greg';
+    game.state.players[1].name = 'Rupert';
     previousLives = [START_LIVES, START_LIVES];
 
     if (botMode) {
