@@ -2,6 +2,7 @@
   'use strict';
 
   const { NeonGame, MAX_LIVES, START_LIVES, MAX_EXTRA_HEARTS } = window.NeonGame;
+  const { choosePlusChoice, chooseCheeseMove } = window.NeonBot;
   const game = new NeonGame();
   const elements = {
     rotor: document.getElementById('board-rotor'),
@@ -335,57 +336,12 @@
     }, delay);
   }
 
-  function circularDistance(first, second) {
-    const count = game.state.fields.length;
-    const direct = Math.abs(first - second);
-    return Math.min(direct, count - direct);
-  }
-
   function chooseBotPlusChoice() {
-    if (botLevel === 3) {
-      const opponentIndex = 1 - botPlayerIndex;
-      const distance = circularDistance(
-        game.activePlayer.position,
-        game.state.players[opponentIndex].position
-      );
-      const probability = Math.max(0.1, Math.min(0.9, 1 - distance / 14));
-      return Math.random() < probability ? 'cheese' : 'heart';
-    }
-    return Math.random() < 0.5 ? 'heart' : 'cheese';
+    return choosePlusChoice(botLevel);
   }
 
   function chooseBotCheeseMove() {
-    const sources = game.getCheeseSources();
-    let targets = game.getEmptyTargets();
-    if (!sources.length || !targets.length) return null;
-
-    const sourceIndex = sources[Math.floor(Math.random() * sources.length)];
-    if (botLevel === 1) {
-      return {
-        sourceIndex,
-        targetIndex: targets[Math.floor(Math.random() * targets.length)]
-      };
-    }
-
-    const opponentIndex = 1 - botPlayerIndex;
-    const opponentPosition = game.state.players[opponentIndex].position;
-
-    if (botLevel === 3) {
-      const botPosition = game.activePlayer.position;
-      const botNext = (botPosition + 1) % game.state.fields.length;
-      const safeTargets = targets.filter(
-        (index) => index !== botPosition && index !== botNext
-      );
-      if (!safeTargets.length) return null;
-      targets = safeTargets;
-    }
-
-    targets.sort(
-      (first, second) =>
-        circularDistance(first, opponentPosition) -
-        circularDistance(second, opponentPosition)
-    );
-    return { sourceIndex, targetIndex: targets[0] };
+    return chooseCheeseMove(game, botPlayerIndex, botLevel);
   }
 
   function runBotTurn() {
