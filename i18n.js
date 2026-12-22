@@ -10,16 +10,16 @@
 
   const LANGUAGES = [
     { code: 'de', label: 'Deutsch', flag: '🇩🇪' },
-    { code: 'en', label: 'Englisch', flag: '🇬🇧' },
-    { code: 'ru', label: 'Russisch', flag: '🇷🇺' },
-    { code: 'es', label: 'Spanisch', flag: '🇪🇸' },
-    { code: 'it', label: 'Italienisch', flag: '🇮🇹' },
+    { code: 'en', label: 'English', flag: '🇬🇧' },
+    { code: 'ru', label: 'Русский', flag: '🇷🇺' },
+    { code: 'es', label: 'Español', flag: '🇪🇸' },
+    { code: 'it', label: 'Italiano', flag: '🇮🇹' },
     { code: 'fr', label: 'Français', flag: '🇫🇷' },
-    { code: 'pt', label: 'Portugiesisch', flag: '🇵🇹' },
-    { code: 'sk', label: 'Slovakisch', flag: '🇸🇰' },
-    { code: 'zh', label: 'Chinesisch', flag: '🇨🇳' },
-    { code: 'ja', label: 'Japanisch', flag: '🇯🇵' },
-    { code: 'ar', label: 'Arabisch', flag: '🇸🇦' }
+    { code: 'pt', label: 'Português', flag: '🇵🇹' },
+    { code: 'sk', label: 'Slovenčina', flag: '🇸🇰' },
+    { code: 'zh', label: '中文', flag: '🇨🇳' },
+    { code: 'ja', label: '日本語', flag: '🇯🇵' },
+    { code: 'ar', label: 'العربية', flag: '🇸🇦' }
   ];
 
   const en = {

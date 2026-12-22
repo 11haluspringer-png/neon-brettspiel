@@ -7,6 +7,19 @@ const { NeonGame } = require('../game.js');
 const { DEFAULT_SETTINGS, normalizeSettings } = require('../settings.js');
 
 const expectedLanguages = ['de', 'en', 'ru', 'es', 'it', 'fr', 'pt', 'sk', 'zh', 'ja', 'ar'];
+const expectedLanguageLabels = {
+  de: 'Deutsch',
+  en: 'English',
+  ru: 'Русский',
+  es: 'Español',
+  it: 'Italiano',
+  fr: 'Français',
+  pt: 'Português',
+  sk: 'Slovenčina',
+  zh: '中文',
+  ja: '日本語',
+  ar: 'العربية'
+};
 const placeholders = (text) => (text.match(/\{[^}]+\}/g) || []).sort();
 
 test('English is the default and all eleven languages have flags', () => {
@@ -15,6 +28,7 @@ test('English is the default and all eleven languages have flags', () => {
   assert.deepEqual(i18n.LANGUAGES.map((language) => language.code), expectedLanguages);
   for (const language of i18n.LANGUAGES) {
     assert.ok(language.flag.length > 0, `${language.code} has no flag`);
+    assert.equal(language.label, expectedLanguageLabels[language.code]);
     assert.equal(i18n.getLanguage(language.code).code, language.code);
   }
   assert.equal(i18n.getLanguage('invalid').code, 'en');
@@ -51,7 +65,7 @@ test('the HTML contains all language options and flag icons', () => {
   assert.match(html, /id="language-flag" class="flag-icon"/);
   for (const language of i18n.LANGUAGES) {
     assert.match(html, new RegExp(`<option value="${language.code}"`));
-    assert.ok(html.includes(language.flag), `${language.code} flag missing from HTML`);
+    assert.ok(html.includes(`${language.flag} ${expectedLanguageLabels[language.code]}`), `${language.code} label or flag missing from HTML`);
   }
   assert.ok(html.indexOf('translations.js') < html.indexOf('i18n.js'));
   assert.ok(html.indexOf('i18n.js') < html.indexOf('game.js'));
