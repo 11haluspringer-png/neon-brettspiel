@@ -152,14 +152,15 @@
         : `${game.activePlayer.name} ist am Zug`;
   }
 
-  function renderLivesBanner(container, player, playerIndex) {
+  function renderLivesBanner(container, player, playerIndex, isActive, large = false) {
     container.replaceChildren();
-    container.classList.toggle(
-      'lives-banner--active',
-      game.state.activePlayer === playerIndex && game.state.phase === 'playing'
-    );
+    container.classList.toggle('lives-banner--active', isActive);
 
-    const name = makeElement('span', 'lives-banner__name', player.name);
+    const name = makeElement(
+      'span',
+      `lives-banner__name${large ? ' lives-banner__name--large' : ' lives-banner__name--small'}`,
+      player.name
+    );
     const hearts = makeElement('span', 'lives-banner__hearts');
     for (let heartIndex = 0; heartIndex < MAX_LIVES; heartIndex += 1) {
       const heart = makeElement('span', 'life', '♥');
@@ -191,8 +192,10 @@
   }
 
   function renderLives() {
-    renderLivesBanner(elements.livesTop, game.state.players[0], 0);
-    renderLivesBanner(elements.livesBottom, game.state.players[1], 1);
+    const activeIndex = game.state.phase === 'gameover' ? game.state.winner : game.state.activePlayer;
+    const inactiveIndex = 1 - activeIndex;
+    renderLivesBanner(elements.livesTop, game.state.players[inactiveIndex], inactiveIndex, false);
+    renderLivesBanner(elements.livesBottom, game.state.players[activeIndex], activeIndex, true, true);
   }
 
   function renderPlayers() {

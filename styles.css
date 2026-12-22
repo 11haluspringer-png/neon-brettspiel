@@ -381,6 +381,14 @@ h2 {
   font-weight: 900;
 }
 
+.lives-banner__name--large {
+  font-size: 1.8rem;
+}
+
+.lives-banner__name--small {
+  font-size: 1rem;
+}
+
 .lives-banner__hearts {
   display: flex;
   gap: 6px;
