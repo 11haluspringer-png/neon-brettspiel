@@ -22,7 +22,7 @@ Das Brett hat 27 sechseckige Felder in einem lückenlosen, regelmäßigen Bienen
 - 2 Startfelder: Start rot und Start blau
 - 14 normale Felder
 
-Das Brett ist quadratisch. Der Track ist geschlossen. Wenn ein Zug über das letzte Feld hinausgeht, erscheint die Figur auf der anderen Seite.
+Das Brett ist quadratisch. Die Bewegung erfolgt über sechs Hexgrid-Richtungen; am Rand wird auf der gegenüberliegenden Seite weitergemacht, wie in einem Loop.
 
 Alle Hexagons sind hellblau umrandet. Spielerfiguren stehen mittig und vergrößert auf ihrem Feld. Die Leben werden groß oben und unten angezeigt; bei Leben_plus/minus gibt es eine Animation.
 
@@ -30,7 +30,7 @@ Alle Hexagons sind hellblau umrandet. Spielerfiguren stehen mittig und vergröß
 
 - Greg startet auf Start rot, Rupert auf Start blau. Namen können während des Spiels editiert und mit **„Name speichern“** übernommen werden.
 - Beide starten mit 3 Leben und können bis zu 3 Extra-Herzen sammeln, also maximal 6 Leben.
-- Pro Zug wird 1 Würfel geworfen und die aktive Figur geht genau 1 Feld auf dem geschlossenen Hexagon-Track.
+- Pro Zug wird 1 Würfel geworfen. Die Zahl wählt die Richtung und die aktive Figur geht genau 1 Feld: 1 ↖ (oben links), 2 ↗ (oben rechts), 3 → (rechts), 4 ↘ (unten rechts), 5 ↙ (unten links), 6 ← (links). Geht die Richtung aus dem Brett hinaus, erscheint die Figur auf dem passenden Feld am gegenüberliegenden Rand.
 - Herzfelder geben ein Leben zurück. Sind alle 3 Basis-Leben voll, wird stattdessen ein Extra-Herz gesichert.
 - Käsefelder kosten ein Leben und schicken die Figur zurück zu ihrem eigenen Start. Bei 0 Leben gewinnt der andere Spieler.
 - Auf einem Plusfeld wird Käse oder Herz gewählt. Die Wirkung tritt erst beim nächsten Betreten ein; danach wird das Feld wieder zu einem Plusfeld.
@@ -46,7 +46,7 @@ Alle Hexagons sind hellblau umrandet. Spielerfiguren stehen mittig und vergröß
 - Der Bot würfelt, wählt Plusfelder und verschiebt bei Doppelwurf automatisch Käse.
 - **Level 1:** komplett zufällige Entscheidungen.
 - **Level 2:** Käse wird möglichst nah am Gegner platziert.
-- **Level 3:** Wählt die beste sichere Entscheidung: Käse auf dem nächsten Feld des Bots wird entfernt, Ziele in den nächsten drei eigenen Feldern werden vermieden und Käse wird möglichst nah vor dem Gegner platziert. Bei Plusfeldern wählt der Bot Herz.
+- **Level 3:** Wählt die beste sichere Entscheidung: Käse auf direkt erreichbaren Feldern des Bots wird entfernt, direkt erreichbare Ziele werden vermieden und Käse wird möglichst nah am Gegner platziert. Bei Plusfeldern wählt der Bot Herz.
 
 ## Einstellungen
 

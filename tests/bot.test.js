@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { NeonGame } = require('../game.js');
-const { chooseCheeseMove, choosePlusChoice, forwardDistance } = require('../bot.js');
+const { NeonGame, getDirectionalDestination } = require('../game.js');
+const { chooseCheeseMove, choosePlusChoice, directionalDistances } = require('../bot.js');
 
 function fieldIndex(game, id) {
   const index = game.state.fields.findIndex((field) => field.id === id);
@@ -15,10 +15,16 @@ function prepareCheeseSelection(game, botPlayerIndex = 0) {
   game.state.pendingCheeseSelection = true;
 }
 
-test('level 3 removes cheese from the bot next field', () => {
+test('level 3 removes cheese from a directly reachable bot field', () => {
   const game = new NeonGame();
   const botPosition = fieldIndex(game, 'r6_c1');
-  const botNext = (botPosition + 1) % game.state.fields.length;
+  const immediateFields = Array.from({ length: 6 }, (_, index) =>
+    getDirectionalDestination(game.state.fields, botPosition, index + 1)
+  );
+  immediateFields.forEach((index) => {
+    if (game.state.fields[index].type === 'cheese') game.state.fields[index].type = 'normal';
+  });
+  const botNext = getDirectionalDestination(game.state.fields, botPosition, 3);
   game.state.fields[botNext].type = 'cheese';
   game.state.players[0].position = botPosition;
   game.state.players[1].position = fieldIndex(game, 'r0_c2');
@@ -30,7 +36,7 @@ test('level 3 removes cheese from the bot next field', () => {
   assert.notEqual(move.targetIndex, botNext);
 });
 
-test('level 3 avoids the next three bot fields and chooses the closest target ahead of the opponent', () => {
+test('level 3 avoids directly reachable targets and chooses the target closest to the opponent', () => {
   const game = new NeonGame();
   const botPosition = fieldIndex(game, 'r6_c1');
   const opponentPosition = fieldIndex(game, 'r0_c2');
@@ -38,15 +44,16 @@ test('level 3 avoids the next three bot fields and chooses the closest target ah
   game.state.players[1].position = opponentPosition;
   prepareCheeseSelection(game);
 
+  const botDistances = directionalDistances(game.state.fields, botPosition);
+  const opponentDistances = directionalDistances(game.state.fields, opponentPosition);
+  const expectedTarget = game.getEmptyTargets()
+    .filter((index) => botDistances[index] > 1)
+    .sort((first, second) =>
+      opponentDistances[first] - opponentDistances[second] || first - second
+    )[0];
   const move = chooseCheeseMove(game, 0, 3, () => 0);
   assert.ok(move);
-  assert.ok(forwardDistance(game.state.fields.length, botPosition, move.targetIndex) > 3);
-  const expectedTarget = game.getEmptyTargets()
-    .filter((index) => forwardDistance(game.state.fields.length, botPosition, index) > 3)
-    .sort((first, second) =>
-      forwardDistance(game.state.fields.length, opponentPosition, first) -
-        forwardDistance(game.state.fields.length, opponentPosition, second) || first - second
-    )[0];
+  assert.ok(botDistances[move.targetIndex] > 1);
   assert.equal(move.targetIndex, expectedTarget);
 });
 
@@ -58,7 +65,7 @@ test('level 3 skips cheese selection when no safe target exists', () => {
   game.state.fields.forEach((field) => {
     if (field.type === 'normal') field.type = 'heart';
   });
-  const onlyTarget = (botPosition + 1) % game.state.fields.length;
+  const onlyTarget = getDirectionalDestination(game.state.fields, botPosition, 3);
   game.state.fields[onlyTarget].type = 'normal';
   prepareCheeseSelection(game);
 
@@ -79,11 +86,10 @@ test('levels 1 and 2 keep their random source and opponent-near target behavior'
   });
 
   const opponentPosition = game.state.players[0].position;
-  const expectedTarget = game.getEmptyTargets().sort((first, second) => {
-    const count = game.state.fields.length;
-    const distance = (index) => Math.min(Math.abs(index - opponentPosition), count - Math.abs(index - opponentPosition));
-    return distance(first) - distance(second) || first - second;
-  })[0];
+  const opponentDistances = directionalDistances(game.state.fields, opponentPosition);
+  const expectedTarget = game.getEmptyTargets().sort((first, second) =>
+    opponentDistances[first] - opponentDistances[second] || first - second
+  )[0];
   const nearMove = chooseCheeseMove(game, 1, 2, () => 0);
   assert.equal(nearMove.targetIndex, expectedTarget);
 });

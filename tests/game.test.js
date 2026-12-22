@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { NeonGame, MAX_LIVES } = require('../game.js');
+const { NeonGame, MAX_LIVES, getDirectionalDestination } = require('../game.js');
 
 function fieldIndex(game, id) {
   const index = game.state.fields.findIndex((field) => field.id === id);
@@ -15,8 +15,11 @@ function setDie(game, die) {
 function rollActiveToId(game, id, die = 3) {
   setDie(game, die);
   const targetIndex = fieldIndex(game, id);
-  const fieldCount = game.state.fields.length;
-  game.activePlayer.position = (targetIndex - 1 + fieldCount) % fieldCount;
+  const sourceIndex = game.state.fields.findIndex((field, index) =>
+    getDirectionalDestination(game.state.fields, index, die, game.state.rotation) === targetIndex
+  );
+  assert.notEqual(sourceIndex, -1, `Kein Startfeld für ${id} mit Richtung ${die}`);
+  game.activePlayer.position = sourceIndex;
   return game.roll();
 }
 
@@ -59,15 +62,29 @@ test('player names can be edited but not left empty', () => {
   assert.equal(game.state.players[0].name, 'Ada');
 });
 
-test('one die roll moves exactly one field', () => {
+test('one die roll moves exactly one field in the chosen direction', () => {
   const game = new NeonGame();
   game.activePlayer.position = fieldIndex(game, 'r2_c1');
-  setDie(game, 6);
+  setDie(game, 3);
   const result = game.roll();
-  assert.equal(result.die, 6);
+  assert.equal(result.die, 3);
+  assert.equal(result.direction, 3);
   assert.equal(result.steps, 1);
-  assert.equal(result.position, fieldIndex(game, 'r1_c0'));
-  assert.deepEqual(game.state.dice, [6]);
+  assert.equal(result.position, fieldIndex(game, 'r2_c2'));
+  assert.equal(result.wrapped, false);
+  assert.deepEqual(game.state.dice, [3]);
+});
+
+test('die directions stay screen-relative when the board is rotated', () => {
+  const game = new NeonGame();
+  const source = fieldIndex(game, 'r2_c1');
+  game.activePlayer.position = source;
+  game.state.rotation = 180;
+  setDie(game, 2);
+  const result = game.roll();
+  assert.equal(result.direction, 2);
+  assert.equal(result.moveDirection, 5);
+  assert.equal(result.position, getDirectionalDestination(game.state.fields, source, 5));
 });
 
 test('board rotates 180 degrees after each completed turn', () => {
@@ -198,14 +215,26 @@ test('different rolls do not open cheese selection', () => {
   assert.equal(game.state.activePlayer, 1);
 });
 
-test('rolling past the last field wraps to the other side', () => {
+test('rolling into the top edge loops to the corresponding bottom field', () => {
   const game = new NeonGame();
+  game.activePlayer.position = fieldIndex(game, 'r0_c0');
   setDie(game, 2);
-  game.activePlayer.position = game.state.fields.length - 1;
   const result = game.roll();
-  assert.equal(result.position, 0);
+  assert.equal(result.position, fieldIndex(game, 'r6_c1'));
+  assert.equal(result.wrapped, true);
+  assert.equal(result.steps, 1);
   assert.equal(result.effect, null);
   assert.equal(game.state.activePlayer, 1);
+});
+
+test('rolling off the right edge loops to the left side of the same row', () => {
+  const game = new NeonGame();
+  game.activePlayer.position = fieldIndex(game, 'r2_c3');
+  setDie(game, 3);
+  const result = game.roll();
+  assert.equal(result.position, fieldIndex(game, 'r2_c0'));
+  assert.equal(result.wrapped, true);
+  assert.equal(result.effect, null);
 });
 
 test('reset preserves names and restores the initial hexagonal board', () => {

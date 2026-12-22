@@ -1,10 +1,13 @@
 (function (root, factory) {
-  const api = factory();
+  const getDirectionalDestination = root.NeonGame
+    ? root.NeonGame.getDirectionalDestination
+    : (typeof module === 'object' && module.exports ? require('./game.js').getDirectionalDestination : null);
+  const api = factory(getDirectionalDestination);
   if (typeof module === 'object' && module.exports) {
     module.exports = api;
   }
   root.NeonBot = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (getDirectionalDestination) {
   'use strict';
 
   function circularDistance(count, first, second) {
@@ -14,6 +17,23 @@
 
   function forwardDistance(count, from, to) {
     return (to - from + count) % count;
+  }
+
+  function directionalDistances(fields, from, rotation = 0) {
+    const distances = Array(fields.length).fill(fields.length);
+    if (!fields[from]) return distances;
+    distances[from] = 0;
+    const queue = [from];
+    for (let cursor = 0; cursor < queue.length; cursor += 1) {
+      const current = queue[cursor];
+      for (let die = 1; die <= 6; die += 1) {
+        const next = getDirectionalDestination(fields, current, die, rotation);
+        if (distances[next] !== fields.length) continue;
+        distances[next] = distances[current] + 1;
+        queue.push(next);
+      }
+    }
+    return distances;
   }
 
   function choosePlusChoice(level, rng = Math.random) {
@@ -34,31 +54,32 @@
       };
     }
 
-    const count = game.state.fields.length;
     const opponentIndex = 1 - botPlayerIndex;
     const opponentPosition = game.state.players[opponentIndex].position;
+    const opponentDistances = directionalDistances(game.state.fields, opponentPosition, game.state.rotation);
 
     if (level === 3) {
       const botPosition = game.activePlayer.position;
-      const botNext = (botPosition + 1) % count;
-      const sourceIndex = sources.includes(botNext) ? botNext : randomSource;
-      const safeTargets = targets.filter(
-        (index) => forwardDistance(count, botPosition, index) > 3
+      const botDestinations = new Set(
+        Array.from({ length: 6 }, (_, index) =>
+          getDirectionalDestination(game.state.fields, botPosition, index + 1, game.state.rotation)
+        )
       );
+      const sourceIndex = sources.find((index) => botDestinations.has(index)) ?? randomSource;
+      const botDistances = directionalDistances(game.state.fields, botPosition, game.state.rotation);
+      const safeTargets = targets.filter((index) => botDistances[index] > 1);
       if (!safeTargets.length) return null;
 
       safeTargets.sort(
         (first, second) =>
-          forwardDistance(count, opponentPosition, first) -
-            forwardDistance(count, opponentPosition, second) || first - second
+          opponentDistances[first] - opponentDistances[second] || first - second
       );
       return { sourceIndex, targetIndex: safeTargets[0] };
     }
 
     targets.sort(
       (first, second) =>
-        circularDistance(count, first, opponentPosition) -
-          circularDistance(count, second, opponentPosition) || first - second
+        opponentDistances[first] - opponentDistances[second] || first - second
     );
     return { sourceIndex: randomSource, targetIndex: targets[0] };
   }
@@ -66,6 +87,7 @@
   return {
     choosePlusChoice,
     chooseCheeseMove,
+    directionalDistances,
     circularDistance,
     forwardDistance
   };

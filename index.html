@@ -40,7 +40,7 @@
             <small id="board-rotation">Rotation 0°</small>
           </div>
         </div>
-        <p class="board-hint" data-i18n="boardHint">27 hexagonal fields · closed track: at the end, play continues on the other side.</p>
+        <p class="board-hint" data-i18n="boardHint">27 hexagonal fields · roll a direction and wrap at the edges</p>
         <div id="lives-bottom" class="lives-banner lives-banner--bottom"></div>
       </section>
 
@@ -109,7 +109,7 @@
       <ul>
         <li data-i18n="ruleFields">The board has 27 hexagonal fields: 4 cheese, 3 heart, 4 plus, 2 start, and 14 normal fields.</li>
         <li data-i18n="ruleStart">Greg starts on red start, Rupert on blue start. Both have 3 lives and can collect up to 3 extra hearts.</li>
-        <li data-i18n="ruleTurn">Each turn, roll 1 die and move exactly 1 field on the closed hexagonal track. At the end, play continues on the other side.</li>
+        <li data-i18n="ruleTurn">Each turn, roll 1 die and move exactly 1 field in that direction: 1 ↖, 2 ↗, 3 →, 4 ↘, 5 ↙, 6 ←. If the field is outside the board, you continue on the opposite side like a loop.</li>
         <li data-i18n="ruleHeart">Heart fields restore a life or secure an extra heart up to a maximum of 6 lives.</li>
         <li data-i18n="ruleCheese">Cheese fields cost a life and send the player back to their own start. At 0 lives, the other player wins.</li>
         <li data-i18n="rulePlus">On a plus field, choose cheese or heart. The effect occurs on the next entry; the field then becomes a plus field again.</li>

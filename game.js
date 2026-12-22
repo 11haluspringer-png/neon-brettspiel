@@ -30,6 +30,81 @@
     };
   }
 
+  const DIRECTIONS = [
+    null,
+    { arrow: '↖', x: (-HEX_WIDTH / 2 / BOARD_WIDTH) * 100, y: (-ROW_STEP / BOARD_HEIGHT) * 100, row: -1 },
+    { arrow: '↗', x: (HEX_WIDTH / 2 / BOARD_WIDTH) * 100, y: (-ROW_STEP / BOARD_HEIGHT) * 100, row: -1 },
+    { arrow: '→', x: (HEX_WIDTH / BOARD_WIDTH) * 100, y: 0, row: 0 },
+    { arrow: '↘', x: (HEX_WIDTH / 2 / BOARD_WIDTH) * 100, y: (ROW_STEP / BOARD_HEIGHT) * 100, row: 1 },
+    { arrow: '↙', x: (-HEX_WIDTH / 2 / BOARD_WIDTH) * 100, y: (ROW_STEP / BOARD_HEIGHT) * 100, row: 1 },
+    { arrow: '←', x: (-HEX_WIDTH / BOARD_WIDTH) * 100, y: 0, row: 0 }
+  ];
+  const POSITION_EPSILON = 0.001;
+  const OPPOSITE_DIRECTIONS = [null, 4, 5, 6, 1, 2, 3];
+
+  function getMovementDie(die, rotation = 0) {
+    return Math.abs(rotation % 360) === 180 ? OPPOSITE_DIRECTIONS[die] || die : die;
+  }
+
+  function closestField(fields, x, preferRight) {
+    return fields.reduce((closest, field) => {
+      if (!closest) return field;
+      const distance = Math.abs(field.x - x);
+      const closestDistance = Math.abs(closest.x - x);
+      if (distance < closestDistance - POSITION_EPSILON) return field;
+      if (Math.abs(distance - closestDistance) <= POSITION_EPSILON) {
+        if (preferRight && field.x > closest.x) return field;
+        if (!preferRight && field.x < closest.x) return field;
+      }
+      return closest;
+    }, null);
+  }
+
+  function getDirectionalMove(fields, fromIndex, die, rotation = 0) {
+    const from = fields[fromIndex];
+    const movementDie = getMovementDie(die, rotation);
+    const direction = DIRECTIONS[movementDie] || DIRECTIONS[1];
+    if (!from) return { position: fromIndex, wrapped: false };
+
+    const targetX = from.x + direction.x;
+    const targetY = from.y + direction.y;
+    const exact = fields.find((field) =>
+      Math.abs(field.x - targetX) <= POSITION_EPSILON &&
+      Math.abs(field.y - targetY) <= POSITION_EPSILON
+    );
+    if (exact) return { position: exact.index, wrapped: false };
+
+    let targetRow = from.row + direction.row;
+    const verticalWrap = targetRow < 0 || targetRow >= ROW_COUNTS.length;
+    if (targetRow < 0) targetRow = ROW_COUNTS.length - 1;
+    if (targetRow >= ROW_COUNTS.length) targetRow = 0;
+    const rowFields = fields.filter((field) => field.row === targetRow);
+    if (!rowFields.length) return { position: fromIndex, wrapped: false };
+
+    if (verticalWrap) {
+      const target = closestField(rowFields, targetX, direction.x >= 0);
+      return { position: target.index, wrapped: true };
+    }
+
+    const minX = Math.min(...rowFields.map((field) => field.x));
+    const maxX = Math.max(...rowFields.map((field) => field.x));
+    if (targetX < minX - POSITION_EPSILON || targetX > maxX + POSITION_EPSILON) {
+      const edgeField = rowFields.reduce((selected, field) => {
+        if (!selected) return field;
+        if (direction.x < 0) return field.x > selected.x ? field : selected;
+        return field.x < selected.x ? field : selected;
+      }, null);
+      return { position: edgeField.index, wrapped: true };
+    }
+
+    const target = closestField(rowFields, targetX, direction.x >= 0);
+    return { position: target.index, wrapped: true };
+  }
+
+  function getDirectionalDestination(fields, fromIndex, die, rotation = 0) {
+    return getDirectionalMove(fields, fromIndex, die, rotation).position;
+  }
+
   const TRACK_LAYOUT = [
     { id: 'r6_c1', row: 6, col: 1, type: 'start', startPlayer: 0 },
     { id: 'r6_c0', row: 6, col: 0, type: 'plus' },
@@ -168,13 +243,18 @@
       const isDouble = player.lastRoll === die;
       player.lastRoll = die;
       this.state.pendingCheeseSelection = isDouble;
-      player.position = (player.position + 1) % this.state.fields.length;
+      const movementDie = getMovementDie(die, this.state.rotation);
+      const move = getDirectionalMove(this.state.fields, player.position, die, this.state.rotation);
+      player.position = move.position;
       this.state.dice = [die];
 
       const field = this.state.fields[player.position];
       const result = {
         ok: true,
         die,
+        direction: die,
+        moveDirection: movementDie,
+        wrapped: move.wrapped,
         steps: 1,
         position: player.position,
         fieldType: field.type,
@@ -385,6 +465,10 @@
   return {
     NeonGame,
     TRACK_LAYOUT,
+    DIRECTIONS,
+    getMovementDie,
+    getDirectionalMove,
+    getDirectionalDestination,
     START_LIVES,
     MAX_LIVES,
     MAX_EXTRA_HEARTS

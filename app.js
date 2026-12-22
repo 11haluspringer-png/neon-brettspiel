@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const { NeonGame, MAX_LIVES, START_LIVES, MAX_EXTRA_HEARTS } = window.NeonGame;
+  const { NeonGame, MAX_LIVES, START_LIVES, MAX_EXTRA_HEARTS, DIRECTIONS } = window.NeonGame;
   const { choosePlusChoice, chooseCheeseMove } = window.NeonBot;
   const { DEFAULT_SETTINGS, normalizeSettings, shouldRotate, normalizeProfilePictures } = window.NeonSettings;
   const i18n = window.NeonI18n;
@@ -521,7 +521,8 @@
     elements.dice.replaceChildren();
     const dice = game.state.dice.length ? game.state.dice : [null];
     dice.forEach((value) => {
-      elements.dice.append(makeElement('span', 'die', value ?? '–'));
+      const direction = value ? DIRECTIONS[value] : null;
+      elements.dice.append(makeElement('span', 'die', direction ? `${value} ${direction.arrow}` : '–'));
     });
   }
 
