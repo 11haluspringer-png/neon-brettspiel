@@ -106,6 +106,7 @@
         ],
         activePlayer: 0,
         rotation: 0,
+        rotateBoard: true,
         turn: 1,
         dice: [],
         pendingAction: null,
@@ -235,7 +236,9 @@
       this.addLog(`${player.name} landet auf Käse, verliert ein Leben und kehrt zu seinem Start zurück.`);
 
       if (player.lives === 0) {
-        this.state.rotation = (this.state.rotation + 180) % 360;
+        if (this.state.rotateBoard) {
+          this.state.rotation = (this.state.rotation + 180) % 360;
+        }
         this.state.phase = 'gameover';
         this.state.winner = 1 - this.state.activePlayer;
         this.state.pendingAction = null;
@@ -352,8 +355,10 @@
       this.state.activePlayer = 1 - this.state.activePlayer;
       this.state.turn += 1;
       this.state.pendingCheeseSelection = false;
-      this.state.rotation = (this.state.rotation + 180) % 360;
-      this.addLog('Das Brett dreht sich um 180°.');
+      if (this.state.rotateBoard) {
+        this.state.rotation = (this.state.rotation + 180) % 360;
+        this.addLog('Das Brett dreht sich um 180°.');
+      }
       this.addLog(`${this.activePlayer.name} ist am Zug.`);
     }
 

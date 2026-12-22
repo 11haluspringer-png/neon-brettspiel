@@ -81,6 +81,13 @@ test('board rotates 180 degrees after each completed turn', () => {
   assert.equal(game.state.activePlayer, 0);
 });
 
+test('board does not rotate when rotation is disabled', () => {
+  const game = new NeonGame();
+  game.state.rotateBoard = false;
+  rollActiveToId(game, 'r2_c1');
+  assert.equal(game.state.rotation, 0);
+});
+
 test('heart fields restore lives and grant extra hearts up to six', () => {
   const game = new NeonGame();
   const player = game.state.players[0];

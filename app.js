@@ -18,6 +18,9 @@
     roll: document.getElementById('roll'),
     skipCheese: document.getElementById('skip-cheese'),
     newGame: document.getElementById('new-game'),
+    modeSelect: document.getElementById('mode-select'),
+    colorSelect: document.getElementById('color-select'),
+    colorSelectLabel: document.getElementById('color-select-label'),
     modal: document.getElementById('modal'),
     modalKicker: document.getElementById('modal-kicker'),
     modalTitle: document.getElementById('modal-title'),
@@ -33,6 +36,11 @@
   let cheeseAnimating = false;
   let cheeseTimer;
   let previousLives = [START_LIVES, START_LIVES];
+  let botMode = false;
+  let humanPlayerIndex = 0;
+  let botPlayerIndex = 1;
+  let humanColor = 'red';
+  let botTimer = null;
 
   function makeElement(tag, className, text) {
     const element = document.createElement(tag);
@@ -200,6 +208,9 @@
       input.className = 'player-name';
       input.value = player.name;
       input.maxLength = 16;
+      if (botMode && index === botPlayerIndex) {
+        input.disabled = true;
+      }
       input.setAttribute('aria-label', `Name von Spieler ${index + 1}`);
       input.addEventListener('input', () => {
         if (game.setPlayerName(index, input.value)) {
@@ -282,6 +293,97 @@
     elements.skipCheese.disabled = cheeseAnimating;
   }
 
+  function scheduleBotTurn(delay = 800) {
+    if (
+      !botMode ||
+      game.state.phase !== 'playing' ||
+      game.state.activePlayer !== botPlayerIndex ||
+      cheeseAnimating
+    ) {
+      return;
+    }
+    if (botTimer) return;
+    botTimer = setTimeout(() => {
+      botTimer = null;
+      runBotTurn();
+    }, delay);
+  }
+
+  function runBotTurn() {
+    if (!botMode || game.state.phase !== 'playing' || game.state.activePlayer !== botPlayerIndex) {
+      return;
+    }
+
+    if (game.state.pendingAction === 'plus') {
+      const choice = Math.random() < 0.5 ? 'heart' : 'cheese';
+      game.armPlus(choice);
+      renderAll();
+      return;
+    }
+
+    if (game.state.pendingAction === 'cheese') {
+      const sources = game.getCheeseSources();
+      const targets = game.getEmptyTargets();
+      if (!sources.length || !targets.length) {
+        game.skipCheeseSelection();
+        renderAll();
+        return;
+      }
+
+      const sourceIndex = sources[Math.floor(Math.random() * sources.length)];
+      const targetIndex = targets[Math.floor(Math.random() * targets.length)];
+      cheeseAnimating = true;
+      cheeseSourceIndex = sourceIndex;
+      renderAll();
+      animateCheeseMove(sourceIndex, targetIndex, () => {
+        cheeseAnimating = false;
+        const result = game.relocateCheese(sourceIndex, targetIndex);
+        if (!result.ok) {
+          game.skipCheeseSelection();
+        }
+        cheeseSourceIndex = null;
+        renderAll();
+      });
+      return;
+    }
+
+    const result = game.roll();
+    renderAll();
+    if (result.gameOver) {
+      showGameOver();
+    }
+  }
+
+  function startNewGame() {
+    clearTimeout(rotationTimer);
+    clearTimeout(cheeseTimer);
+    clearTimeout(botTimer);
+    botTimer = null;
+    botMode = elements.modeSelect.value === 'bot';
+    cheeseAnimating = false;
+    cheeseSourceIndex = null;
+    game.reset();
+    previousLives = [START_LIVES, START_LIVES];
+
+    if (botMode) {
+      const choice = elements.colorSelect.value;
+      humanColor = choice === 'random' ? (Math.random() < 0.5 ? 'red' : 'blue') : choice;
+      humanPlayerIndex = humanColor === 'red' ? 0 : 1;
+      botPlayerIndex = 1 - humanPlayerIndex;
+      game.state.rotateBoard = false;
+      game.state.players[botPlayerIndex].name = 'Bot';
+    } else {
+      humanColor = 'red';
+      humanPlayerIndex = 0;
+      botPlayerIndex = 1;
+      game.state.rotateBoard = true;
+    }
+
+    closeModal();
+    renderAll();
+    showToast(botMode ? `Bot-Modus: Du bist ${humanColor}` : '2-Spieler-Modus');
+  }
+
   function renderAll(displayRotation) {
     renderBoard(displayRotation);
     renderPlayers();
@@ -290,6 +392,7 @@
     renderStatus();
     renderLog();
     updateButtons();
+    scheduleBotTurn();
   }
 
   function showToast(message) {
@@ -439,12 +542,7 @@
         {
           label: 'Nochmal spielen',
           style: 'button--primary',
-          onClick: () => {
-            game.reset();
-            previousLives = [START_LIVES, START_LIVES];
-            closeModal();
-            renderAll();
-          }
+          onClick: () => startNewGame()
         },
         {
           label: 'Board ansehen',
@@ -490,15 +588,11 @@
     if (!window.confirm('Neues Spiel starten?')) {
       return;
     }
-    clearTimeout(rotationTimer);
-    clearTimeout(cheeseTimer);
-    cheeseAnimating = false;
-    cheeseSourceIndex = null;
-    game.reset();
-    previousLives = [START_LIVES, START_LIVES];
-    closeModal();
-    renderAll();
-    showToast('Neues Spiel gestartet');
+    startNewGame();
+  });
+
+  elements.modeSelect.addEventListener('change', () => {
+    elements.colorSelectLabel.hidden = elements.modeSelect.value !== 'bot';
   });
 
   renderAll();

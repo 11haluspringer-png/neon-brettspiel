@@ -1,6 +1,6 @@
-# neon-brettspiel
+# hexwander
 
-Ein spielbares 2-Spieler-Brettspiel im Neon-Look mit sechseckigen Feldern, editierbaren Spielernamen und den Sonderregeln Käse, Herz, Plusfelder und Brettdrehung.
+hexwander ist ein spielbares Brettspiel im Neon-Look mit 2-Spieler- und Bot-Modus, sechseckigen Feldern, editierbaren Spielernamen und den Sonderregeln Käse, Herz und Plusfelder.
 
 ## Starten
 
@@ -36,6 +36,13 @@ Alle Hexagons sind hellblau umrandet. Spielerfiguren stehen mittig und vergröß
 - Auf einem Plusfeld wird Käse oder Herz gewählt. Die Wirkung tritt erst beim nächsten Betreten ein; danach wird das Feld wieder zu einem Plusfeld.
 - Wenn ein Spieler zwei Mal hintereinander die gleiche Zahl würfelt, leuchten die Käsefelder. Nach dem Anklicken leuchten die leeren Felder; der Käse wird animiert auf das gewählte Feld bewegt.
 - Nach dem Ziehen dreht sich das gesamte Brett um 180°; Buchstaben und Symbole bleiben aufrecht. Ziehen und Drehen erfolgen nacheinander.
+
+## Bot-Modus
+
+- Im Spielmodus „Gegen Bot“ spielt der Bot automatisch.
+- Das Brett dreht sich im Bot-Modus nicht.
+- Vor dem Start wählst du **rot**, **blau** oder **zufällig**. Bei „Zufällig“ wird die Farbe gelost.
+- Der Bot würfelt, wählt Plusfelder und verschiebt bei Doppelwurf automatisch Käse.
 
 ## Tests
 

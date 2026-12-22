@@ -1,8 +1,8 @@
 {
-  "name": "neon-brettspiel",
+  "name": "hexwander",
   "version": "1.0.0",
   "private": true,
-  "description": "Spielbares 2-Spieler-Brettspiel im Neon-Look",
+  "description": "hexwander – 2-Spieler- und Bot-Modus im Neon-Look",
   "scripts": {
     "test": "node --test"
   },

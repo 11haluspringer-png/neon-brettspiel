@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#05030f" />
-    <title>Neon Brettspiel</title>
+    <title>hexwander</title>
     <link rel="stylesheet" href="styles.css" />
     <script src="game.js" defer></script>
     <script src="app.js" defer></script>
@@ -14,9 +14,9 @@
     <header class="topbar">
       <div>
         <p class="eyebrow">2-Spieler · Neon Edition</p>
-        <h1>NEON <span>BRETTSPIEL</span></h1>
+        <h1>HEX<span>WANDER</span></h1>
       </div>
-      <button id="new-game" class="button button--ghost" type="button">Neues Spiel</button>
+      <button id="new-game" class="button button--ghost" type="button">Spiel starten / neu</button>
     </header>
 
     <main class="layout">
@@ -38,6 +38,27 @@
       </section>
 
       <aside class="sidebar">
+        <section class="panel" aria-labelledby="setup-title">
+          <div class="panel__header">
+            <h2 id="setup-title">Spielmodus</h2>
+          </div>
+          <label class="field-select">
+            Modus
+            <select id="mode-select">
+              <option value="pvp">2 Spieler</option>
+              <option value="bot">Gegen Bot</option>
+            </select>
+          </label>
+          <label id="color-select-label" class="field-select" hidden>
+            Farbe
+            <select id="color-select">
+              <option value="red">Rot</option>
+              <option value="blue">Blau</option>
+              <option value="random">Zufällig</option>
+            </select>
+          </label>
+        </section>
+
         <section class="panel" aria-labelledby="players-title">
           <div class="panel__header">
             <h2 id="players-title">Spieler</h2>
