@@ -14,7 +14,7 @@ Danach `http://localhost:8000` öffnen. Es werden keine Abhängigkeiten oder Bui
 
 ## Feldaufbau
 
-Das Brett hat 27 sechseckige Felder in einem regelmäßigen Bienenwabenmuster mit 7 versetzten Reihen (4–3–4–5–4–3–4):
+Das Brett hat 27 sechseckige Felder in einem lückenlosen, regelmäßigen Bienenwabenmuster mit 7 versetzten Reihen (4–3–4–5–4–3–4):
 
 - 4 Käsefelder
 - 3 Herzfelder
