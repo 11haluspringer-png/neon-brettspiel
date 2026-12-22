@@ -13,6 +13,7 @@
     menuAchievements: document.getElementById('menu-achievements'),
     menuRules: document.getElementById('menu-rules'),
     menuSettings: document.getElementById('menu-settings'),
+    menuCredits: document.getElementById('menu-credits'),
     rotor: document.getElementById('board-rotor'),
     rotationBadge: document.getElementById('rotation-badge'),
     boardTurn: document.getElementById('board-turn'),
@@ -45,10 +46,8 @@
     settingsClose: document.getElementById('close-settings'),
     settingsDone: document.getElementById('save-settings'),
     settingsReset: document.getElementById('reset-settings'),
-    settingsTabGeneral: document.getElementById('settings-tab-general'),
-    settingsTabCredits: document.getElementById('settings-tab-credits'),
-    settingsGeneralPanel: document.getElementById('settings-general-panel'),
-    settingsCreditsPanel: document.getElementById('settings-credits-panel'),
+    creditsModal: document.getElementById('credits-modal'),
+    creditsClose: document.getElementById('close-credits'),
     textSizeSelect: document.getElementById('setting-text-size'),
     uiSizeSelect: document.getElementById('setting-ui-size'),
     languageSelect: document.getElementById('setting-language'),
@@ -92,7 +91,6 @@
   let selectedBotId = 1;
   let winRecorded = false;
   let activeAchievementTab = 'bots';
-  let activeSettingsTab = 'general';
   let activeRewardCategory = 'playerEffect';
   let detailedRewardId = null;
   let achievementsInitialized = false;
@@ -275,13 +273,23 @@
   function openSettings() {
     closeOtherMenus('settings');
     syncSettingsControls();
-    showSettingsTab(activeSettingsTab);
     elements.settingsModal.hidden = false;
     syncMenuState();
   }
 
   function closeSettings() {
     elements.settingsModal.hidden = true;
+    syncMenuState();
+  }
+
+  function openCredits() {
+    closeOtherMenus('credits');
+    elements.creditsModal.hidden = false;
+    syncMenuState();
+  }
+
+  function closeCredits() {
+    elements.creditsModal.hidden = true;
     syncMenuState();
   }
 
@@ -358,20 +366,6 @@
     });
   }
 
-  function showSettingsTab(tab) {
-    const tabs = [
-      { name: 'general', button: elements.settingsTabGeneral, panel: elements.settingsGeneralPanel },
-      { name: 'credits', button: elements.settingsTabCredits, panel: elements.settingsCreditsPanel }
-    ];
-    activeSettingsTab = tabs.some((item) => item.name === tab) ? tab : 'general';
-    tabs.forEach((item) => {
-      const active = item.name === activeSettingsTab;
-      item.button.classList.toggle('achievement-tab--active', active);
-      item.button.setAttribute('aria-selected', String(active));
-      item.panel.hidden = !active;
-    });
-  }
-
   function renderAchievements() {
     updateAchievementBadge();
     if (!achievementsInitialized || !elements.achievementsMenu.open) return;
@@ -415,17 +409,20 @@
     const achievementsOpen = Boolean(elements.achievementsMenu.open);
     const rulesOpen = Boolean(elements.rulesMenu.open);
     const settingsVisible = !elements.settingsModal.hidden;
-    const activeMenu = settingsVisible ? 'settings' : achievementsOpen ? 'achievements' : rulesOpen ? 'rules' : 'play';
+    const creditsVisible = !elements.creditsModal.hidden;
+    const activeMenu = settingsVisible ? 'settings' : creditsVisible ? 'credits' : achievementsOpen ? 'achievements' : rulesOpen ? 'rules' : 'play';
     elements.appShell.classList.toggle('menu-open', activeMenu !== 'play');
     elements.appShell.dataset.activeMenu = activeMenu;
     elements.menuPlay.classList.toggle('menu-rail__button--active', activeMenu === 'play');
     elements.menuAchievements.classList.toggle('menu-rail__button--active', activeMenu === 'achievements');
     elements.menuRules.classList.toggle('menu-rail__button--active', activeMenu === 'rules');
     elements.menuSettings.classList.toggle('menu-rail__button--active', activeMenu === 'settings');
+    elements.menuCredits.classList.toggle('menu-rail__button--active', activeMenu === 'credits');
     elements.menuPlay.setAttribute('aria-pressed', String(activeMenu === 'play'));
     elements.menuAchievements.setAttribute('aria-pressed', String(activeMenu === 'achievements'));
     elements.menuRules.setAttribute('aria-pressed', String(activeMenu === 'rules'));
     elements.menuSettings.setAttribute('aria-pressed', String(activeMenu === 'settings'));
+    elements.menuCredits.setAttribute('aria-pressed', String(activeMenu === 'credits'));
   }
 
   function closeOtherMenus(except) {
@@ -434,6 +431,7 @@
     if (except !== 'achievements') elements.achievementsMenu.open = false;
     if (except !== 'rules') elements.rulesMenu.open = false;
     if (except !== 'settings') elements.settingsModal.hidden = true;
+    if (except !== 'credits') elements.creditsModal.hidden = true;
     if (closeAchievements) handleAchievementsToggle();
     if (closeRules) handleRulesToggle();
   }
@@ -1342,15 +1340,15 @@
   elements.achievementsMenu.addEventListener('toggle', handleAchievementsToggle);
   elements.achievementTabBots.addEventListener('click', () => showAchievementTab('bots'));
   elements.achievementTabRewards.addEventListener('click', () => showAchievementTab('rewards'));
-  elements.settingsTabGeneral.addEventListener('click', () => showSettingsTab('general'));
-  elements.settingsTabCredits.addEventListener('click', () => showSettingsTab('credits'));
   elements.rulesMenu.addEventListener('toggle', handleRulesToggle);
   elements.menuPlay.addEventListener('click', showGame);
   elements.menuAchievements.addEventListener('click', () => toggleSideMenu(elements.achievementsMenu));
   elements.menuRules.addEventListener('click', () => toggleSideMenu(elements.rulesMenu));
   elements.menuSettings.addEventListener('click', openSettings);
+  elements.menuCredits.addEventListener('click', openCredits);
   elements.settingsOpen.addEventListener('click', openSettings);
   elements.settingsClose.addEventListener('click', closeSettings);
+  elements.creditsClose.addEventListener('click', closeCredits);
   elements.settingsDone.addEventListener('click', closeSettings);
   elements.settingsReset.addEventListener('click', resetSettings);
   [elements.textSizeSelect, elements.uiSizeSelect, elements.languageSelect, elements.rotatePvpInput, elements.rotateBotInput, elements.highlightCheeseInput]
@@ -1364,8 +1362,13 @@
   elements.settingsModal.addEventListener('click', (event) => {
     if (event.target === elements.settingsModal) closeSettings();
   });
+  elements.creditsModal.addEventListener('click', (event) => {
+    if (event.target === elements.creditsModal) closeCredits();
+  });
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && !elements.settingsModal.hidden) closeSettings();
+    if (event.key !== 'Escape') return;
+    if (!elements.creditsModal.hidden) closeCredits();
+    else if (!elements.settingsModal.hidden) closeSettings();
   });
 
   applySettings();
