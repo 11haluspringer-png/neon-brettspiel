@@ -1,0 +1,10 @@
+{
+  "name": "neon-brettspiel",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Spielbares 2-Spieler-Brettspiel im Neon-Look",
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "Apache-2.0"
+}

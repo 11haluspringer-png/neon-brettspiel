@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#05030f" />
+    <title>Neon Brettspiel</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="game.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="ambient" aria-hidden="true"></div>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">2-Spieler · Neon Edition</p>
+        <h1>NEON <span>BRETTSPIEL</span></h1>
+      </div>
+      <button id="new-game" class="button button--ghost" type="button">Neues Spiel</button>
+    </header>
+
+    <main class="layout">
+      <section class="panel board-panel" aria-labelledby="board-title">
+        <div class="panel__header">
+          <h2 id="board-title">Spielfeld</h2>
+          <span id="rotation-badge" class="badge">0°</span>
+        </div>
+        <div class="board" id="board">
+          <div class="board__rotor" id="board-rotor"></div>
+          <div class="board__center">
+            <span id="board-turn">Greg ist am Zug</span>
+            <small id="board-rotation">Drehung 0°</small>
+          </div>
+        </div>
+        <p class="board-hint">Der Track ist rund: Am Rand geht es auf der anderen Seite weiter.</p>
+      </section>
+
+      <aside class="sidebar">
+        <section class="panel" aria-labelledby="players-title">
+          <div class="panel__header">
+            <h2 id="players-title">Spieler</h2>
+            <span class="badge badge--magenta">Namen editierbar</span>
+          </div>
+          <div id="players" class="players"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="turn-title">
+          <div class="panel__header">
+            <h2 id="turn-title">Zug</h2>
+            <span id="turn-number" class="badge badge--lime">Zug 1</span>
+          </div>
+          <div id="dice" class="dice" aria-label="Würfel"></div>
+          <p id="status" class="status"></p>
+          <div class="actions">
+            <button id="roll" class="button button--primary" type="button">3 Würfel würfeln</button>
+            <button id="draw-card" class="button button--secondary" type="button">Spielerkarte ziehen</button>
+          </div>
+          <p class="hint">Drei gleiche Augen: Käsefeld versetzen. Kartenziehen: Brett um 180° drehen.</p>
+        </section>
+
+        <section class="panel log-panel" aria-labelledby="log-title">
+          <h2 id="log-title">Spielprotokoll</h2>
+          <ol id="log"></ol>
+        </section>
+      </aside>
+    </main>
+
+    <details class="rules panel">
+      <summary>Regeln im Überblick</summary>
+      <ul>
+        <li>Greg startet rot, Rupert blau. Beide haben 3 Leben und können bis zu 3 Extra-Herzen sammeln.</li>
+        <li>Pro Zug werden 3 Würfel geworfen; ihre Summe bewegt die Figur auf dem runden Track.</li>
+        <li>Herzfelder geben ein Leben zurück bzw. sichern ein Extra-Herz bis zum Maximum von 6 Leben.</li>
+        <li>Käsefelder kosten ein Leben und schicken die Figur zurück zum Start. Bei 0 Leben gewinnt der andere Spieler.</li>
+        <li>Auf einem +-Feld wird Käse oder Herz gewählt. Die Wirkung kommt erst beim nächsten Betreten und das Feld wird wieder zu einem +-Feld.</li>
+        <li>Bei drei gleichen Würfeln kann ein Käsefeld auf ein anderes Feld versetzt werden. Start-, +- und besetzte Felder sind geschützt.</li>
+        <li>Pro Zug kann eine Spielerkarte gezogen werden. Dabei dreht sich das gesamte Brett um 180°.</li>
+      </ul>
+    </details>
+
+    <div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+      <div class="modal__panel">
+        <p id="modal-kicker" class="eyebrow">Sonderregel</p>
+        <h2 id="modal-title"></h2>
+        <p id="modal-description"></p>
+        <div id="modal-content"></div>
+        <p id="modal-error" class="form-error" hidden></p>
+        <div id="modal-actions" class="modal__actions"></div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" hidden></div>
+  </body>
+</html>
