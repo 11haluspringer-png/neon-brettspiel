@@ -1347,3 +1347,162 @@ h2 {
     grid-template-columns: 1fr;
   }
 }
+
+.reward-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.reward-category {
+  padding: 7px 9px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #000000;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.72rem;
+}
+
+.reward-category--active {
+  border-color: var(--cyan);
+  color: var(--cyan);
+  box-shadow: 0 0 10px rgba(0, 246, 255, 0.2);
+}
+
+.reward-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(77, 141, 255, 0.35);
+}
+
+.reward-card {
+  display: flex;
+  min-height: 92px;
+  padding: 8px;
+  flex-direction: column;
+  gap: 6px;
+  border: 0;
+  border-radius: 4px;
+  background: #000000;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+}
+
+.reward-card--selected {
+  outline: 2px solid var(--lime);
+}
+
+.reward-card--details {
+  outline: 2px solid var(--cyan);
+}
+
+.reward-card__preview {
+  display: grid;
+  min-height: 42px;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  background: #050510;
+  font-size: 1.5rem;
+}
+
+.reward-card__info {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 0.68rem;
+}
+
+.reward-card__info small {
+  color: var(--muted);
+}
+
+.reward-detail {
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(5, 3, 15, 0.75);
+}
+
+.reward-detail__heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.reward-detail__preview {
+  display: grid;
+  width: 54px;
+  height: 54px;
+  margin: 8px 0;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 10px;
+  background: #050510;
+  font-size: 1.8rem;
+}
+
+.reward-detail__info {
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+:root[data-background]:not([data-background="background-classic"]) body {
+  background:
+    radial-gradient(circle at 20% 20%, var(--reward-background-color, rgba(0, 246, 255, 0.2)), transparent 42%),
+    var(--reward-background-base, #05030f);
+}
+
+:root[data-cheese-skin]:not([data-cheese-skin="cheese-classic"]) .field--cheese {
+  color: var(--reward-cheese-color, var(--lime));
+  --field-bg: var(--reward-cheese-background, #1d2608);
+  filter: drop-shadow(0 0 8px var(--reward-cheese-color, var(--lime)));
+}
+
+:root[data-heart-skin]:not([data-heart-skin="heart-classic"]) .field--heart {
+  color: var(--reward-heart-color, var(--magenta));
+  --field-bg: var(--reward-heart-background, #2a0b26);
+  filter: drop-shadow(0 0 8px var(--reward-heart-color, var(--magenta)));
+}
+
+:root[data-plus-skin]:not([data-plus-skin="plus-classic"]) .field--plus {
+  color: var(--reward-plus-color, var(--cyan));
+  --field-bg: var(--reward-plus-background, #0b2530);
+  filter: drop-shadow(0 0 8px var(--reward-plus-color, var(--cyan)));
+  animation: field-pulse 1.4s ease-in-out infinite;
+}
+
+:root[data-player-effect]:not([data-player-effect="effect-classic"]) .token,
+:root[data-player-effect]:not([data-player-effect="effect-classic"]) .player-avatar {
+  filter: drop-shadow(0 0 7px var(--reward-effect-color, var(--cyan)));
+}
+
+:root[data-player-effect="effect-pulse"] .token,
+:root[data-player-effect="effect-pulse"] .player-avatar,
+:root[data-player-effect="effect-supernova"] .token,
+:root[data-player-effect="effect-supernova"] .player-avatar {
+  animation: achievement-sparkle 0.7s ease-in-out infinite alternate;
+}
+
+:root[data-player-effect="effect-glow"] .token {
+  animation: achievement-trail 1s ease-in-out infinite alternate;
+}
+
+:root[data-player-effect="effect-orbit"] .token,
+:root[data-player-effect="effect-orbit"] .player-avatar {
+  animation: achievement-rainbow 2s linear infinite;
+}
+
+@media (max-width: 520px) {
+  .reward-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

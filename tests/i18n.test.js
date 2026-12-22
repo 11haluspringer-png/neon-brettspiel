@@ -90,7 +90,9 @@ test('the achievement panel and module are connected below the board', () => {
   assert.match(html, /id="achievements-title"/);
   assert.match(html, /id="achievement-overall"/);
   assert.match(html, /id="bot-achievements"/);
+  assert.match(html, /id="reward-categories"/);
   assert.match(html, /id="reward-list"/);
+  assert.match(html, /id="reward-detail"/);
 });
 
 test('game logs and errors use the active translator and retain retranslation keys', () => {

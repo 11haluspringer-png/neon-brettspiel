@@ -15,6 +15,7 @@
   const COLORS = ['red', 'blue'];
   const WINS_REQUIRED = 10;
   const CATEGORIES = ['background', 'playerEffect', 'cheeseSkin', 'heartSkin', 'plusSkin'];
+  const CATEGORY_ORDER = ['playerEffect', 'background', 'plusSkin', 'heartSkin', 'cheeseSkin'];
   const DEFAULT_SELECTIONS = Object.freeze({
     background: 'background-classic',
     playerEffect: 'effect-classic',
@@ -22,35 +23,70 @@
     heartSkin: 'heart-classic',
     plusSkin: 'plus-classic'
   });
+  function makeReward(id, category, name, icon, botId, red, blue, color, background, streakColor = null, streak = 0) {
+    return { id, category, name, icon, botId, red, blue, color, background, streakColor, streak };
+  }
+
   const REWARDS = [
-    { id: 'background-classic', category: 'background', name: 'Classic', icon: '🎨', botId: 0 },
-    { id: 'effect-classic', category: 'playerEffect', name: 'Classic', icon: '✨', botId: 0 },
-    { id: 'cheese-classic', category: 'cheeseSkin', name: 'Classic', icon: '🧀', botId: 0 },
-    { id: 'heart-classic', category: 'heartSkin', name: 'Classic', icon: '♥', botId: 0 },
-    { id: 'plus-classic', category: 'plusSkin', name: 'Classic', icon: '+', botId: 0 },
-    { id: 'background-neon', category: 'background', name: 'Neon Grid', icon: '🎨', botId: 1 },
-    { id: 'effect-sparkle', category: 'playerEffect', name: 'Sparkle', icon: '✨', botId: 2 },
-    { id: 'cheese-gold', category: 'cheeseSkin', name: 'Gold', icon: '🧀', botId: 3 },
-    { id: 'heart-ruby', category: 'heartSkin', name: 'Ruby', icon: '♥', botId: 4 },
-    { id: 'plus-portal', category: 'plusSkin', name: 'Portal', icon: '+', botId: 5 },
-    { id: 'background-synthwave', category: 'background', name: 'Synthwave', icon: '🎨', botId: 6 },
-    { id: 'effect-trail', category: 'playerEffect', name: 'Trail', icon: '✨', botId: 7 },
-    { id: 'cheese-void', category: 'cheeseSkin', name: 'Void', icon: '🧀', botId: 8 },
-    { id: 'heart-ice', category: 'heartSkin', name: 'Ice', icon: '♥', botId: 9 },
-    { id: 'plus-star', category: 'plusSkin', name: 'Star', icon: '+', botId: 10 },
-    { id: 'background-midnight', category: 'background', name: 'Midnight', icon: '🎨', botId: 11 },
-    { id: 'effect-rainbow', category: 'playerEffect', name: 'Rainbow', icon: '✨', botId: 12 },
-    { id: 'cheese-crystal', category: 'cheeseSkin', name: 'Crystal', icon: '🧀', botId: 13 },
-    { id: 'heart-gold', category: 'heartSkin', name: 'Gold', icon: '♥', botId: 14 },
-    { id: 'plus-cosmic', category: 'plusSkin', name: 'Cosmic', icon: '+', botId: 15 }
+    makeReward('background-classic', 'background', 'Classic', '🎨', 0, 0, 0, '#a7a0c8', '#05030f'),
+    makeReward('background-neon', 'background', 'Neon Grid', '🎨', 1, 10, 10, '#00f6ff', '#05030f'),
+    makeReward('background-aurora', 'background', 'Aurora', '🎨', 2, 0, 0, '#b7ff2a', '#07150d', 'red', 5),
+    makeReward('background-ember', 'background', 'Ember', '🎨', 4, 0, 0, '#ff9f1c', '#1b0d05', 'blue', 5),
+    makeReward('background-synthwave', 'background', 'Synthwave', '🎨', 6, 10, 10, '#ff2bd6', '#100718'),
+    makeReward('background-ocean', 'background', 'Ocean', '🎨', 8, 0, 0, '#4d8dff', '#020b1a', 'red', 5),
+    makeReward('background-midnight', 'background', 'Midnight', '🎨', 11, 10, 10, '#4d8dff', '#020617'),
+    makeReward('background-royal', 'background', 'Royal', '🎨', 15, 10, 10, '#c4b5fd', '#100b2a'),
+
+    makeReward('effect-classic', 'playerEffect', 'Classic', '✨', 0, 0, 0, '#a7a0c8', '#0b0920'),
+    makeReward('effect-sparkle', 'playerEffect', 'Sparkle', '✨', 2, 10, 10, '#00f6ff', '#0b0920'),
+    makeReward('effect-pulse', 'playerEffect', 'Pulse', '✨', 3, 0, 0, '#ff2bd6', '#210b35', 'blue', 5),
+    makeReward('effect-trail', 'playerEffect', 'Trail', '✨', 7, 10, 10, '#b7ff2a', '#101a05'),
+    makeReward('effect-glow', 'playerEffect', 'Glow', '✨', 8, 0, 0, '#ff9f1c', '#1b0d05', 'red', 5),
+    makeReward('effect-rainbow', 'playerEffect', 'Rainbow', '✨', 12, 10, 10, '#ff2bd6', '#100718'),
+    makeReward('effect-orbit', 'playerEffect', 'Orbit', '✨', 14, 0, 0, '#4d8dff', '#020b1a', 'blue', 5),
+    makeReward('effect-supernova', 'playerEffect', 'Supernova', '✨', 15, 10, 10, '#ffffff', '#1e1b4b'),
+
+    makeReward('cheese-classic', 'cheeseSkin', 'Classic', '🧀', 0, 0, 0, '#b7ff2a', '#1d2608'),
+    makeReward('cheese-gold', 'cheeseSkin', 'Gold', '🧀', 3, 10, 10, '#ffd166', '#3a2a05'),
+    makeReward('cheese-mint', 'cheeseSkin', 'Mint', '🧀', 4, 0, 0, '#b7ff2a', '#1d2608', 'red', 5),
+    makeReward('cheese-void', 'cheeseSkin', 'Void', '🧀', 8, 10, 10, '#ff2bd6', '#210b35'),
+    makeReward('cheese-pepper', 'cheeseSkin', 'Pepper', '🧀', 9, 0, 0, '#ff9f1c', '#2a1405', 'blue', 5),
+    makeReward('cheese-crystal', 'cheeseSkin', 'Crystal', '🧀', 13, 10, 10, '#00f6ff', '#082b3a'),
+    makeReward('cheese-obsidian', 'cheeseSkin', 'Obsidian', '🧀', 14, 0, 0, '#a7a0c8', '#05030f', 'red', 5),
+    makeReward('cheese-cosmic', 'cheeseSkin', 'Cosmic', '🧀', 15, 10, 10, '#c4b5fd', '#1e1b4b'),
+
+    makeReward('heart-classic', 'heartSkin', 'Classic', '♥', 0, 0, 0, '#ff2bd6', '#2a0b26'),
+    makeReward('heart-ruby', 'heartSkin', 'Ruby', '♥', 4, 10, 10, '#ff4d6d', '#360b1c'),
+    makeReward('heart-ice', 'heartSkin', 'Ice', '♥', 9, 10, 10, '#00f6ff', '#082b3a'),
+    makeReward('heart-violet', 'heartSkin', 'Violet', '♥', 10, 0, 0, '#c4b5fd', '#1e1b4b', 'blue', 5),
+    makeReward('heart-gold', 'heartSkin', 'Gold', '♥', 14, 10, 10, '#ffd166', '#3a2a05'),
+    makeReward('heart-emerald', 'heartSkin', 'Emerald', '♥', 13, 0, 0, '#b7ff2a', '#1d2608', 'red', 5),
+    makeReward('heart-rose', 'heartSkin', 'Rose', '♥', 14, 0, 0, '#ff2bd6', '#2a0b26', 'blue', 5),
+    makeReward('heart-cosmic', 'heartSkin', 'Cosmic', '♥', 15, 10, 10, '#ffffff', '#100b2a'),
+
+    makeReward('plus-classic', 'plusSkin', 'Classic', '+', 0, 0, 0, '#00f6ff', '#0b2530'),
+    makeReward('plus-portal', 'plusSkin', 'Portal', '+', 5, 10, 10, '#ff2bd6', '#25103a'),
+    makeReward('plus-star', 'plusSkin', 'Star', '+', 10, 10, 10, '#b7ff2a', '#1d2608'),
+    makeReward('plus-cosmic', 'plusSkin', 'Cosmic', '+', 15, 10, 10, '#c4b5fd', '#1e1b4b'),
+    makeReward('plus-neon', 'plusSkin', 'Neon', '+', 11, 0, 0, '#00f6ff', '#0b2530', 'blue', 5),
+    makeReward('plus-emerald', 'plusSkin', 'Emerald', '+', 12, 0, 0, '#b7ff2a', '#1d2608', 'red', 5),
+    makeReward('plus-sunset', 'plusSkin', 'Sunset', '+', 14, 0, 0, '#ff9f1c', '#2a1405', 'blue', 5),
+    makeReward('plus-void', 'plusSkin', 'Void', '+', 15, 10, 10, '#ff2bd6', '#210b35')
   ];
 
   function createProgress() {
     const wins = {};
+    const bestStreaks = {};
     BOTS.forEach((bot) => {
       wins[bot.id] = { red: 0, blue: 0 };
+      bestStreaks[bot.id] = { red: 0, blue: 0 };
     });
-    return { wins, selected: { ...DEFAULT_SELECTIONS } };
+    return {
+      wins,
+      bestStreaks,
+      currentStreak: { botId: 0, color: null, count: 0 },
+      selected: { ...DEFAULT_SELECTIONS }
+    };
   }
 
   function normalizeProgress(value = {}) {
@@ -65,6 +101,28 @@
           }
         });
       });
+    }
+    BOTS.forEach((bot) => {
+      COLORS.forEach((color) => {
+        const stored = source.bestStreaks && source.bestStreaks[bot.id]
+          ? Number(source.bestStreaks[bot.id][color])
+          : NaN;
+        progress.bestStreaks[bot.id][color] = Number.isFinite(stored) && stored > 0
+          ? Math.min(999999, Math.floor(stored))
+          : progress.wins[bot.id][color];
+      });
+    });
+    const streak = source.currentStreak;
+    if (streak && COLORS.includes(streak.color) && BOTS.some((bot) => bot.id === Number(streak.botId))) {
+      const count = Number(streak.count);
+      if (Number.isFinite(count) && count > 0) {
+        const botId = Number(streak.botId);
+        progress.currentStreak = { botId, color: streak.color, count: Math.min(999999, Math.floor(count)) };
+        progress.bestStreaks[botId][streak.color] = Math.max(
+          progress.bestStreaks[botId][streak.color],
+          progress.currentStreak.count
+        );
+      }
     }
     if (source.selected && typeof source.selected === 'object') {
       CATEGORIES.forEach((category) => {
@@ -111,12 +169,20 @@
     return BOTS.filter((bot) => isUnlockedNormalized(normalized, bot.id)).map((bot) => bot.id);
   }
 
+  function isRewardUnlockedNormalized(progress, reward) {
+    if (reward.botId === 0) return true;
+    if (!isUnlockedNormalized(progress, reward.botId)) return false;
+    const wins = progress.wins[reward.botId];
+    const cumulative = wins.red >= (reward.red || 0) && wins.blue >= (reward.blue || 0);
+    const streak = !reward.streakColor || !reward.streak
+      || progress.bestStreaks[reward.botId][reward.streakColor] >= reward.streak;
+    return cumulative && streak;
+  }
+
   function getUnlockedRewards(progress) {
     const normalized = normalizeProgress(progress);
     return REWARDS
-      .filter((reward) => reward.botId === 0 || (
-        isUnlockedNormalized(normalized, reward.botId) && isCompleteNormalized(normalized, reward.botId)
-      ))
+      .filter((reward) => isRewardUnlockedNormalized(normalized, reward))
       .map((reward) => reward.id);
   }
 
@@ -163,6 +229,12 @@
     }
     const after = normalizeProgress(before);
     after.wins[id][color] = Math.min(999999, after.wins[id][color] + 1);
+    if (after.currentStreak.botId === id && after.currentStreak.color === color) {
+      after.currentStreak.count = Math.min(999999, after.currentStreak.count + 1);
+    } else {
+      after.currentStreak = { botId: id, color, count: 1 };
+    }
+    after.bestStreaks[id][color] = Math.max(after.bestStreaks[id][color], after.currentStreak.count);
     const previousBots = getUnlockedBots(before);
     const previousRewards = getUnlockedRewards(before);
     const next = normalizeSelections(after);
@@ -178,6 +250,12 @@
     };
   }
 
+  function recordLoss(progress) {
+    const normalized = normalizeProgress(progress);
+    normalized.currentStreak = { botId: 0, color: null, count: 0 };
+    return normalized;
+  }
+
   function selectReward(progress, rewardId) {
     const normalized = normalizeProgress(progress);
     const reward = getRewardById(rewardId);
@@ -191,6 +269,7 @@
     COLORS,
     WINS_REQUIRED,
     CATEGORIES,
+    CATEGORY_ORDER,
     DEFAULT_SELECTIONS,
     REWARDS,
     createProgress,
@@ -205,6 +284,7 @@
     getUnlockedBots,
     getUnlockedRewards,
     recordWin,
+    recordLoss,
     selectReward
   };
 });

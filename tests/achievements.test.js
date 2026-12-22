@@ -4,9 +4,10 @@ const Achievements = require('../achievements.js');
 
 function completeBot(progress, botId) {
   let current = progress;
-  for (let index = 0; index < Achievements.WINS_REQUIRED; index += 1) {
-    current = Achievements.recordWin(current, botId, 'red').progress;
-    current = Achievements.recordWin(current, botId, 'blue').progress;
+  for (const color of ['red', 'blue']) {
+    for (let index = 0; index < Achievements.WINS_REQUIRED; index += 1) {
+      current = Achievements.recordWin(current, botId, color).progress;
+    }
   }
   return current;
 }
@@ -76,6 +77,34 @@ test('normalization repairs invalid progress and locked selections', () => {
   assert.equal(progress.wins[2].red, 100);
   assert.equal(progress.selected.background, 'background-classic');
   assert.equal(progress.selected.playerEffect, 'effect-classic');
+});
+
+test('the catalog has eight rewards per category and more than fifteen unlockable rewards', () => {
+  for (const category of Achievements.CATEGORIES) {
+    assert.equal(Achievements.REWARDS.filter((reward) => reward.category === category).length, 8);
+  }
+  assert.equal(Achievements.REWARDS.filter((reward) => reward.botId > 0).length, 35);
+});
+
+test('streak rewards need consecutive wins and reset after a loss', () => {
+  const pulse = Achievements.getRewardById('effect-pulse');
+  assert.equal(pulse.botId, 3);
+  assert.equal(pulse.streakColor, 'blue');
+  assert.equal(pulse.streak, 5);
+  let progress = Achievements.createProgress();
+  progress = completeBot(progress, 1);
+  progress = completeBot(progress, 2);
+  for (let index = 0; index < 4; index += 1) {
+    progress = Achievements.recordWin(progress, 3, 'blue').progress;
+  }
+  assert.equal(Achievements.getUnlockedRewards(progress).includes('effect-pulse'), false);
+  progress = Achievements.recordLoss(progress);
+  for (let index = 0; index < 4; index += 1) {
+    progress = Achievements.recordWin(progress, 3, 'blue').progress;
+  }
+  assert.equal(Achievements.getUnlockedRewards(progress).includes('effect-pulse'), false);
+  progress = Achievements.recordWin(progress, 3, 'blue').progress;
+  assert.equal(Achievements.getUnlockedRewards(progress).includes('effect-pulse'), true);
 });
 
 test('all bots and rewards can be completed and reach one hundred percent', () => {

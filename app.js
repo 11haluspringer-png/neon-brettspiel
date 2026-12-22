@@ -16,7 +16,9 @@
     livesBottom: document.getElementById('lives-bottom'),
     achievementOverall: document.getElementById('achievement-overall'),
     botAchievements: document.getElementById('bot-achievements'),
+    rewardCategories: document.getElementById('reward-categories'),
     rewardList: document.getElementById('reward-list'),
+    rewardDetail: document.getElementById('reward-detail'),
     players: document.getElementById('players'),
     dice: document.getElementById('dice'),
     status: document.getElementById('status'),
@@ -70,10 +72,19 @@
   let botLevel = 1;
   let selectedBotId = 1;
   let winRecorded = false;
+  let activeRewardCategory = 'playerEffect';
+  let detailedRewardId = null;
   const SETTINGS_STORAGE_KEY = 'hexwander-settings-v1';
   const PROFILE_STORAGE_KEY = 'hexwander-profile-pictures-v1';
   const ACHIEVEMENT_STORAGE_KEY = 'hexwander-achievements-v1';
   const MAX_PROFILE_IMAGE_BYTES = 1024 * 1024;
+  const REWARD_CATEGORY_INFO = {
+    playerEffect: { label: 'rewardPlayerEffects', icon: '✨' },
+    background: { label: 'rewardBackgrounds', icon: '🎨' },
+    plusSkin: { label: 'rewardPlusFields', icon: '+' },
+    heartSkin: { label: 'rewardHeartFields', icon: '♥' },
+    cheeseSkin: { label: 'rewardCheeseFields', icon: '🧀' }
+  };
   let settings = loadSettings();
   let achievementProgress = loadAchievementProgress();
   game.setTranslator((key, vars) => i18n.t(settings.language, key, vars));
@@ -146,8 +157,25 @@
   }
 
   function applyCosmetics() {
+    const variableNames = {
+      background: 'background',
+      playerEffect: 'effect',
+      cheeseSkin: 'cheese',
+      heartSkin: 'heart',
+      plusSkin: 'plus'
+    };
+    const style = document.documentElement.style;
+    const setVariable = (name, value) => {
+      if (typeof style.setProperty === 'function') style.setProperty(name, value);
+      else style[name] = value;
+    };
     Object.entries(achievementProgress.selected).forEach(([category, value]) => {
       document.documentElement.dataset[category] = value;
+      const reward = Achievements.getRewardById(value);
+      if (!reward) return;
+      const prefix = `--reward-${variableNames[category]}`;
+      setVariable(`${prefix}-color`, reward.color || 'var(--cyan)');
+      setVariable(`${prefix}-${category === 'background' ? 'base' : 'background'}`, reward.background || '#05030f');
     });
   }
 
@@ -263,7 +291,6 @@
 
   function renderAchievements() {
     elements.achievementOverall.textContent = `${Achievements.getOverallPercent(achievementProgress)}%`;
-    const unlockedRewards = Achievements.getUnlockedRewards(achievementProgress);
     elements.botAchievements.replaceChildren();
     Achievements.BOTS.forEach((bot) => {
       const progress = Achievements.getBotProgress(achievementProgress, bot.id);
@@ -292,22 +319,102 @@
       elements.botAchievements.append(card);
     });
 
-    elements.rewardList.replaceChildren();
-    Achievements.REWARDS.forEach((reward) => {
-      const unlocked = unlockedRewards.includes(reward.id);
-      const selected = achievementProgress.selected[reward.category] === reward.id;
-      const button = makeElement(
-        'button',
-        `reward-button${selected ? ' reward-button--selected' : ''}${unlocked ? '' : ' reward-button--locked'}`,
-        `${reward.icon} ${reward.name}`
-      );
+    renderRewardCategories();
+    renderRewardGrid();
+    const detailedReward = Achievements.getRewardById(detailedRewardId);
+    if (detailedReward) renderRewardDetail(detailedReward);
+    else elements.rewardDetail.hidden = true;
+  }
+
+  function renderRewardCategories() {
+    elements.rewardCategories.replaceChildren();
+    Achievements.CATEGORY_ORDER.forEach((category) => {
+      const info = REWARD_CATEGORY_INFO[category];
+      const active = activeRewardCategory === category;
+      const button = makeElement('button', `reward-category${active ? ' reward-category--active' : ''}`, `${info.icon} ${t(info.label)}`);
       button.type = 'button';
-      button.disabled = !unlocked;
-      button.title = reward.name;
-      button.setAttribute('aria-pressed', String(selected));
-      button.addEventListener('click', () => selectCosmetic(reward));
-      elements.rewardList.append(button);
+      button.setAttribute('role', 'tab');
+      button.setAttribute('aria-selected', String(active));
+      button.addEventListener('click', () => {
+        activeRewardCategory = category;
+        detailedRewardId = null;
+        elements.rewardDetail.hidden = true;
+        renderRewardCategories();
+        renderRewardGrid();
+      });
+      elements.rewardCategories.append(button);
     });
+  }
+
+  function renderRewardGrid() {
+    const unlockedRewards = Achievements.getUnlockedRewards(achievementProgress);
+    elements.rewardList.replaceChildren();
+    Achievements.REWARDS
+      .filter((reward) => reward.category === activeRewardCategory)
+      .forEach((reward) => {
+        const unlocked = unlockedRewards.includes(reward.id);
+        const selected = achievementProgress.selected[reward.category] === reward.id;
+        const card = makeElement(
+          'button',
+          `reward-card${unlocked ? '' : ' reward-card--locked'}${selected ? ' reward-card--selected' : ''}${detailedRewardId === reward.id ? ' reward-card--details' : ''}`
+        );
+        card.type = 'button';
+        card.setAttribute('aria-label', reward.name);
+        const preview = makeElement('span', 'reward-card__preview', unlocked ? reward.icon : '?');
+        preview.style.color = reward.color;
+        const info = makeElement('span', 'reward-card__info');
+        info.append(
+          makeElement('strong', '', unlocked ? reward.name : '???'),
+          makeElement('small', '', unlocked ? (selected ? '✓' : '✓') : '🔒')
+        );
+        card.append(preview, info);
+        card.addEventListener('click', () => showRewardDetails(reward));
+        elements.rewardList.append(card);
+      });
+  }
+
+  function renderRewardDetail(reward) {
+    const unlocked = Achievements.getUnlockedRewards(achievementProgress).includes(reward.id);
+    const bot = Achievements.getBotById(reward.botId);
+    const wins = bot ? achievementProgress.wins[bot.id] : { red: 0, blue: 0 };
+    const requirements = [];
+    if (reward.red) requirements.push(`${Math.min(wins.red, reward.red)}/${reward.red} ${t('red')}`);
+    if (reward.blue) requirements.push(`${Math.min(wins.blue, reward.blue)}/${reward.blue} ${t('blue')}`);
+    if (reward.streakColor && reward.streak) {
+      const best = achievementProgress.bestStreaks[reward.botId][reward.streakColor];
+      requirements.push(`${Math.min(best, reward.streak)}/${reward.streak} ${t(reward.streakColor)} ${t('inRow')}`);
+    }
+    const requirement = reward.botId === 0
+      ? t('normal')
+      : `Bot ${reward.botId}${requirements.length ? ` · ${requirements.join(' · ')}` : ''}`;
+    const heading = makeElement('div', 'reward-detail__heading');
+    heading.append(
+      makeElement('strong', '', `${reward.icon} ${reward.name}`),
+      makeElement('span', '', unlocked ? '✓' : '🔒')
+    );
+    const preview = makeElement('div', 'reward-detail__preview', reward.icon);
+    preview.style.color = reward.color;
+    const info = makeElement(
+      'p',
+      'reward-detail__info',
+      `${REWARD_CATEGORY_INFO[reward.category].label ? t(REWARD_CATEGORY_INFO[reward.category].label) : reward.category} · ${requirement}`
+    );
+    elements.rewardDetail.replaceChildren(heading, preview, info);
+    if (unlocked) {
+      const selected = achievementProgress.selected[reward.category] === reward.id;
+      const button = makeElement('button', 'button button--small button--primary', selected ? `✓ ${t('done')}` : `✓ ${reward.name}`);
+      button.type = 'button';
+      button.disabled = selected;
+      button.addEventListener('click', () => selectCosmetic(reward));
+      elements.rewardDetail.append(button);
+    }
+    elements.rewardDetail.hidden = false;
+  }
+
+  function showRewardDetails(reward) {
+    detailedRewardId = reward.id;
+    renderRewardDetail(reward);
+    renderRewardGrid();
   }
 
   function selectCosmetic(reward) {
@@ -321,9 +428,15 @@
   }
 
   function recordHumanWinIfNeeded() {
-    if (!botMode || winRecorded || game.state.phase !== 'gameover') return;
+    if (winRecorded || game.state.phase !== 'gameover') return;
     winRecorded = true;
-    if (game.state.winner !== humanPlayerIndex) return;
+    if (!botMode) return;
+    if (game.state.winner !== humanPlayerIndex) {
+      achievementProgress = Achievements.recordLoss(achievementProgress);
+      persistAchievementProgress();
+      renderAchievements();
+      return;
+    }
     const result = Achievements.recordWin(achievementProgress, selectedBotId, humanColor);
     achievementProgress = result.progress;
     persistAchievementProgress();
