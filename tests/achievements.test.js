@@ -86,20 +86,41 @@ test('the catalog has eight rewards per category and more than fifteen unlockabl
   assert.equal(Achievements.REWARDS.filter((reward) => reward.botId > 0).length, 35);
 });
 
-test('streak rewards need consecutive wins and reset after a loss', () => {
+test('each category uses the same consecutive-win requirement for its styles', () => {
+  for (const reward of Achievements.REWARDS) {
+    if (reward.botId === 0) {
+      assert.equal(reward.streak, 0);
+      assert.equal(reward.streakColor, null);
+      continue;
+    }
+    assert.equal(reward.streak, Achievements.CATEGORY_WINS[reward.category]);
+    assert.ok(Achievements.COLORS.includes(reward.streakColor));
+    assert.equal(reward.red, 0);
+    assert.equal(reward.blue, 0);
+  }
+  assert.deepEqual(Achievements.CATEGORY_WINS, {
+    background: 5,
+    playerEffect: 4,
+    plusSkin: 3,
+    cheeseSkin: 2,
+    heartSkin: 1
+  });
+});
+
+test('category streaks need consecutive wins and reset after a loss', () => {
   const pulse = Achievements.getRewardById('effect-pulse');
   assert.equal(pulse.botId, 3);
   assert.equal(pulse.streakColor, 'blue');
-  assert.equal(pulse.streak, 5);
+  assert.equal(pulse.streak, 4);
   let progress = Achievements.createProgress();
   progress = completeBot(progress, 1);
   progress = completeBot(progress, 2);
-  for (let index = 0; index < 4; index += 1) {
+  for (let index = 0; index < 3; index += 1) {
     progress = Achievements.recordWin(progress, 3, 'blue').progress;
   }
   assert.equal(Achievements.getUnlockedRewards(progress).includes('effect-pulse'), false);
   progress = Achievements.recordLoss(progress);
-  for (let index = 0; index < 4; index += 1) {
+  for (let index = 0; index < 3; index += 1) {
     progress = Achievements.recordWin(progress, 3, 'blue').progress;
   }
   assert.equal(Achievements.getUnlockedRewards(progress).includes('effect-pulse'), false);

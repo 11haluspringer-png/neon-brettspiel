@@ -16,6 +16,13 @@
   const WINS_REQUIRED = 10;
   const CATEGORIES = ['background', 'playerEffect', 'cheeseSkin', 'heartSkin', 'plusSkin'];
   const CATEGORY_ORDER = ['playerEffect', 'background', 'plusSkin', 'heartSkin', 'cheeseSkin'];
+  const CATEGORY_WINS = Object.freeze({
+    background: 5,
+    playerEffect: 4,
+    plusSkin: 3,
+    cheeseSkin: 2,
+    heartSkin: 1
+  });
   const DEFAULT_SELECTIONS = Object.freeze({
     background: 'background-classic',
     playerEffect: 'effect-classic',
@@ -23,55 +30,57 @@
     heartSkin: 'heart-classic',
     plusSkin: 'plus-classic'
   });
-  function makeReward(id, category, name, icon, botId, red, blue, color, background, streakColor = null, streak = 0) {
-    return { id, category, name, icon, botId, red, blue, color, background, streakColor, streak };
+  function makeReward(id, category, name, icon, botId, color, background, streakColor = null) {
+    const streak = botId === 0 ? 0 : CATEGORY_WINS[category];
+    const requiredColor = botId === 0 ? null : streakColor;
+    return { id, category, name, icon, botId, red: 0, blue: 0, color, background, streakColor: requiredColor, streak };
   }
 
   const REWARDS = [
-    makeReward('background-classic', 'background', 'Classic', '🎨', 0, 0, 0, '#a7a0c8', '#05030f'),
-    makeReward('background-neon', 'background', 'Neon Grid', '🎨', 1, 10, 10, '#00f6ff', '#05030f'),
-    makeReward('background-aurora', 'background', 'Aurora', '🎨', 2, 0, 0, '#b7ff2a', '#07150d', 'red', 5),
-    makeReward('background-ember', 'background', 'Ember', '🎨', 4, 0, 0, '#ff9f1c', '#1b0d05', 'blue', 5),
-    makeReward('background-synthwave', 'background', 'Synthwave', '🎨', 6, 10, 10, '#ff2bd6', '#100718'),
-    makeReward('background-ocean', 'background', 'Ocean', '🎨', 8, 0, 0, '#4d8dff', '#020b1a', 'red', 5),
-    makeReward('background-midnight', 'background', 'Midnight', '🎨', 11, 10, 10, '#4d8dff', '#020617'),
-    makeReward('background-royal', 'background', 'Royal', '🎨', 15, 10, 10, '#c4b5fd', '#100b2a'),
+    makeReward('background-classic', 'background', 'Classic', '🎨', 0, '#a7a0c8', '#05030f'),
+    makeReward('background-neon', 'background', 'Neon Grid', '🎨', 1, '#00f6ff', '#05030f', 'red'),
+    makeReward('background-aurora', 'background', 'Aurora', '🎨', 2, '#b7ff2a', '#07150d', 'blue'),
+    makeReward('background-ember', 'background', 'Ember', '🎨', 4, '#ff9f1c', '#1b0d05', 'red'),
+    makeReward('background-synthwave', 'background', 'Synthwave', '🎨', 6, '#ff2bd6', '#100718', 'blue'),
+    makeReward('background-ocean', 'background', 'Ocean', '🎨', 8, '#4d8dff', '#020b1a', 'red'),
+    makeReward('background-midnight', 'background', 'Midnight', '🎨', 11, '#4d8dff', '#020617', 'blue'),
+    makeReward('background-royal', 'background', 'Royal', '🎨', 15, '#c4b5fd', '#100b2a', 'red'),
 
-    makeReward('effect-classic', 'playerEffect', 'Classic', '✨', 0, 0, 0, '#a7a0c8', '#0b0920'),
-    makeReward('effect-sparkle', 'playerEffect', 'Sparkle', '✨', 2, 10, 10, '#00f6ff', '#0b0920'),
-    makeReward('effect-pulse', 'playerEffect', 'Pulse', '✨', 3, 0, 0, '#ff2bd6', '#210b35', 'blue', 5),
-    makeReward('effect-trail', 'playerEffect', 'Trail', '✨', 7, 10, 10, '#b7ff2a', '#101a05'),
-    makeReward('effect-glow', 'playerEffect', 'Glow', '✨', 8, 0, 0, '#ff9f1c', '#1b0d05', 'red', 5),
-    makeReward('effect-rainbow', 'playerEffect', 'Rainbow', '✨', 12, 10, 10, '#ff2bd6', '#100718'),
-    makeReward('effect-orbit', 'playerEffect', 'Orbit', '✨', 14, 0, 0, '#4d8dff', '#020b1a', 'blue', 5),
-    makeReward('effect-supernova', 'playerEffect', 'Supernova', '✨', 15, 10, 10, '#ffffff', '#1e1b4b'),
+    makeReward('effect-classic', 'playerEffect', 'Classic', '✨', 0, '#a7a0c8', '#0b0920'),
+    makeReward('effect-sparkle', 'playerEffect', 'Sparkle', '✨', 2, '#00f6ff', '#0b0920', 'red'),
+    makeReward('effect-pulse', 'playerEffect', 'Pulse', '✨', 3, '#ff2bd6', '#210b35', 'blue'),
+    makeReward('effect-trail', 'playerEffect', 'Trail', '✨', 7, '#b7ff2a', '#101a05', 'red'),
+    makeReward('effect-glow', 'playerEffect', 'Glow', '✨', 8, '#ff9f1c', '#1b0d05', 'blue'),
+    makeReward('effect-rainbow', 'playerEffect', 'Rainbow', '✨', 12, '#ff2bd6', '#100718', 'red'),
+    makeReward('effect-orbit', 'playerEffect', 'Orbit', '✨', 14, '#4d8dff', '#020b1a', 'blue'),
+    makeReward('effect-supernova', 'playerEffect', 'Supernova', '✨', 15, '#ffffff', '#1e1b4b', 'red'),
 
-    makeReward('cheese-classic', 'cheeseSkin', 'Classic', '🧀', 0, 0, 0, '#b7ff2a', '#1d2608'),
-    makeReward('cheese-gold', 'cheeseSkin', 'Gold', '🧀', 3, 10, 10, '#ffd166', '#3a2a05'),
-    makeReward('cheese-mint', 'cheeseSkin', 'Mint', '🧀', 4, 0, 0, '#b7ff2a', '#1d2608', 'red', 5),
-    makeReward('cheese-void', 'cheeseSkin', 'Void', '🧀', 8, 10, 10, '#ff2bd6', '#210b35'),
-    makeReward('cheese-pepper', 'cheeseSkin', 'Pepper', '🧀', 9, 0, 0, '#ff9f1c', '#2a1405', 'blue', 5),
-    makeReward('cheese-crystal', 'cheeseSkin', 'Crystal', '🧀', 13, 10, 10, '#00f6ff', '#082b3a'),
-    makeReward('cheese-obsidian', 'cheeseSkin', 'Obsidian', '🧀', 14, 0, 0, '#a7a0c8', '#05030f', 'red', 5),
-    makeReward('cheese-cosmic', 'cheeseSkin', 'Cosmic', '🧀', 15, 10, 10, '#c4b5fd', '#1e1b4b'),
+    makeReward('cheese-classic', 'cheeseSkin', 'Classic', '🧀', 0, '#b7ff2a', '#1d2608'),
+    makeReward('cheese-gold', 'cheeseSkin', 'Gold', '🧀', 3, '#ffd166', '#3a2a05', 'red'),
+    makeReward('cheese-mint', 'cheeseSkin', 'Mint', '🧀', 4, '#b7ff2a', '#1d2608', 'blue'),
+    makeReward('cheese-void', 'cheeseSkin', 'Void', '🧀', 8, '#ff2bd6', '#210b35', 'red'),
+    makeReward('cheese-pepper', 'cheeseSkin', 'Pepper', '🧀', 9, '#ff9f1c', '#2a1405', 'blue'),
+    makeReward('cheese-crystal', 'cheeseSkin', 'Crystal', '🧀', 13, '#00f6ff', '#082b3a', 'red'),
+    makeReward('cheese-obsidian', 'cheeseSkin', 'Obsidian', '🧀', 14, '#a7a0c8', '#05030f', 'blue'),
+    makeReward('cheese-cosmic', 'cheeseSkin', 'Cosmic', '🧀', 15, '#c4b5fd', '#1e1b4b', 'red'),
 
-    makeReward('heart-classic', 'heartSkin', 'Classic', '♥', 0, 0, 0, '#ff2bd6', '#2a0b26'),
-    makeReward('heart-ruby', 'heartSkin', 'Ruby', '♥', 4, 10, 10, '#ff4d6d', '#360b1c'),
-    makeReward('heart-ice', 'heartSkin', 'Ice', '♥', 9, 10, 10, '#00f6ff', '#082b3a'),
-    makeReward('heart-violet', 'heartSkin', 'Violet', '♥', 10, 0, 0, '#c4b5fd', '#1e1b4b', 'blue', 5),
-    makeReward('heart-gold', 'heartSkin', 'Gold', '♥', 14, 10, 10, '#ffd166', '#3a2a05'),
-    makeReward('heart-emerald', 'heartSkin', 'Emerald', '♥', 13, 0, 0, '#b7ff2a', '#1d2608', 'red', 5),
-    makeReward('heart-rose', 'heartSkin', 'Rose', '♥', 14, 0, 0, '#ff2bd6', '#2a0b26', 'blue', 5),
-    makeReward('heart-cosmic', 'heartSkin', 'Cosmic', '♥', 15, 10, 10, '#ffffff', '#100b2a'),
+    makeReward('heart-classic', 'heartSkin', 'Classic', '♥', 0, '#ff2bd6', '#2a0b26'),
+    makeReward('heart-ruby', 'heartSkin', 'Ruby', '♥', 4, '#ff4d6d', '#360b1c', 'red'),
+    makeReward('heart-ice', 'heartSkin', 'Ice', '♥', 9, '#00f6ff', '#082b3a', 'blue'),
+    makeReward('heart-violet', 'heartSkin', 'Violet', '♥', 10, '#c4b5fd', '#1e1b4b', 'red'),
+    makeReward('heart-gold', 'heartSkin', 'Gold', '♥', 14, '#ffd166', '#3a2a05', 'blue'),
+    makeReward('heart-emerald', 'heartSkin', 'Emerald', '♥', 13, '#b7ff2a', '#1d2608', 'red'),
+    makeReward('heart-rose', 'heartSkin', 'Rose', '♥', 14, '#ff2bd6', '#2a0b26', 'blue'),
+    makeReward('heart-cosmic', 'heartSkin', 'Cosmic', '♥', 15, '#ffffff', '#100b2a', 'red'),
 
-    makeReward('plus-classic', 'plusSkin', 'Classic', '+', 0, 0, 0, '#00f6ff', '#0b2530'),
-    makeReward('plus-portal', 'plusSkin', 'Portal', '+', 5, 10, 10, '#ff2bd6', '#25103a'),
-    makeReward('plus-star', 'plusSkin', 'Star', '+', 10, 10, 10, '#b7ff2a', '#1d2608'),
-    makeReward('plus-cosmic', 'plusSkin', 'Cosmic', '+', 15, 10, 10, '#c4b5fd', '#1e1b4b'),
-    makeReward('plus-neon', 'plusSkin', 'Neon', '+', 11, 0, 0, '#00f6ff', '#0b2530', 'blue', 5),
-    makeReward('plus-emerald', 'plusSkin', 'Emerald', '+', 12, 0, 0, '#b7ff2a', '#1d2608', 'red', 5),
-    makeReward('plus-sunset', 'plusSkin', 'Sunset', '+', 14, 0, 0, '#ff9f1c', '#2a1405', 'blue', 5),
-    makeReward('plus-void', 'plusSkin', 'Void', '+', 15, 10, 10, '#ff2bd6', '#210b35')
+    makeReward('plus-classic', 'plusSkin', 'Classic', '+', 0, '#00f6ff', '#0b2530'),
+    makeReward('plus-portal', 'plusSkin', 'Portal', '+', 5, '#ff2bd6', '#25103a', 'red'),
+    makeReward('plus-star', 'plusSkin', 'Star', '+', 10, '#b7ff2a', '#1d2608', 'blue'),
+    makeReward('plus-cosmic', 'plusSkin', 'Cosmic', '+', 15, '#c4b5fd', '#1e1b4b', 'red'),
+    makeReward('plus-neon', 'plusSkin', 'Neon', '+', 11, '#00f6ff', '#0b2530', 'blue'),
+    makeReward('plus-emerald', 'plusSkin', 'Emerald', '+', 12, '#b7ff2a', '#1d2608', 'red'),
+    makeReward('plus-sunset', 'plusSkin', 'Sunset', '+', 14, '#ff9f1c', '#2a1405', 'blue'),
+    makeReward('plus-void', 'plusSkin', 'Void', '+', 15, '#ff2bd6', '#210b35', 'red')
   ];
 
   function createProgress() {
@@ -270,6 +279,7 @@
     WINS_REQUIRED,
     CATEGORIES,
     CATEGORY_ORDER,
+    CATEGORY_WINS,
     DEFAULT_SELECTIONS,
     REWARDS,
     createProgress,
