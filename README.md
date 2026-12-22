@@ -34,6 +34,7 @@ Alle Hexagons sind hellblau umrandet. Spielerfiguren stehen mittig und vergröß
 - Herzfelder geben ein Leben zurück. Sind alle 3 Basis-Leben voll, wird stattdessen ein Extra-Herz gesichert.
 - Käsefelder kosten ein Leben und schicken die Figur zurück zu ihrem eigenen Start. Bei 0 Leben gewinnt der andere Spieler.
 - Auf einem Plusfeld wird Käse oder Herz gewählt. Die Wirkung tritt erst beim nächsten Betreten ein; danach wird das Feld wieder zu einem Plusfeld.
+- Wenn ein Spieler zwei Mal hintereinander die gleiche Zahl würfelt, kann er ein Käsefeld auf ein leeres, normales Feld verschieben.
 - Nach dem Ziehen dreht sich das gesamte Brett um 180°; Buchstaben und Symbole bleiben aufrecht. Ziehen und Drehen erfolgen nacheinander.
 
 ## Tests

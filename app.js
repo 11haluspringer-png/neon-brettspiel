@@ -26,6 +26,7 @@
   };
   let toastTimer;
   let rotationTimer;
+  let cheeseSourceIndex = null;
 
   function makeElement(tag, className, text) {
     const element = document.createElement(tag);
@@ -247,6 +248,7 @@
   }
 
   function closeModal() {
+    cheeseSourceIndex = null;
     elements.modal.hidden = true;
   }
 
@@ -277,6 +279,12 @@
       return;
     }
     closeModal();
+    if (result.needsCheeseSelection) {
+      renderAll();
+      cheeseSourceIndex = null;
+      openCheeseModal();
+      return;
+    }
     animateRotation(previousRotation);
   }
 
@@ -302,6 +310,96 @@
         }
       ]
     });
+  }
+
+  function openCheeseModal() {
+    const content = makeElement('div');
+    if (cheeseSourceIndex === null) {
+      content.append(makeElement('p', '', 'Wähle zuerst ein Käsefeld.'));
+      const options = makeElement('div', 'modal__actions');
+      game.getCheeseSources().forEach((index) => {
+        const field = game.state.fields[index];
+        const button = makeElement(
+          'button',
+          'button button--secondary',
+          `Reihe ${field.row + 1}, Position ${field.col + 1}`
+        );
+        button.type = 'button';
+        button.addEventListener('click', () => {
+          cheeseSourceIndex = index;
+          openCheeseModal();
+        });
+        options.append(button);
+      });
+      content.append(options);
+    } else {
+      const source = game.state.fields[cheeseSourceIndex];
+      content.append(
+        makeElement(
+          'p',
+          '',
+          `Käsefeld gewählt: Reihe ${source.row + 1}, Position ${source.col + 1}. Wähle nun ein leeres Feld.`
+        )
+      );
+      const targets = game.getEmptyTargets();
+      if (!targets.length) {
+        content.append(makeElement('p', '', 'Es sind keine leeren Felder verfügbar.'));
+      } else {
+        const options = makeElement('div', 'modal__actions');
+        targets.forEach((index) => {
+          const field = game.state.fields[index];
+          const button = makeElement(
+            'button',
+            'button button--ghost',
+            `Reihe ${field.row + 1}, Position ${field.col + 1}`
+          );
+          button.type = 'button';
+          button.addEventListener('click', () => selectCheeseTarget(index));
+          options.append(button);
+        });
+        content.append(options);
+      }
+    }
+
+    openModal({
+      kicker: 'Zwei gleiche Zahlen',
+      title: 'Käsefeld versetzen',
+      description: 'Wähle ein Käsefeld und danach ein leeres Feld.',
+      content,
+      actions: [
+        {
+          label: 'Auswahl zurücksetzen',
+          onClick: () => {
+            cheeseSourceIndex = null;
+            openCheeseModal();
+          }
+        },
+        {
+          label: 'Überspringen',
+          onClick: () => {
+            const previousRotation = game.state.rotation;
+            const result = game.skipCheeseSelection();
+            if (!result.ok) {
+              showModalError(result.error);
+              return;
+            }
+            closeModal();
+            animateRotation(previousRotation);
+          }
+        }
+      ]
+    });
+  }
+
+  function selectCheeseTarget(index) {
+    const previousRotation = game.state.rotation;
+    const result = game.relocateCheese(cheeseSourceIndex, index);
+    if (!result.ok) {
+      showModalError(result.error);
+      return;
+    }
+    closeModal();
+    animateRotation(previousRotation);
   }
 
   function showGameOver() {
@@ -338,6 +436,12 @@
     if (result.needsPlusChoice) {
       renderAll();
       openPlusModal();
+      return;
+    }
+    if (result.needsCheeseSelection) {
+      renderAll();
+      cheeseSourceIndex = null;
+      openCheeseModal();
       return;
     }
     animateRotation(previousRotation, result.gameOver ? showGameOver : undefined);

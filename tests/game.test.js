@@ -159,6 +159,38 @@ test('an armed cheese plus field removes a life and returns to the blue start', 
   assert.equal(game.state.fields[fieldIndex(game, 'r6_c0')].armed, null);
 });
 
+test('two same rolls in a row allow moving cheese to an empty field', () => {
+  const game = new NeonGame();
+  rollActiveToId(game, 'r2_c1', 3);
+  rollActiveToId(game, 'r2_c2', 4);
+  const result = rollActiveToId(game, 'r1_c0', 3);
+
+  assert.equal(result.needsCheeseSelection, true);
+  assert.equal(game.state.pendingAction, 'cheese');
+  assert.equal(game.getCheeseSources().length, 4);
+
+  const targetIndex = fieldIndex(game, 'r4_c1');
+  assert.ok(game.getEmptyTargets().includes(targetIndex));
+
+  const relocation = game.relocateCheese(fieldIndex(game, 'r0_c0'), targetIndex);
+  assert.equal(relocation.ok, true);
+  assert.equal(game.state.fields[fieldIndex(game, 'r0_c0')].type, 'normal');
+  assert.equal(game.state.fields[targetIndex].type, 'cheese');
+  assert.equal(game.state.activePlayer, 1);
+  assert.equal(game.state.pendingAction, null);
+});
+
+test('different rolls do not open cheese selection', () => {
+  const game = new NeonGame();
+  rollActiveToId(game, 'r2_c1', 3);
+  rollActiveToId(game, 'r2_c2', 4);
+  const result = rollActiveToId(game, 'r1_c0', 5);
+
+  assert.equal(result.needsCheeseSelection, false);
+  assert.equal(game.state.pendingAction, null);
+  assert.equal(game.state.activePlayer, 1);
+});
+
 test('rolling past the last field wraps to the other side', () => {
   const game = new NeonGame();
   setDie(game, 2);

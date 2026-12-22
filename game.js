@@ -91,7 +91,8 @@
             color: 'red',
             lives: START_LIVES,
             position: startPositions[0],
-            startPosition: startPositions[0]
+            startPosition: startPositions[0],
+            lastRoll: null
           },
           {
             id: 1,
@@ -99,7 +100,8 @@
             color: 'blue',
             lives: START_LIVES,
             position: startPositions[1],
-            startPosition: startPositions[1]
+            startPosition: startPositions[1],
+            lastRoll: null
           }
         ],
         activePlayer: 0,
@@ -107,6 +109,7 @@
         turn: 1,
         dice: [],
         pendingAction: null,
+        pendingCheeseSelection: false,
         phase: 'playing',
         winner: null,
         log: ['Greg ist am Zug.']
@@ -147,6 +150,9 @@
 
       const die = this.randomDie();
       const player = this.activePlayer;
+      const isDouble = player.lastRoll === die;
+      player.lastRoll = die;
+      this.state.pendingCheeseSelection = isDouble;
       player.position = (player.position + 1) % this.state.fields.length;
       this.state.dice = [die];
 
@@ -158,6 +164,7 @@
         position: player.position,
         fieldType: field.type,
         needsPlusChoice: false,
+        needsCheeseSelection: false,
         effect: null,
         gameOver: false
       };
@@ -178,7 +185,13 @@
         return result;
       }
 
-      this.finishTurn();
+      if (this.state.pendingCheeseSelection) {
+        this.state.pendingAction = 'cheese';
+        result.needsCheeseSelection = true;
+        this.addLog('Zwei gleiche Zahlen: Käsefeld auswählen.');
+      } else {
+        this.finishTurn();
+      }
       return result;
     }
 
@@ -247,8 +260,7 @@
       this.addLog(
         `${player.name} wählt ${choice === 'heart' ? 'Herz' : 'Käse'} für das +-Feld. Wirkung erst beim nächsten Betreten.`
       );
-      this.finishTurn();
-      return { ok: true, gameOver: false };
+      return this.completePendingTurn();
     }
 
     skipPlus() {
@@ -258,8 +270,78 @@
 
       this.state.pendingAction = null;
       this.addLog('Das +-Feld bleibt unverändert.');
+      return this.completePendingTurn();
+    }
+
+    completePendingTurn() {
+      if (this.state.pendingCheeseSelection) {
+        this.state.pendingAction = 'cheese';
+        return { ok: true, needsCheeseSelection: true, gameOver: false };
+      }
       this.finishTurn();
       return { ok: true, gameOver: false };
+    }
+
+    getCheeseSources() {
+      return this.state.fields
+        .filter((field) => field.type === 'cheese')
+        .map((field) => field.index);
+    }
+
+    getEmptyTargets() {
+      return this.state.fields
+        .filter(
+          (field) =>
+            field.type === 'normal' &&
+            !this.state.players.some((player) => player.position === field.index)
+        )
+        .map((field) => field.index);
+    }
+
+    relocateCheese(sourceIndex, targetIndex) {
+      if (this.state.pendingAction !== 'cheese') {
+        return { ok: false, error: 'Keine Käsefeld-Auswahl ist offen.' };
+      }
+
+      const source = this.state.fields[sourceIndex];
+      const target = this.state.fields[targetIndex];
+      if (!source || source.type !== 'cheese') {
+        return { ok: false, error: 'Bitte ein Käsefeld auswählen.' };
+      }
+      if (
+        !target ||
+        target.type !== 'normal' ||
+        this.state.players.some((player) => player.position === targetIndex)
+      ) {
+        return { ok: false, error: 'Bitte ein leeres normales Feld auswählen.' };
+      }
+      if (sourceIndex === targetIndex) {
+        return { ok: false, error: 'Quelle und Ziel müssen verschieden sein.' };
+      }
+
+      source.type = 'normal';
+      target.type = 'cheese';
+      source.armed = null;
+      target.armed = null;
+      this.addLog(
+        `Käsefeld von Reihe ${source.row + 1}, Position ${source.col + 1} nach Reihe ${target.row + 1}, Position ${target.col + 1} versetzt.`
+      );
+      this.state.pendingAction = null;
+      this.state.pendingCheeseSelection = false;
+      this.finishTurn();
+      return { ok: true };
+    }
+
+    skipCheeseSelection() {
+      if (this.state.pendingAction !== 'cheese') {
+        return { ok: false, error: 'Keine Käsefeld-Auswahl ist offen.' };
+      }
+
+      this.state.pendingAction = null;
+      this.state.pendingCheeseSelection = false;
+      this.addLog('Käsefeld bleibt unverändert.');
+      this.finishTurn();
+      return { ok: true };
     }
 
     finishTurn() {
@@ -269,6 +351,7 @@
 
       this.state.activePlayer = 1 - this.state.activePlayer;
       this.state.turn += 1;
+      this.state.pendingCheeseSelection = false;
       this.state.rotation = (this.state.rotation + 180) % 360;
       this.addLog('Das Brett dreht sich um 180°.');
       this.addLog(`${this.activePlayer.name} ist am Zug.`);
