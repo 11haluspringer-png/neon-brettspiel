@@ -180,13 +180,21 @@
           <div class="profile-settings">
             <div class="profile-setting">
               <label for="profile-input-0" data-i18n="player1">Player 1</label>
-              <input id="profile-input-0" type="file" accept="image/png,image/jpeg,image/gif,image/webp">
+              <div class="profile-file-control">
+                <input id="profile-input-0" class="profile-file-input" type="file" accept="image/png,image/jpeg,image/gif,image/webp">
+                <label for="profile-input-0" class="button button--ghost button--small profile-file-button" data-i18n="browse">Browse...</label>
+                <span id="profile-file-status-0" class="profile-file-status" data-i18n="noFileSelected">No file selected</span>
+              </div>
               <img id="profile-preview-0" class="profile-preview" alt="Profile picture player 1" data-i18n-alt="profile1Alt" hidden>
               <button id="profile-remove-0" class="button button--ghost button--small" type="button" data-i18n="remove" hidden>Remove</button>
             </div>
             <div class="profile-setting">
               <label for="profile-input-1" data-i18n="player2">Player 2</label>
-              <input id="profile-input-1" type="file" accept="image/png,image/jpeg,image/gif,image/webp">
+              <div class="profile-file-control">
+                <input id="profile-input-1" class="profile-file-input" type="file" accept="image/png,image/jpeg,image/gif,image/webp">
+                <label for="profile-input-1" class="button button--ghost button--small profile-file-button" data-i18n="browse">Browse...</label>
+                <span id="profile-file-status-1" class="profile-file-status" data-i18n="noFileSelected">No file selected</span>
+              </div>
               <img id="profile-preview-1" class="profile-preview" alt="Profile picture player 2" data-i18n-alt="profile2Alt" hidden>
               <button id="profile-remove-1" class="button button--ghost button--small" type="button" data-i18n="remove" hidden>Remove</button>
             </div>

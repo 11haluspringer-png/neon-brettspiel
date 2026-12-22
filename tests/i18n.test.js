@@ -54,6 +54,8 @@ test('translation variables and English fallback work', () => {
   assert.equal(i18n.t('zh', 'settings'), '设置');
   assert.equal(i18n.t('ja', 'settings'), '設定');
   assert.equal(i18n.t('ar', 'settings'), 'الإعدادات');
+  assert.equal(i18n.t('ru', 'browse'), 'Обзор...');
+  assert.equal(i18n.t('ru', 'noFileSelected'), 'Файл не выбран');
   assert.equal(i18n.t('invalid', 'settings'), 'Settings');
   assert.equal(i18n.t('en', 'missingKey'), 'missingKey');
 });
@@ -69,6 +71,9 @@ test('the HTML contains all language options and flag icons', () => {
   }
   assert.ok(html.indexOf('translations.js') < html.indexOf('i18n.js'));
   assert.ok(html.indexOf('i18n.js') < html.indexOf('game.js'));
+  assert.equal((html.match(/data-i18n="browse"/g) || []).length, 2);
+  assert.equal((html.match(/data-i18n="noFileSelected"/g) || []).length, 2);
+  assert.equal((html.match(/class="profile-file-input"/g) || []).length, 2);
 });
 
 test('game logs and errors use the active translator and retain retranslation keys', () => {

@@ -35,6 +35,7 @@
     rotateBotInput: document.getElementById('setting-rotate-bot'),
     highlightCheeseInput: document.getElementById('setting-highlight-cheese'),
     profileInputs: [0, 1].map((index) => document.getElementById(`profile-input-${index}`)),
+    profileFileStatuses: [0, 1].map((index) => document.getElementById(`profile-file-status-${index}`)),
     profilePreviews: [0, 1].map((index) => document.getElementById(`profile-preview-${index}`)),
     profileRemoveButtons: [0, 1].map((index) => document.getElementById(`profile-remove-${index}`)),
     modeSelect: document.getElementById('mode-select'),
@@ -139,6 +140,8 @@
     elements.profilePreviews.forEach((preview, index) => {
       const picture = profilePictures[index];
       const removeButton = elements.profileRemoveButtons[index];
+      const fileStatus = elements.profileFileStatuses[index];
+      if (fileStatus) fileStatus.hidden = Boolean(picture);
       if (picture) {
         preview.src = picture;
         preview.hidden = false;
