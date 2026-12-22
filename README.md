@@ -24,7 +24,7 @@ Das Brett hat 27 sechseckige Felder in einem regelmäßigen Bienenwabenmuster mi
 
 Der Track ist geschlossen. Wenn ein Zug über das letzte Feld hinausgeht, erscheint die Figur auf der anderen Seite.
 
-Die hellblauen Linien verlaufen nur zwischen den Hexagons, niemals innerhalb eines Feldes. Spielerfiguren stehen mittig und vergrößert auf ihrem Feld.
+Alle Hexagons sind hellblau umrandet. Spielerfiguren stehen mittig und vergrößert auf ihrem Feld.
 
 ## Regeln
 
@@ -34,7 +34,7 @@ Die hellblauen Linien verlaufen nur zwischen den Hexagons, niemals innerhalb ein
 - Herzfelder geben ein Leben zurück. Sind alle 3 Basis-Leben voll, wird stattdessen ein Extra-Herz gesichert.
 - Käsefelder kosten ein Leben und schicken die Figur zurück zu ihrem eigenen Start. Bei 0 Leben gewinnt der andere Spieler.
 - Auf einem Plusfeld wird Käse oder Herz gewählt. Die Wirkung tritt erst beim nächsten Betreten ein; danach wird das Feld wieder zu einem Plusfeld.
-- Nach jedem abgeschlossenen Zug dreht sich das gesamte Brett um 180°; Buchstaben und Symbole bleiben aufrecht.
+- Nach dem Ziehen dreht sich das gesamte Brett um 180°; Buchstaben und Symbole bleiben aufrecht. Ziehen und Drehen erfolgen nacheinander.
 
 ## Tests
 

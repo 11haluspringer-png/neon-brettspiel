@@ -189,21 +189,6 @@ h2 {
   transition: transform 0.65s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.board__lines {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  filter: drop-shadow(0 0 1px rgba(0, 246, 255, 0.35));
-}
-
-.board__line {
-  stroke: rgba(0, 246, 255, 0.6);
-  stroke-width: 1.5;
-  vector-effect: non-scaling-stroke;
-}
-
 .field {
   position: absolute;
   z-index: 1;
@@ -220,44 +205,46 @@ h2 {
 
 .field--hex {
   clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  background: #7df9ff;
 }
 
 .field__content {
-  position: relative;
+  position: absolute;
+  inset: 2px;
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
   display: flex;
-  width: 100%;
-  height: 100%;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  background: var(--field-bg, #0d0a23);
 }
 
 .field--start {
   color: var(--cyan);
-  background: #0b2530;
+  --field-bg: #0b2530;
   filter: drop-shadow(0 0 6px rgba(0, 246, 255, 0.45));
 }
 
 .field--heart {
   color: var(--magenta);
-  background: #2a0b26;
+  --field-bg: #2a0b26;
   filter: drop-shadow(0 0 6px rgba(255, 43, 214, 0.4));
 }
 
 .field--cheese {
   color: var(--lime);
-  background: #1d2608;
+  --field-bg: #1d2608;
   filter: drop-shadow(0 0 6px rgba(183, 255, 42, 0.4));
 }
 
 .field--plus {
   color: var(--cyan);
-  background: #0b2530;
+  --field-bg: #0b2530;
   filter: drop-shadow(0 0 5px rgba(0, 246, 255, 0.35));
 }
 
 .field--normal {
-  background: #0d0a23;
+  --field-bg: #0d0a23;
   filter: drop-shadow(0 0 4px rgba(167, 160, 200, 0.25));
 }
 

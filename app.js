@@ -25,6 +25,7 @@
     toast: document.getElementById('toast')
   };
   let toastTimer;
+  let rotationTimer;
 
   function makeElement(tag, className, text) {
     const element = document.createElement(tag);
@@ -72,40 +73,10 @@
     return title;
   }
 
-  function areNeighbors(first, second) {
-    const dx = Math.abs(first.x - second.x);
-    const dy = Math.abs(first.y - second.y);
-    const horizontal = dy < 2 && dx > 15 && dx < 24;
-    const diagonal = Math.abs(dy - 13.4) < 3 && dx > 6 && dx < 14;
-    return horizontal || diagonal;
-  }
-
-  function renderBoard() {
+  function renderBoard(displayRotation = game.state.rotation) {
     const fields = game.state.fields;
-    elements.rotor.style.transform = `rotate(${game.state.rotation}deg)`;
+    elements.rotor.style.transform = `rotate(${displayRotation}deg)`;
     elements.rotor.replaceChildren();
-
-    const svgNamespace = 'http://www.w3.org/2000/svg';
-    const lines = document.createElementNS(svgNamespace, 'svg');
-    lines.setAttribute('class', 'board__lines');
-    lines.setAttribute('viewBox', '0 0 100 100');
-    lines.setAttribute('preserveAspectRatio', 'none');
-
-    fields.forEach((field, index) => {
-      fields.slice(index + 1).forEach((otherField) => {
-        if (!areNeighbors(field, otherField)) {
-          return;
-        }
-        const line = document.createElementNS(svgNamespace, 'line');
-        line.setAttribute('x1', field.x);
-        line.setAttribute('y1', field.y);
-        line.setAttribute('x2', otherField.x);
-        line.setAttribute('y2', otherField.y);
-        line.setAttribute('class', 'board__line');
-        lines.append(line);
-      });
-    });
-    elements.rotor.append(lines);
 
     fields.forEach((field, index) => {
       const fieldElement = makeElement('div', `field field--hex field--${field.type}`);
@@ -133,7 +104,7 @@
         });
 
       const content = makeElement('div', 'field__content');
-      content.style.transform = `rotate(${-game.state.rotation}deg)`;
+      content.style.transform = `rotate(${-displayRotation}deg)`;
       content.append(
         makeElement('span', 'field__icon', fieldIcon(field)),
         makeElement('span', 'field__label', fieldLabel(field)),
@@ -143,8 +114,8 @@
       elements.rotor.append(fieldElement);
     });
 
-    elements.rotationBadge.textContent = `${game.state.rotation}°`;
-    elements.boardRotation.textContent = `Drehung ${game.state.rotation}°`;
+    elements.rotationBadge.textContent = `${displayRotation}°`;
+    elements.boardRotation.textContent = `Drehung ${displayRotation}°`;
     elements.boardTurn.textContent =
       game.state.phase === 'gameover'
         ? `${game.state.players[game.state.winner].name} gewinnt`
@@ -235,8 +206,8 @@
     elements.roll.disabled = game.state.phase !== 'playing' || Boolean(game.state.pendingAction);
   }
 
-  function renderAll() {
-    renderBoard();
+  function renderAll(displayRotation) {
+    renderBoard(displayRotation);
     renderPlayers();
     renderDice();
     renderStatus();
@@ -284,17 +255,29 @@
     elements.modalError.hidden = false;
   }
 
-  function afterPendingAction() {
-    renderAll();
-    if (game.state.phase === 'gameover') {
-      showGameOver();
+  function animateRotation(previousRotation, onComplete) {
+    const nextRotation = game.state.rotation;
+    renderAll(previousRotation);
+    clearTimeout(rotationTimer);
+    if (previousRotation === nextRotation) {
+      if (onComplete) onComplete();
       return;
     }
-    if (game.state.pendingAction === 'plus') {
-      openPlusModal();
+    rotationTimer = setTimeout(() => {
+      renderAll(nextRotation);
+      if (onComplete) onComplete();
+    }, 650);
+  }
+
+  function completePlusAction(action) {
+    const previousRotation = game.state.rotation;
+    const result = action();
+    if (!result.ok) {
+      showModalError(result.error);
       return;
     }
     closeModal();
+    animateRotation(previousRotation);
   }
 
   function openPlusModal() {
@@ -306,36 +289,16 @@
         {
           label: 'Käsefeld',
           style: 'button--secondary',
-          onClick: () => {
-            const result = game.armPlus('cheese');
-            if (!result.ok) {
-              showModalError(result.error);
-              return;
-            }
-            closeModal();
-            afterPendingAction();
-          }
+          onClick: () => completePlusAction(() => game.armPlus('cheese'))
         },
         {
           label: 'Herzfeld',
           style: 'button--primary',
-          onClick: () => {
-            const result = game.armPlus('heart');
-            if (!result.ok) {
-              showModalError(result.error);
-              return;
-            }
-            closeModal();
-            afterPendingAction();
-          }
+          onClick: () => completePlusAction(() => game.armPlus('heart'))
         },
         {
           label: 'Abbrechen',
-          onClick: () => {
-            game.skipPlus();
-            closeModal();
-            afterPendingAction();
-          }
+          onClick: () => completePlusAction(() => game.skipPlus())
         }
       ]
     });
@@ -366,25 +329,25 @@
   }
 
   elements.roll.addEventListener('click', () => {
+    const previousRotation = game.state.rotation;
     const result = game.roll();
     if (!result.ok) {
       showToast(result.error);
       return;
     }
-    renderAll();
-    if (result.gameOver) {
-      showGameOver();
+    if (result.needsPlusChoice) {
+      renderAll();
+      openPlusModal();
       return;
     }
-    if (result.needsPlusChoice) {
-      openPlusModal();
-    }
+    animateRotation(previousRotation, result.gameOver ? showGameOver : undefined);
   });
 
   elements.newGame.addEventListener('click', () => {
     if (!window.confirm('Neues Spiel starten?')) {
       return;
     }
+    clearTimeout(rotationTimer);
     game.reset();
     closeModal();
     renderAll();
