@@ -1180,4 +1180,16 @@
   syncSettingsControls();
   renderAll();
   renderAchievements();
+
+  if (
+    typeof window !== 'undefined'
+    && typeof navigator !== 'undefined'
+    && 'serviceWorker' in navigator
+    && typeof location !== 'undefined'
+    && location.protocol !== 'file:'
+  ) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
 })();

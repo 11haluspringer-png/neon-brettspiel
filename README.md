@@ -12,6 +12,12 @@ python3 -m http.server 8000
 
 Danach `http://localhost:8000` öffnen. Es werden keine Abhängigkeiten oder Build-Schritte benötigt.
 
+## Handy und PWA
+
+Die Seite ist für schmale Bildschirme optimiert: Brett und Würfel stehen oben, die Spielsteuerung direkt darunter und die Achievements weiter unten. Buttons und Auswahlfelder haben touchfreundliche Mindestgrößen.
+
+Nach dem erstmaligen Laden auf einem HTTPS-Hosting kann die Seite über den Browser als App zum Startbildschirm hinzugefügt werden. Der Service Worker speichert das Spiel lokal für die Offline-Nutzung. Für die Handy-Nutzung ist ein HTTPS-Hosting erforderlich; das Repository erzeugt keinen öffentlichen Spiel-Link automatisch.
+
 ## Feldaufbau
 
 Das Brett hat 27 sechseckige Felder in einem lückenlosen, regelmäßigen Bienenwabenmuster mit 7 versetzten Reihen (4–3–4–5–4–3–4):

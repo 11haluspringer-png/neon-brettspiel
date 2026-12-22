@@ -145,10 +145,18 @@ h2 {
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(300px, 0.8fr);
+  grid-template-areas:
+    "board sidebar"
+    "achievements sidebar";
   gap: var(--layout-gap);
   align-items: start;
   padding-top: 12px;
   padding-bottom: 28px;
+}
+
+.board-panel {
+  grid-area: board;
+  min-width: 0;
 }
 
 .panel {
@@ -546,7 +554,9 @@ h2 {
 }
 
 .sidebar {
+  grid-area: sidebar;
   display: grid;
+  min-width: 0;
   gap: 16px;
 }
 
@@ -1047,6 +1057,10 @@ h2 {
 @media (max-width: 900px) {
   .layout {
     grid-template-columns: 1fr;
+    grid-template-areas:
+      "board"
+      "sidebar"
+      "achievements";
   }
 
   .board-stage {
@@ -1119,9 +1133,9 @@ h2 {
 }
 
 .achievements-panel {
-  margin-top: 18px;
-  padding-top: 16px;
-  border-top: 1px solid var(--border);
+  grid-area: achievements;
+  min-width: 0;
+  margin-top: 0;
 }
 
 .rewards-title {
@@ -1502,7 +1516,139 @@ h2 {
 }
 
 @media (max-width: 520px) {
+  body {
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  .topbar,
+  .layout,
+  .rules {
+    padding-inline: 12px;
+  }
+
+  .topbar {
+    gap: 12px;
+    padding-top: max(16px, env(safe-area-inset-top));
+  }
+
+  .topbar__actions {
+    width: 100%;
+  }
+
+  .topbar__actions .button {
+    flex: 1 1 140px;
+    min-height: 44px;
+  }
+
+  .layout {
+    padding-top: 4px;
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+  }
+
+  .panel {
+    min-width: 0;
+  }
+
+  .board-stage {
+    gap: 4px;
+  }
+
+  .board-stage .board {
+    width: min(100%, calc(100vw - 48px));
+  }
+
+  .dice-roll {
+    width: 72px;
+    height: 72px;
+    margin: 4px auto;
+    touch-action: manipulation;
+  }
+
+  .dice {
+    width: 60px;
+    height: 60px;
+  }
+
+  .lives-banner {
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 8px 0;
+    padding: 8px;
+  }
+
+  .lives-banner__name--large {
+    font-size: 1.4rem;
+  }
+
+  .lives-banner__hearts {
+    gap: 4px;
+    font-size: 1.5rem;
+  }
+
+  .lives-banner__avatar {
+    width: 32px;
+    height: 32px;
+  }
+
+  .button,
+  .field-select select,
+  .reward-category {
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+
+  .player-name,
+  .field-select select {
+    font-size: 16px;
+  }
+
+  .field--selectable,
+  .field--glow-empty {
+    touch-action: manipulation;
+  }
+
+  .field__tokens {
+    gap: 2px;
+  }
+
+  .token {
+    width: 28px;
+    height: 28px;
+  }
+
+  .reward-card {
+    min-height: 104px;
+    touch-action: manipulation;
+  }
+
   .reward-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .modal {
+    padding: 12px;
+  }
+
+  .modal__panel {
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    overflow: auto;
+  }
+
+  .rules {
+    margin-inline: 0;
+  }
+}
+
+@media (max-width: 360px) {
+  .token {
+    width: 22px;
+    height: 22px;
+    font-size: 0.65rem;
+  }
+
+  .lives-banner__hearts {
+    font-size: 1.25rem;
   }
 }

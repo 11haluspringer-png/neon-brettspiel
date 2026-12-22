@@ -4,6 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#05030f" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <title>hexwander</title>
     <link rel="stylesheet" href="styles.css" />
     <script src="translations.js" defer></script>
@@ -48,18 +53,6 @@
         </div>
         <p class="board-hint" data-i18n="boardHint">27 hexagonal fields · roll a direction and wrap at the edges</p>
         <div id="lives-bottom" class="lives-banner lives-banner--bottom"></div>
-        <section class="achievements-panel" aria-labelledby="achievements-title">
-          <div class="panel__header">
-            <h2 id="achievements-title" data-i18n="achievements">Achievements</h2>
-            <span id="achievement-overall" class="badge badge--lime">0%</span>
-          </div>
-          <p class="hint" data-i18n="achievementHint">Defeat each bot 10 times as red and 10 times as blue to unlock the next bot.</p>
-          <div id="bot-achievements" class="bot-achievements"></div>
-          <h3 class="rewards-title" data-i18n="rewards">Rewards</h3>
-          <div id="reward-categories" class="reward-categories" role="tablist"></div>
-          <div id="reward-list" class="reward-grid"></div>
-          <div id="reward-detail" class="reward-detail" hidden></div>
-        </section>
       </section>
 
       <aside class="sidebar">
@@ -114,6 +107,19 @@
           <ol id="log"></ol>
         </section>
       </aside>
+
+      <section class="panel achievements-panel" aria-labelledby="achievements-title">
+        <div class="panel__header">
+          <h2 id="achievements-title" data-i18n="achievements">Achievements</h2>
+          <span id="achievement-overall" class="badge badge--lime">0%</span>
+        </div>
+        <p class="hint" data-i18n="achievementHint">Defeat each bot 10 times as red and 10 times as blue to unlock the next bot.</p>
+        <div id="bot-achievements" class="bot-achievements"></div>
+        <h3 class="rewards-title" data-i18n="rewards">Rewards</h3>
+        <div id="reward-categories" class="reward-categories" role="tablist"></div>
+        <div id="reward-list" class="reward-grid"></div>
+        <div id="reward-detail" class="reward-detail" hidden></div>
+      </section>
     </main>
 
     <details class="rules panel">
