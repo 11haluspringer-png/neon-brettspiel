@@ -23,6 +23,20 @@
     cheeseSkin: 2,
     heartSkin: 1
   });
+  const CATEGORY_TURNS = Object.freeze({
+    heartSkin: 100,
+    cheeseSkin: 200,
+    plusSkin: 300,
+    playerEffect: 400,
+    background: 500
+  });
+  const LONG_GAME_ACHIEVEMENTS = Object.freeze([
+    { id: 'heart-100', category: 'heartSkin', turns: 100 },
+    { id: 'cheese-200', category: 'cheeseSkin', turns: 200 },
+    { id: 'plus-300', category: 'plusSkin', turns: 300 },
+    { id: 'effects-400', category: 'playerEffect', turns: 400 },
+    { id: 'background-500', category: 'background', turns: 500 }
+  ]);
   const DEFAULT_SELECTIONS = Object.freeze({
     background: 'background-classic',
     playerEffect: 'effect-classic',
@@ -93,6 +107,7 @@
     return {
       wins,
       bestStreaks,
+      bestGameTurns: 0,
       currentStreak: { botId: 0, color: null, count: 0 },
       selected: { ...DEFAULT_SELECTIONS }
     };
@@ -101,6 +116,10 @@
   function normalizeProgress(value = {}) {
     const progress = createProgress();
     const source = value && typeof value === 'object' ? value : {};
+    const bestGameTurns = Number(source.bestGameTurns);
+    if (Number.isFinite(bestGameTurns) && bestGameTurns > 0) {
+      progress.bestGameTurns = Math.min(999999, Math.floor(bestGameTurns));
+    }
     if (source.wins && typeof source.wins === 'object') {
       BOTS.forEach((bot) => {
         COLORS.forEach((color) => {
@@ -180,6 +199,7 @@
 
   function isRewardUnlockedNormalized(progress, reward) {
     if (reward.botId === 0) return true;
+    if (progress.bestGameTurns >= CATEGORY_TURNS[reward.category]) return true;
     if (!isUnlockedNormalized(progress, reward.botId)) return false;
     const wins = progress.wins[reward.botId];
     const cumulative = wins.red >= (reward.red || 0) && wins.blue >= (reward.blue || 0);
@@ -228,6 +248,39 @@
       return sum + Math.min(wins.red, WINS_REQUIRED) + Math.min(wins.blue, WINS_REQUIRED);
     }, 0);
     return Math.round((total / (BOTS.length * WINS_REQUIRED * 2)) * 100);
+  }
+
+  function getLongGameAchievements(progress) {
+    const normalized = normalizeProgress(progress);
+    return LONG_GAME_ACHIEVEMENTS.map((achievement) => ({
+      ...achievement,
+      current: Math.min(normalized.bestGameTurns, achievement.turns),
+      unlocked: normalized.bestGameTurns >= achievement.turns
+    }));
+  }
+
+  function recordGame(progress, turns) {
+    const before = normalizeProgress(progress);
+    const count = Number(turns);
+    if (!Number.isFinite(count) || count <= 0) {
+      return { progress: before, newRewards: [], newAchievements: [] };
+    }
+    const after = normalizeProgress(before);
+    after.bestGameTurns = Math.max(after.bestGameTurns, Math.min(999999, Math.floor(count)));
+    const previousRewards = getUnlockedRewards(before);
+    const previousAchievements = getLongGameAchievements(before)
+      .filter((achievement) => achievement.unlocked)
+      .map((achievement) => achievement.id);
+    const next = normalizeSelections(after);
+    return {
+      progress: next,
+      newRewards: getUnlockedRewards(next)
+        .filter((rewardId) => !previousRewards.includes(rewardId))
+        .map((rewardId) => getRewardById(rewardId))
+        .filter(Boolean),
+      newAchievements: getLongGameAchievements(next)
+        .filter((achievement) => achievement.unlocked && !previousAchievements.includes(achievement.id))
+    };
   }
 
   function recordWin(progress, botId, color) {
@@ -280,6 +333,8 @@
     CATEGORIES,
     CATEGORY_ORDER,
     CATEGORY_WINS,
+    CATEGORY_TURNS,
+    LONG_GAME_ACHIEVEMENTS,
     DEFAULT_SELECTIONS,
     REWARDS,
     createProgress,
@@ -289,10 +344,12 @@
     getRewardById,
     getBotProgress,
     getOverallPercent,
+    getLongGameAchievements,
     isBotComplete,
     isBotUnlocked,
     getUnlockedBots,
     getUnlockedRewards,
+    recordGame,
     recordWin,
     recordLoss,
     selectReward

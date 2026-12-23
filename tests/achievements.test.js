@@ -137,3 +137,35 @@ test('all bots and rewards can be completed and reach one hundred percent', () =
   assert.equal(Achievements.getUnlockedRewards(progress).length, Achievements.REWARDS.length);
   assert.equal(Achievements.getOverallPercent(progress), 100);
 });
+
+test('long games unlock rewards at 100, 200, 300, 400 and 500 turns regardless of color', () => {
+  const expected = [
+    { turns: 100, reward: 'heart-ruby', achievement: 'heart-100' },
+    { turns: 200, reward: 'cheese-gold', achievement: 'cheese-200' },
+    { turns: 300, reward: 'plus-portal', achievement: 'plus-300' },
+    { turns: 400, reward: 'effect-sparkle', achievement: 'effects-400' },
+    { turns: 500, reward: 'background-neon', achievement: 'background-500' }
+  ];
+  let progress = Achievements.createProgress();
+  expected.forEach(({ turns, reward, achievement }) => {
+    const result = Achievements.recordGame(progress, turns);
+    progress = result.progress;
+    assert.equal(progress.bestGameTurns, turns);
+    assert.ok(Achievements.getUnlockedRewards(progress).includes(reward));
+    assert.ok(result.newAchievements.some((item) => item.id === achievement));
+  });
+  assert.equal(Achievements.getUnlockedRewards(progress).length, Achievements.REWARDS.length);
+});
+
+test('long-game progress keeps the best single game and normalizes stored values', () => {
+  const normalized = Achievements.normalizeProgress({ bestGameTurns: '250.9' });
+  assert.equal(normalized.bestGameTurns, 250);
+  let result = Achievements.recordGame(normalized, 100);
+  assert.equal(result.progress.bestGameTurns, 250);
+  result = Achievements.recordGame(result.progress, 500);
+  assert.equal(result.progress.bestGameTurns, 500);
+  result = Achievements.recordGame(result.progress, 50);
+  assert.equal(result.progress.bestGameTurns, 500);
+  assert.equal(Achievements.recordLoss(result.progress).bestGameTurns, 500);
+  assert.equal(Achievements.recordGame(result.progress, -1).progress.bestGameTurns, 500);
+});

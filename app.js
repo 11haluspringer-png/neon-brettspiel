@@ -28,6 +28,7 @@
     achievementBotsPanel: document.getElementById('achievement-bots-panel'),
     achievementRewardsPanel: document.getElementById('achievement-rewards-panel'),
     botAchievements: document.getElementById('bot-achievements'),
+    longGameAchievements: document.getElementById('long-game-achievements'),
     rewardCategories: document.getElementById('reward-categories'),
     rewardPanel: document.getElementById('reward-panel'),
     rewardList: document.getElementById('reward-list'),
@@ -74,9 +75,16 @@
     rulesMenu: document.getElementById('rules-menu'),
     rulesContent: document.getElementById('rules-content'),
     rulesTemplate: document.getElementById('rules-template'),
-    toast: document.getElementById('toast')
+    toast: document.getElementById('toast'),
+    achievementBanner: document.getElementById('achievement-banner'),
+    achievementBannerTitle: document.getElementById('achievement-banner-title'),
+    achievementBannerMessage: document.getElementById('achievement-banner-message'),
+    achievementBannerClose: document.getElementById('achievement-banner-close')
   };
   let toastTimer;
+  let achievementBannerTimer;
+  let achievementBannerQueue = [];
+  let achievementBannerActive = false;
   let rotationTimer;
   let cheeseSourceIndex = null;
   let cheeseAnimating = false;
@@ -90,6 +98,7 @@
   let botLevel = 1;
   let selectedBotId = 1;
   let winRecorded = false;
+  let gameRecorded = false;
   let activeAchievementTab = 'bots';
   let activeRewardCategory = 'playerEffect';
   let detailedRewardId = null;
@@ -366,6 +375,25 @@
     });
   }
 
+  function renderLongGameAchievements() {
+    elements.longGameAchievements.replaceChildren();
+    Achievements.getLongGameAchievements(achievementProgress).forEach((achievement) => {
+      const info = REWARD_CATEGORY_INFO[achievement.category];
+      const card = makeElement('article', `achievement-bot${achievement.unlocked ? '' : ' achievement-bot--locked'}`);
+      const heading = makeElement('div', 'achievement-bot__heading');
+      heading.append(
+        makeElement('strong', '', `${info.icon} ${t(info.label)}`),
+        makeElement('span', 'achievement-status', achievement.unlocked ? '✓' : '🔒')
+      );
+      card.append(
+        heading,
+        makeElement('small', '', t('turnNumber', { number: achievement.turns })),
+        makeElement('span', 'achievement-percent', `${achievement.current}/${achievement.turns}`)
+      );
+      elements.longGameAchievements.append(card);
+    });
+  }
+
   function renderAchievements() {
     updateAchievementBadge();
     if (!achievementsInitialized || !elements.achievementsMenu.open) return;
@@ -397,6 +425,7 @@
       elements.botAchievements.append(card);
     });
 
+    renderLongGameAchievements();
     renderRewardCategories();
     renderRewardGrid();
     const detailedReward = Achievements.getRewardById(detailedRewardId);
@@ -553,6 +582,10 @@
     const requirement = reward.botId === 0
       ? t('normal')
       : `Bot ${reward.botId}${requirements.length ? ` · ${requirements.join(' · ')}` : ''}`;
+    const longGameThreshold = Achievements.CATEGORY_TURNS[reward.category];
+    const longGameProgress = reward.botId > 0
+      ? `${t('longGameTitle')}: ${Math.min(achievementProgress.bestGameTurns, longGameThreshold)}/${longGameThreshold} · ${t('turnNumber', { number: longGameThreshold })}`
+      : '';
     const heading = makeElement('div', 'reward-detail__heading');
     heading.append(
       makeElement('strong', '', `${reward.icon} ${reward.name}`),
@@ -565,7 +598,9 @@
       'reward-detail__info',
       `${REWARD_CATEGORY_INFO[reward.category].label ? t(REWARD_CATEGORY_INFO[reward.category].label) : reward.category} · ${requirement}`
     );
-    elements.rewardDetail.replaceChildren(heading, preview, info);
+    const details = [heading, preview, info];
+    if (longGameProgress) details.push(makeElement('p', 'reward-detail__info', longGameProgress));
+    elements.rewardDetail.replaceChildren(...details);
     if (unlocked) {
       const selected = achievementProgress.selected[reward.category] === reward.id;
       const button = makeElement('button', 'button button--small button--primary', selected ? `✓ ${t('done')}` : `✓ ${reward.name}`);
@@ -593,6 +628,20 @@
     showToast(`${reward.name} ✓`);
   }
 
+  function recordLongGameIfNeeded() {
+    if (gameRecorded || game.state.phase !== 'gameover') return;
+    gameRecorded = true;
+    const result = Achievements.recordGame(achievementProgress, game.state.turn);
+    achievementProgress = result.progress;
+    persistAchievementProgress();
+    applyCosmetics();
+    renderAchievements();
+    result.newAchievements.forEach((achievement) => {
+      const info = REWARD_CATEGORY_INFO[achievement.category];
+      showAchievementBanner(`${info.icon} ${t(info.label)} · ${t('turnNumber', { number: achievement.turns })}`);
+    });
+  }
+
   function recordHumanWinIfNeeded() {
     if (winRecorded || game.state.phase !== 'gameover') return;
     winRecorded = true;
@@ -613,7 +662,7 @@
       ...result.newBots.map((bot) => bot.name),
       ...result.newRewards.map((reward) => reward.name)
     ];
-    if (unlocks.length) showToast(`${unlocks.join(' · ')} ✓`);
+    unlocks.forEach((name) => showAchievementBanner(name));
   }
 
   function handleProfileUpload(index, event) {
@@ -1067,6 +1116,7 @@
     const selectedBot = Achievements.getBotById(selectedBotId) || Achievements.BOTS[0];
     botLevel = botMode ? selectedBot.level : 1;
     winRecorded = false;
+    gameRecorded = false;
     cheeseAnimating = false;
     cheeseSourceIndex = null;
     game.state.players[0].name = savedPlayerNames[0];
@@ -1119,6 +1169,34 @@
     toastTimer = setTimeout(() => {
       elements.toast.hidden = true;
     }, 2800);
+  }
+
+  function hideAchievementBanner() {
+    clearTimeout(achievementBannerTimer);
+    achievementBannerTimer = null;
+    elements.achievementBanner.hidden = true;
+    achievementBannerActive = false;
+    if (achievementBannerQueue.length) showNextAchievementBanner();
+  }
+
+  function showNextAchievementBanner() {
+    if (!achievementBannerQueue.length) {
+      elements.achievementBanner.hidden = true;
+      achievementBannerActive = false;
+      return;
+    }
+    const message = achievementBannerQueue.shift();
+    achievementBannerActive = true;
+    elements.achievementBannerTitle.textContent = t('achievements');
+    elements.achievementBannerMessage.textContent = message;
+    elements.achievementBanner.hidden = false;
+    clearTimeout(achievementBannerTimer);
+    achievementBannerTimer = setTimeout(hideAchievementBanner, 4200);
+  }
+
+  function showAchievementBanner(message) {
+    achievementBannerQueue.push(message);
+    if (!achievementBannerActive) showNextAchievementBanner();
   }
 
   function openModal({ kicker, title, description, content, actions }) {
@@ -1259,6 +1337,7 @@
   }
 
   function showGameOver() {
+    recordLongGameIfNeeded();
     recordHumanWinIfNeeded();
     const winner = game.state.players[game.state.winner];
     openModal({
@@ -1349,6 +1428,7 @@
   elements.settingsOpen.addEventListener('click', openSettings);
   elements.settingsClose.addEventListener('click', closeSettings);
   elements.creditsClose.addEventListener('click', closeCredits);
+  elements.achievementBannerClose.addEventListener('click', hideAchievementBanner);
   elements.settingsDone.addEventListener('click', closeSettings);
   elements.settingsReset.addEventListener('click', resetSettings);
   [elements.textSizeSelect, elements.uiSizeSelect, elements.languageSelect, elements.rotatePvpInput, elements.rotateBotInput, elements.highlightCheeseInput]

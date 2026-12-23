@@ -36,3 +36,12 @@ test('reward category tabs support keyboard navigation', () => {
   }
   assert.match(app, /function selectRewardCategory\(category\)/);
 });
+
+test('achievement unlocks show a macOS-style banner at the bottom right', () => {
+  assert.match(html, /id="achievement-banner"[^>]*role="status"/);
+  assert.match(html, /id="achievement-banner-message"/);
+  assert.match(css, /\.achievement-banner\s*\{[\s\S]*?right: 24px/);
+  assert.match(css, /\.achievement-banner\s*\{[\s\S]*?bottom: 24px/);
+  assert.match(app, /function showAchievementBanner\(message\)/);
+  assert.match(app, /setTimeout\(hideAchievementBanner, 4200\)/);
+});

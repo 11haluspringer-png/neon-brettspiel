@@ -70,9 +70,11 @@ Alle Hexagons sind hellblau umrandet. Spielerfiguren stehen mittig und vergröß
 - Bot 1 ist zunächst verfügbar. Um Bot 2 freizuschalten, besiege Bot 1 **10-mal als Rot und 10-mal als Blau**. Dieselbe Regel gilt für jeden folgenden Bot.
 - Siege werden pro Bot und deiner tatsächlichen Spielerfarbe gezählt; bei „Zufällig“ wird die geloste Farbe verwendet. Ein Sieg wird pro Runde nur einmal gezählt. Niederlagen setzen die aktuelle Serie zurück, Bestserien bleiben gespeichert.
 - Für kosmetische Belohnungen zählen **aufeinanderfolgende Siege gegen den im Detail angezeigten Bot in der ebenfalls angezeigten Farbe**. Alle Styles einer Kategorie haben dieselbe Serienlänge: Hintergründe **5**, Spieler-Effekte **4**, +-Felder **3**, Käsefelder **2** und Herzfelder **1** Siege in Folge. Beispielsweise wird „Pulse“ durch vier Siege in Folge gegen Bot 3 mit Blau freigeschaltet.
+- Zusätzlich gibt es fünf **Marathon-Achievements** für ein einzelnes langes Spiel, unabhängig von der Farbe: **100 Züge** schalten Herzfelder, **200** Käsefelder, **300** +-Felder, **400** Spieler-Effekte und **500** Hintergründe frei. Der längste Spielstand wird gespeichert; die bisherigen Sieg-Serien bleiben als anderer Freischaltweg erhalten.
+- Neue Achievements und Belohnungen erscheinen als macOS-ähnliches Benachrichtungs-Banner **unten rechts** und blenden sich automatisch aus.
 - Der Katalog enthält 40 Belohnungen: acht pro Kategorie, davon 35 freischaltbar. Unter dem Spielfeld stehen die Kategorien als Tabs und die Belohnungen in einem strukturierten Raster. Ein Klick auf eine Karte zeigt Anforderungen, Fortschritt und eine kleine Vorschau; freigeschaltete Belohnungen können dort aktiviert werden.
 - Alle Bots haben rote/blaue Fortschrittsbalken, Prozentwerte und eine Gesamtfortschrittsanzeige.
-- Achievements, Serien und ausgewählte Belohnungen werden lokal unter `hexwander-achievements-v1` gespeichert. Das Zurücksetzen der Einstellungen löscht sie nicht.
+- Achievements, Sieg-Serien, längster Spielstand und ausgewählte Belohnungen werden lokal unter `hexwander-achievements-v1` gespeichert. Das Zurücksetzen der Einstellungen löscht sie nicht.
 
 ## Einstellungen
 

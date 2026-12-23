@@ -130,6 +130,8 @@
           </div>
           <div id="achievement-bots-panel" class="achievement-tab-panel" role="tabpanel" aria-labelledby="achievement-tab-bots">
             <div id="bot-achievements" class="bot-achievements"></div>
+            <h3 class="rewards-title" data-i18n="longGameTitle">Long game achievements</h3>
+            <div id="long-game-achievements" class="bot-achievements long-game-achievements"></div>
           </div>
           <div id="achievement-rewards-panel" class="achievement-tab-panel" role="tabpanel" aria-labelledby="achievement-tab-rewards" hidden>
             <h3 class="rewards-title" data-i18n="rewards">Rewards</h3>
@@ -297,6 +299,14 @@
       </div>
     </div>
 
+    <div id="achievement-banner" class="achievement-banner" role="status" aria-live="polite" hidden>
+      <div class="achievement-banner__icon" aria-hidden="true">🏆</div>
+      <div class="achievement-banner__content">
+        <strong id="achievement-banner-title" data-i18n="achievements">Achievements</strong>
+        <span id="achievement-banner-message"></span>
+      </div>
+      <button id="achievement-banner-close" class="achievement-banner__close" type="button" data-i18n-aria-label="close" aria-label="Close">×</button>
+    </div>
     <div id="toast" class="toast" role="status" hidden></div>
   </body>
 </html>
