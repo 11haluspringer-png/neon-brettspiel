@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#05030f" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <title>hexwander</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="translations.js" defer></script>
+    <script src="i18n.js" defer></script>
+    <script src="game.js" defer></script>
+    <script src="bot.js" defer></script>
+    <script src="settings.js" defer></script>
+    <script src="achievements.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="ambient" aria-hidden="true"></div>
+    <div id="app-shell" class="app-shell">
+      <nav class="menu-rail" aria-label="Menu">
+        <button id="menu-play" class="menu-rail__button menu-rail__button--active" type="button" data-i18n="menuPlay" aria-controls="game-stage">Play</button>
+        <button id="menu-achievements" class="menu-rail__button" type="button" data-i18n="achievements" aria-controls="achievements-menu">Achievements</button>
+        <button id="menu-rules" class="menu-rail__button" type="button" data-i18n="menuRules" aria-controls="rules-menu">Rules</button>
+        <button id="menu-settings" class="menu-rail__button" type="button" data-i18n="settings" aria-controls="settings-modal">Settings</button>
+        <button id="menu-credits" class="menu-rail__button" type="button" data-i18n="credits" aria-controls="credits-modal">Credits</button>
+      </nav>
+      <div id="game-stage" class="game-stage">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow" data-i18n="appTagline">2 Players · Neon Edition</p>
+        <h1>HEX<span>WANDER</span></h1>
+      </div>
+      <div class="topbar__actions">
+        <button id="open-settings" class="button button--ghost" type="button" data-i18n="settings" hidden>Settings</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel board-panel" aria-labelledby="board-title">
+        <div class="panel__header">
+          <h2 id="board-title" data-i18n="boardTitle">Game board</h2>
+          <span id="rotation-badge" class="badge">0°</span>
+        </div>
+        <div id="lives-top" class="lives-banner lives-banner--top"></div>
+        <div class="board-stage">
+          <div class="board-canvas" id="board-canvas">
+            <div class="board" id="board">
+              <div class="board__rotor" id="board-rotor"></div>
+              <div class="board__center">
+                <span id="board-turn">Greg is on turn</span>
+                <small id="board-rotation">Rotation 0°</small>
+              </div>
+            </div>
+            <button id="roll" class="dice-roll" type="button" aria-label="Roll die" data-i18n-aria-label="roll">
+              <span id="dice" class="dice" aria-hidden="true"></span>
+            </button>
+            <button id="skip-cheese" class="board-skip-button" type="button" data-i18n="skipCheese" hidden>Skip cheese selection</button>
+          </div>
+        </div>
+        <p class="board-hint" data-i18n="boardHint">27 hexagonal fields · roll a direction and wrap at the edges</p>
+        <div id="lives-bottom" class="lives-banner lives-banner--bottom"></div>
+      </section>
+
+      <aside class="sidebar">
+        <section class="panel" aria-labelledby="setup-title">
+          <div class="panel__header">
+            <h2 id="setup-title" data-i18n="gameMode">Game mode</h2>
+          </div>
+          <label class="field-select">
+            <span data-i18n="mode">Mode</span>
+            <select id="mode-select">
+              <option value="pvp" data-i18n="modePvp">2 players</option>
+              <option value="bot" data-i18n="modeBot">Vs. bot</option>
+            </select>
+          </label>
+          <label id="color-select-label" class="field-select" hidden>
+            <span data-i18n="color">Color</span>
+            <select id="color-select">
+              <option value="red" data-i18n="red">Red</option>
+              <option value="blue" data-i18n="blue">Blue</option>
+              <option value="random" data-i18n="random">Random</option>
+            </select>
+          </label>
+          <label id="bot-level-label" class="field-select" hidden>
+            <span data-i18n="botName">Bot</span>
+            <select id="bot-level-select"></select>
+          </label>
+          <button id="new-game" class="button button--ghost setup-new-game" type="button" data-i18n="newGame">Start / new game</button>
+        </section>
+
+        <section class="panel" aria-labelledby="players-title">
+          <div class="panel__header">
+            <h2 id="players-title" data-i18n="players">Players</h2>
+            <span class="badge badge--magenta" data-i18n="namesEditable">Names editable</span>
+          </div>
+          <div id="players" class="players"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="turn-title">
+          <div class="panel__header">
+            <h2 id="turn-title" data-i18n="turn">Turn</h2>
+            <span id="turn-number" class="badge badge--lime">Turn 1</span>
+          </div>
+          <p id="status" class="status"></p>
+          <div class="actions">
+            <button id="reset-cheese" class="button button--ghost" type="button" data-i18n="resetSelection" hidden>Reset selection</button>
+          </div>
+          <p class="hint" data-i18n="turnHint">Per turn: roll 1 die and move 1 field in the shown direction (1 ↖, 2 ↗, 3 →, 4 ↘, 5 ↙, 6 ←). At an edge, continue on the opposite side. Board rotation can be set per mode in Settings.</p>
+        </section>
+
+        <section class="panel log-panel" aria-labelledby="log-title">
+          <h2 id="log-title" data-i18n="gameLog">Game log</h2>
+          <ol id="log"></ol>
+        </section>
+      </aside>
+
+      <details id="achievements-menu" class="panel achievements-panel" aria-labelledby="achievements-title">
+        <summary class="panel__header">
+          <span id="achievements-title" class="menu-title" data-i18n="achievements">Achievements</span>
+          <span id="achievement-overall" class="badge badge--lime">0%</span>
+        </summary>
+        <div id="achievements-content" class="achievements-content" hidden>
+          <p class="hint" data-i18n="achievementHint">Defeat each bot 10 times as red and 10 times as blue to unlock the next bot.</p>
+          <div class="achievement-tabs" role="tablist" aria-labelledby="achievements-title">
+            <button id="achievement-tab-bots" class="achievement-tab achievement-tab--active" type="button" role="tab" aria-selected="true" aria-controls="achievement-bots-panel" data-i18n="bots">Bots</button>
+            <button id="achievement-tab-rewards" class="achievement-tab" type="button" role="tab" aria-selected="false" aria-controls="achievement-rewards-panel" data-i18n="rewards">Rewards</button>
+          </div>
+          <div id="achievement-bots-panel" class="achievement-tab-panel" role="tabpanel" aria-labelledby="achievement-tab-bots">
+            <div id="bot-achievements" class="bot-achievements"></div>
+            <h3 class="rewards-title" data-i18n="longGameTitle">Long game achievements</h3>
+            <div id="long-game-achievements" class="bot-achievements long-game-achievements"></div>
+          </div>
+          <div id="achievement-rewards-panel" class="achievement-tab-panel" role="tabpanel" aria-labelledby="achievement-tab-rewards" hidden>
+            <h3 class="rewards-title" data-i18n="rewards">Rewards</h3>
+            <div id="reward-categories" class="reward-categories" role="tablist" aria-label="Reward categories"></div>
+            <div id="reward-panel" class="reward-tab-panel" role="tabpanel" aria-label="Rewards">
+              <div id="reward-list" class="reward-grid"></div>
+              <div id="reward-detail" class="reward-detail" hidden></div>
+              <div class="glow-settings" id="glow-settings" hidden>
+                <label class="field-color" for="setting-dice-glow-color">
+                  <span data-i18n="neonColor">Editable neon color</span>
+                  <input id="setting-dice-glow-color" type="color" value="#00f6ff">
+                </label>
+                <label class="field-select" for="setting-dice-glow-intensity">
+                  <span data-i18n="neonIntensity">Editable neon intensity</span>
+                  <select id="setting-dice-glow-intensity">
+                    <option value="0.25">25%</option>
+                    <option value="0.5">50%</option>
+                    <option value="0.75">75%</option>
+                    <option value="1">100%</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </details>
+    </main>
+
+    <details id="rules-menu" class="rules panel">
+      <summary data-i18n="rulesSummary">Rules overview</summary>
+      <div id="rules-content"></div>
+      <template id="rules-template">
+        <ul>
+          <li data-i18n="ruleFields">The board has 27 hexagonal fields: 4 cheese, 3 heart, 4 plus, 2 start, and 14 normal fields.</li>
+          <li data-i18n="ruleStart">Greg starts on red start, Rupert on blue start. Both have 3 lives and can collect up to 3 extra hearts.</li>
+          <li data-i18n="ruleTurn">Each turn, roll 1 die and move exactly 1 field in that direction: 1 ↖, 2 ↗, 3 →, 4 ↘, 5 ↙, 6 ←. If the field is outside the board, you continue on the opposite side like a loop.</li>
+          <li data-i18n="ruleHeart">Heart fields restore a life or secure an extra heart up to a maximum of 6 lives.</li>
+          <li data-i18n="ruleCheese">Cheese fields cost a life and send the player back to their own start. At 0 lives, the other player wins.</li>
+          <li data-i18n="rulePlus">On a plus field, choose cheese or heart. The effect occurs on the next entry; the field then becomes a plus field again.</li>
+          <li data-i18n="ruleDouble">After two identical rolls in a row, cheese fields glow by default; you can disable highlighting in Settings. After clicking, empty fields glow and the cheese moves with animation.</li>
+          <li data-i18n="ruleRotation">By default, the board rotates 180° after each completed turn in 2-player mode. Rotation can be turned on or off for both modes in Settings.</li>
+        </ul>
+      </template>
+    </details>
+      </div>
+    </div>
+
+    <div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+      <div class="modal__panel">
+        <p id="modal-kicker" class="eyebrow">Special rule</p>
+        <h2 id="modal-title"></h2>
+        <p id="modal-description"></p>
+        <div id="modal-content"></div>
+        <p id="modal-error" class="form-error" hidden></p>
+        <div id="modal-actions" class="modal__actions"></div>
+      </div>
+    </div>
+
+    <div id="settings-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+      <div class="modal__panel settings-panel">
+        <div class="panel__header">
+          <div>
+            <p class="eyebrow">Hexwander</p>
+            <h2 id="settings-title" data-i18n="settingsTitle">Settings</h2>
+          </div>
+          <button id="close-settings" class="button button--ghost" type="button" data-i18n="close">Close</button>
+        </div>
+        <div class="settings-grid">
+          <label class="field-select" for="setting-text-size">
+            <span data-i18n="textSize">Text size</span>
+            <select id="setting-text-size">
+              <option value="small" data-i18n="small">Small</option>
+              <option value="medium" data-i18n="medium">Medium</option>
+              <option value="large" data-i18n="large">Large</option>
+            </select>
+          </label>
+          <label class="field-select" for="setting-ui-size">
+            <span data-i18n="uiSize">UI size</span>
+            <select id="setting-ui-size">
+              <option value="compact" data-i18n="compact">Compact</option>
+              <option value="normal" data-i18n="normal">Normal</option>
+              <option value="large" data-i18n="large">Large</option>
+            </select>
+          </label>
+          <label class="field-select language-field" for="setting-language">
+            <span data-i18n="language">Language</span>
+            <span class="language-control">
+              <span id="language-flag" class="flag-icon" aria-hidden="true">🇬🇧</span>
+              <select id="setting-language">
+                <option value="de">🇩🇪 Deutsch</option>
+                <option value="en" selected>🇬🇧 English</option>
+                <option value="ru">🇷🇺 Русский</option>
+                <option value="es">🇪🇸 Español</option>
+                <option value="it">🇮🇹 Italiano</option>
+                <option value="fr">🇫🇷 Français</option>
+                <option value="pt">🇵🇹 Português</option>
+                <option value="sk">🇸🇰 Slovenčina</option>
+                <option value="zh">🇨🇳 中文</option>
+                <option value="ja">🇯🇵 日本語</option>
+                <option value="ar">🇸🇦 العربية</option>
+              </select>
+            </span>
+          </label>
+        </div>
+        <fieldset class="settings-section control-settings board-editor-settings">
+          <legend data-i18n="diceDesign">Dice &amp; board controls</legend>
+          <p class="hint" data-i18n="boardEditorHint">Drag the die or skip button directly on the board. Use the corner handle to resize and the top handle to rotate.</p>
+          <div class="board-editor__stage" id="board-editor-stage">
+            <div class="board-editor__fields" id="board-editor-fields" aria-hidden="true"></div>
+            <div class="board-editor__control board-editor__control--dice" id="editor-dice-control">
+              <span id="editor-dice" class="dice board-editor__die" aria-hidden="true"></span>
+              <button id="editor-dice-resize" class="board-editor__handle board-editor__handle--resize" type="button" aria-label="Resize die" data-i18n-aria-label="resizeControl">↔</button>
+              <button id="editor-dice-rotate" class="board-editor__handle board-editor__handle--rotate" type="button" aria-label="Rotate die" data-i18n-aria-label="rotateControl">↻</button>
+            </div>
+            <div class="board-editor__control board-editor__control--skip" id="editor-skip-control">
+              <span id="editor-skip" class="board-skip-button board-editor__skip" aria-hidden="true">⏭</span>
+              <button id="editor-skip-resize" class="board-editor__handle board-editor__handle--resize" type="button" aria-label="Resize skip button" data-i18n-aria-label="resizeControl">↔</button>
+              <button id="editor-skip-rotate" class="board-editor__handle board-editor__handle--rotate" type="button" aria-label="Rotate skip button" data-i18n-aria-label="rotateControl">↻</button>
+            </div>
+          </div>
+          <button id="open-dice-skins" class="button button--ghost" type="button" data-i18n="openDiceSkins">Manage dice skins in rewards</button>
+        </fieldset>
+        <fieldset class="settings-section">
+          <legend data-i18n="profilePictures">Profile pictures</legend>
+          <div class="profile-settings">
+            <div class="profile-setting">
+              <label for="profile-input-0" data-i18n="player1">Player 1</label>
+              <div class="profile-file-control">
+                <input id="profile-input-0" class="profile-file-input" type="file" accept="image/png,image/jpeg,image/gif,image/webp">
+                <label for="profile-input-0" class="button button--ghost button--small profile-file-button" data-i18n="browse">Browse...</label>
+                <span id="profile-file-status-0" class="profile-file-status" data-i18n="noFileSelected">No file selected</span>
+              </div>
+              <img id="profile-preview-0" class="profile-preview" alt="Profile picture player 1" data-i18n-alt="profile1Alt" hidden>
+              <button id="profile-remove-0" class="button button--ghost button--small" type="button" data-i18n="remove" hidden>Remove</button>
+            </div>
+            <div class="profile-setting">
+              <label for="profile-input-1" data-i18n="player2">Player 2</label>
+              <div class="profile-file-control">
+                <input id="profile-input-1" class="profile-file-input" type="file" accept="image/png,image/jpeg,image/gif,image/webp">
+                <label for="profile-input-1" class="button button--ghost button--small profile-file-button" data-i18n="browse">Browse...</label>
+                <span id="profile-file-status-1" class="profile-file-status" data-i18n="noFileSelected">No file selected</span>
+              </div>
+              <img id="profile-preview-1" class="profile-preview" alt="Profile picture player 2" data-i18n-alt="profile2Alt" hidden>
+              <button id="profile-remove-1" class="button button--ghost button--small" type="button" data-i18n="remove" hidden>Remove</button>
+            </div>
+          </div>
+          <p class="hint" data-i18n="profileStorageHint">Images are stored only locally in this browser.</p>
+        </fieldset>
+        <fieldset class="settings-section">
+          <legend data-i18n="boardRotationSetting">Board rotation</legend>
+          <label class="toggle-field">
+            <input id="setting-rotate-pvp" type="checkbox">
+            <span data-i18n="pvpMode">2-player mode</span>
+          </label>
+          <label class="toggle-field">
+            <input id="setting-rotate-bot" type="checkbox">
+            <span data-i18n="botMode">Bot mode</span>
+          </label>
+        </fieldset>
+        <label class="toggle-field settings-highlight">
+          <input id="setting-highlight-cheese" type="checkbox">
+          <span data-i18n="highlightCheese">Highlight cheese fields during selection</span>
+        </label>
+        <div class="modal__actions">
+          <button id="save-settings" class="button button--primary" type="button" data-i18n="done">Done</button>
+          <button id="reset-settings" class="button button--ghost" type="button" data-i18n="resetSettings">Reset to defaults</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="credits-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="credits-title" hidden>
+      <div class="modal__panel credits-panel">
+        <div class="panel__header">
+          <div>
+            <p class="eyebrow">Hexwander</p>
+            <h2 id="credits-title" data-i18n="credits">Credits</h2>
+          </div>
+          <button id="close-credits" class="button button--ghost" type="button" data-i18n="close">Close</button>
+        </div>
+        <div class="credits-grid">
+          <section class="credits-section">
+            <h3 data-i18n="creditsProjectTitle">School project</h3>
+            <p data-i18n="creditsProject">HEX-wander was a school project: during the holidays we had to read a book and then make a game based on it. Everyone else made games that already existed, but mine was something new. This game is based on „Dairy of a Wimpy Kid“, which is why cheese is a hazard.</p>
+          </section>
+          <section class="credits-section">
+            <h3>Mistral</h3>
+            <p data-i18n="creditsMistral">Created with Mistral, but the idea is mine.</p>
+          </section>
+          <section class="credits-section">
+            <h3>YouTube</h3>
+            <p><span data-i18n="creditsYouTube">Here is also my YouTube channel:</span> <a href="https://www.youtube.com/@jonky-h" target="_blank" rel="noopener noreferrer">jonky-h</a></p>
+          </section>
+          <section class="credits-section">
+            <h3 data-i18n="creditsGDTitle">GD username</h3>
+            <p><span data-i18n="creditsGD">and this is my GD username:</span> Hansludwig10</p>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <div id="achievement-banner" class="achievement-banner" role="status" aria-live="polite" hidden>
+      <div class="achievement-banner__icon" aria-hidden="true">🏆</div>
+      <div class="achievement-banner__content">
+        <strong id="achievement-banner-title" data-i18n="achievements">Achievements</strong>
+        <span id="achievement-banner-message"></span>
+        <button id="achievement-banner-link" class="achievement-banner__link" type="button" data-i18n="toAchievements">To achievements</button>
+      </div>
+      <button id="achievement-banner-close" class="achievement-banner__close" type="button" data-i18n-aria-label="close" aria-label="Close">×</button>
+    </div>
+    <div id="toast" class="toast" role="status" hidden></div>
+  </body>
+</html>
