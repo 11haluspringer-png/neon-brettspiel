@@ -129,6 +129,7 @@
           <div class="achievement-tabs" role="tablist" aria-labelledby="achievements-title">
             <button id="achievement-tab-bots" class="achievement-tab achievement-tab--active" type="button" role="tab" aria-selected="true" aria-controls="achievement-bots-panel" data-i18n="bots">Bots</button>
             <button id="achievement-tab-rewards" class="achievement-tab" type="button" role="tab" aria-selected="false" aria-controls="achievement-rewards-panel" data-i18n="rewards">Rewards</button>
+            <button id="achievement-tab-dice-skins" class="achievement-tab" type="button" role="tab" aria-selected="false" aria-controls="achievement-dice-skins-panel" data-i18n="diceSkins">Dice skins</button>
           </div>
           <div id="achievement-bots-panel" class="achievement-tab-panel" role="tabpanel" aria-labelledby="achievement-tab-bots">
             <div id="bot-achievements" class="bot-achievements"></div>
@@ -141,6 +142,27 @@
             <div id="reward-panel" class="reward-tab-panel" role="tabpanel" aria-label="Rewards">
               <div id="reward-list" class="reward-grid"></div>
               <div id="reward-detail" class="reward-detail" hidden></div>
+            </div>
+          </div>
+          <div id="achievement-dice-skins-panel" class="achievement-tab-panel" role="tabpanel" aria-labelledby="achievement-tab-dice-skins" hidden>
+            <h3 class="rewards-title" data-i18n="diceSkins">Dice skins</h3>
+            <p class="hint" data-i18n="diceSkinAchievementHint">Locked skins stay hidden as ???. Their requirements show what you need to do next.</p>
+            <div class="dice-skin-picker" id="dice-skin-picker" role="group" aria-label="Dice skin" data-i18n-aria-label="diceSkin"></div>
+            <p class="hint dice-skin-requirement" id="dice-skin-requirement"></p>
+            <div class="glow-settings" id="glow-settings" hidden>
+              <label class="field-color" for="setting-dice-glow-color">
+                <span data-i18n="glowColor">Glow color</span>
+                <input id="setting-dice-glow-color" type="color" value="#00f6ff">
+              </label>
+              <label class="field-select" for="setting-dice-glow-intensity">
+                <span data-i18n="glowIntensity">Glow intensity</span>
+                <select id="setting-dice-glow-intensity">
+                  <option value="0.25">25%</option>
+                  <option value="0.5">50%</option>
+                  <option value="0.75">75%</option>
+                  <option value="1">100%</option>
+                </select>
+              </label>
             </div>
           </div>
         </div>
@@ -239,23 +261,7 @@
               <button id="editor-skip-rotate" class="board-editor__handle board-editor__handle--rotate" type="button" aria-label="Rotate skip button" data-i18n-aria-label="rotateControl">↻</button>
             </div>
           </div>
-          <div class="dice-skin-picker" id="dice-skin-picker" role="group" aria-label="Dice skin" data-i18n-aria-label="diceSkin"></div>
-          <p class="hint dice-skin-requirement" id="dice-skin-requirement"></p>
-          <div class="glow-settings" id="glow-settings" hidden>
-            <label class="field-color" for="setting-dice-glow-color">
-              <span data-i18n="glowColor">Glow color</span>
-              <input id="setting-dice-glow-color" type="color" value="#00f6ff">
-            </label>
-            <label class="field-select" for="setting-dice-glow-intensity">
-              <span data-i18n="glowIntensity">Glow intensity</span>
-              <select id="setting-dice-glow-intensity">
-                <option value="0.25">25%</option>
-                <option value="0.5">50%</option>
-                <option value="0.75">75%</option>
-                <option value="1">100%</option>
-              </select>
-            </label>
-          </div>
+          <button id="open-dice-skins" class="button button--ghost" type="button" data-i18n="openDiceSkins">Manage dice skins in achievements</button>
         </fieldset>
         <fieldset class="settings-section">
           <legend data-i18n="profilePictures">Profile pictures</legend>

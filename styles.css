@@ -2458,8 +2458,12 @@ h2 {
 }
 
 .dice-skin-card--locked {
+  border-style: dashed;
   cursor: not-allowed;
-  opacity: 0.58;
+}
+
+.dice-skin-card--locked small {
+  color: var(--text);
 }
 
 .dice-skin-card__icon {
