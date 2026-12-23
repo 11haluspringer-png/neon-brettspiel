@@ -15,7 +15,7 @@
   const COLORS = ['red', 'blue'];
   const WINS_REQUIRED = 10;
   const CATEGORIES = ['background', 'playerEffect', 'cheeseSkin', 'heartSkin', 'plusSkin'];
-  const CATEGORY_ORDER = ['playerEffect', 'background', 'plusSkin', 'heartSkin', 'cheeseSkin'];
+  const CATEGORY_ORDER = ['playerEffect', 'background', 'plusSkin', 'heartSkin', 'cheeseSkin', 'diceSkin'];
   const CATEGORY_WINS = Object.freeze({
     background: 5,
     playerEffect: 4,
@@ -38,11 +38,10 @@
     { id: 'background-500', category: 'background', turns: 500 }
   ]);
   const DICE_SKINS = Object.freeze([
-    { id: 'classic', name: 'Classic', icon: '🎲' },
-    { id: 'neon', name: 'Neon', icon: '⚡', botId: 2, turns: 100 },
-    { id: 'gold', name: 'Gold', icon: '🪙', botId: 4, turns: 300 },
-    { id: 'void', name: 'Void', icon: '🌌', botId: 8, turns: 500 },
-    { id: 'glow', name: 'Glow', icon: '✨', allBots: true }
+    { id: 'standard', name: 'Standard', icon: '🎲', color: '#a7a0c8' },
+    { id: 'neon', name: 'Neon', icon: '⚡', color: '#00f6ff', aboveBot: 2, timeLimitMs: 120000 },
+    { id: 'gold', name: 'Gold', icon: '🪙', color: '#ffd166', aboveBot: 6, timeLimitMs: 110000 },
+    { id: 'neon-editable', name: 'Neon', icon: '🎨', color: '#ff2bd6', aboveBot: 10, timeLimitMs: 60000, editable: true }
   ]);
   const DEFAULT_SELECTIONS = Object.freeze({
     background: 'background-classic',
@@ -115,6 +114,7 @@
       wins,
       bestStreaks,
       bestGameTurns: 0,
+      bestBotWinMs: {},
       currentStreak: { botId: 0, color: null, count: 0 },
       selected: { ...DEFAULT_SELECTIONS }
     };
@@ -127,6 +127,12 @@
     if (Number.isFinite(bestGameTurns) && bestGameTurns > 0) {
       progress.bestGameTurns = Math.min(999999, Math.floor(bestGameTurns));
     }
+    BOTS.forEach((bot) => {
+      const stored = Number(source.bestBotWinMs && source.bestBotWinMs[bot.id]);
+      if (Number.isFinite(stored) && stored > 0) {
+        progress.bestBotWinMs[bot.id] = Math.min(86400000, Math.floor(stored));
+      }
+    });
     if (source.wins && typeof source.wins === 'object') {
       BOTS.forEach((bot) => {
         COLORS.forEach((color) => {
@@ -294,29 +300,59 @@
     return DICE_SKINS.find((skin) => skin.id === id) || null;
   }
 
-  function isDiceSkinUnlocked(progress, id) {
+  function getDiceSkinRequiredBots(skin) {
+    if (!skin || !skin.aboveBot) return [];
+    return BOTS.filter((bot) => bot.id > skin.aboveBot);
+  }
+
+  function getDiceSkinProgress(progress, id) {
     const normalized = normalizeProgress(progress);
     const skin = getDiceSkinById(id);
-    if (!skin) return false;
-    if (!skin.botId && !skin.turns && !skin.allBots) return true;
-    if (skin.botId && isUnlockedNormalized(normalized, skin.botId)) return true;
-    if (skin.turns && normalized.bestGameTurns >= skin.turns) return true;
-    if (skin.allBots && BOTS.every((bot) => isCompleteNormalized(normalized, bot.id))) return true;
-    return false;
+    if (!skin) return { required: [], completed: 0, total: 0, percent: 0, unlocked: false };
+    if (skin.id === 'standard') return { required: [], completed: 0, total: 0, percent: 100, unlocked: true };
+    const required = getDiceSkinRequiredBots(skin).map((bot) => {
+      const bestMs = normalized.bestBotWinMs[bot.id] || null;
+      return {
+        id: bot.id,
+        bestMs,
+        qualified: bestMs !== null && bestMs <= skin.timeLimitMs
+      };
+    });
+    const completed = required.filter((bot) => bot.qualified).length;
+    const total = required.length;
+    return {
+      required,
+      completed,
+      total,
+      percent: total ? Math.round((completed / total) * 100) : 100,
+      unlocked: completed === total
+    };
+  }
+
+  function isDiceSkinUnlocked(progress, id) {
+    return getDiceSkinProgress(progress, id).unlocked;
   }
 
   function getUnlockedDiceSkins(progress) {
     const normalized = normalizeProgress(progress);
-    return DICE_SKINS.filter((skin) => isDiceSkinUnlocked(normalized, skin.id)).map((skin) => skin.id);
+    return DICE_SKINS.filter((skin) => getDiceSkinProgress(normalized, skin.id).unlocked).map((skin) => skin.id);
   }
 
-  function recordWin(progress, botId, color) {
+  function recordWin(progress, botId, color, options = {}) {
     const before = normalizeProgress(progress);
     const id = Number(botId);
     if (!COLORS.includes(color) || !isUnlockedNormalized(before, id)) {
-      return { progress: before, newBots: [], newRewards: [] };
+      return { progress: before, newBots: [], newRewards: [], newDiceSkins: [] };
     }
+    const previousDiceSkins = getUnlockedDiceSkins(before);
     const after = normalizeProgress(before);
+    const elapsedMs = Number(options.elapsedMs);
+    if (Number.isFinite(elapsedMs) && elapsedMs > 0) {
+      const recorded = Math.min(86400000, Math.floor(elapsedMs));
+      after.bestBotWinMs[id] = after.bestBotWinMs[id]
+        ? Math.min(after.bestBotWinMs[id], recorded)
+        : recorded;
+    }
     after.wins[id][color] = Math.min(999999, after.wins[id][color] + 1);
     if (after.currentStreak.botId === id && after.currentStreak.color === color) {
       after.currentStreak.count = Math.min(999999, after.currentStreak.count + 1);
@@ -335,6 +371,10 @@
       newRewards: getUnlockedRewards(next)
         .filter((rewardId) => !previousRewards.includes(rewardId))
         .map((rewardId) => getRewardById(rewardId))
+        .filter(Boolean),
+      newDiceSkins: getUnlockedDiceSkins(next)
+        .filter((skinId) => !previousDiceSkins.includes(skinId))
+        .map((skinId) => getDiceSkinById(skinId))
         .filter(Boolean)
     };
   }
@@ -374,6 +414,8 @@
     getOverallPercent,
     getLongGameAchievements,
     getDiceSkinById,
+    getDiceSkinProgress,
+    getDiceSkinRequiredBots,
     getUnlockedDiceSkins,
     isDiceSkinUnlocked,
     isBotComplete,

@@ -25,10 +25,8 @@
     achievementsContent: document.getElementById('achievements-content'),
     achievementTabBots: document.getElementById('achievement-tab-bots'),
     achievementTabRewards: document.getElementById('achievement-tab-rewards'),
-    achievementTabDiceSkins: document.getElementById('achievement-tab-dice-skins'),
     achievementBotsPanel: document.getElementById('achievement-bots-panel'),
     achievementRewardsPanel: document.getElementById('achievement-rewards-panel'),
-    achievementDiceSkinsPanel: document.getElementById('achievement-dice-skins-panel'),
     botAchievements: document.getElementById('bot-achievements'),
     longGameAchievements: document.getElementById('long-game-achievements'),
     rewardCategories: document.getElementById('reward-categories'),
@@ -69,8 +67,6 @@
     editorSkip: document.getElementById('editor-skip'),
     editorSkipResize: document.getElementById('editor-skip-resize'),
     editorSkipRotate: document.getElementById('editor-skip-rotate'),
-    diceSkinPicker: document.getElementById('dice-skin-picker'),
-    diceSkinRequirement: document.getElementById('dice-skin-requirement'),
     glowSettings: document.getElementById('glow-settings'),
     diceGlowColorInput: document.getElementById('setting-dice-glow-color'),
     diceGlowIntensitySelect: document.getElementById('setting-dice-glow-intensity'),
@@ -116,11 +112,13 @@
   let botTimer = null;
   let botLevel = 1;
   let selectedBotId = 1;
+  let botGameStartedAt = null;
   let winRecorded = false;
   let gameRecorded = false;
   let activeAchievementTab = 'bots';
   let activeRewardCategory = 'playerEffect';
   let detailedRewardId = null;
+  let detailedDiceSkinId = null;
   let achievementsInitialized = false;
   let settingsInitialized = false;
   let boardEditorDrag = null;
@@ -136,7 +134,8 @@
     background: { label: 'rewardBackgrounds', icon: '🎨' },
     plusSkin: { label: 'rewardPlusFields', icon: '+' },
     heartSkin: { label: 'rewardHeartFields', icon: '♥' },
-    cheeseSkin: { label: 'rewardCheeseFields', icon: '🧀' }
+    cheeseSkin: { label: 'rewardCheeseFields', icon: '🧀' },
+    diceSkin: { label: 'diceSkins', icon: '🎲' }
   };
   let settings = loadSettings();
   let achievementProgress = loadAchievementProgress();
@@ -281,7 +280,7 @@
 
   function applySettings() {
     if (!Achievements.isDiceSkinUnlocked(achievementProgress, settings.diceSkin)) {
-      settings.diceSkin = 'classic';
+      settings.diceSkin = 'standard';
     }
     document.documentElement.dataset.textSize = settings.textSize;
     document.documentElement.dataset.uiSize = settings.uiSize;
@@ -390,7 +389,11 @@
     });
     applySettings();
     if (!persistSettings()) showToast(t('settingsSaveError'));
-    if (achievementsInitialized && elements.achievementsMenu.open) renderDiceSkinPanel();
+    if (achievementsInitialized && elements.achievementsMenu.open && activeRewardCategory === 'diceSkin') {
+      renderDiceSkinGrid();
+      const skin = Achievements.getDiceSkinById(detailedDiceSkinId);
+      if (skin) renderDiceSkinDetail(skin);
+    }
   }
 
   function resetSettings() {
@@ -433,8 +436,7 @@
   function showAchievementTab(tab) {
     const tabs = [
       { name: 'bots', button: elements.achievementTabBots, panel: elements.achievementBotsPanel },
-      { name: 'rewards', button: elements.achievementTabRewards, panel: elements.achievementRewardsPanel },
-      { name: 'diceSkins', button: elements.achievementTabDiceSkins, panel: elements.achievementDiceSkinsPanel }
+      { name: 'rewards', button: elements.achievementTabRewards, panel: elements.achievementRewardsPanel }
     ];
     activeAchievementTab = tabs.some((item) => item.name === tab) ? tab : 'bots';
     tabs.forEach((item) => {
@@ -443,13 +445,18 @@
       item.button.setAttribute('aria-selected', String(active));
       item.panel.hidden = !active;
     });
-    if (activeAchievementTab === 'diceSkins' && achievementsInitialized) renderDiceSkinPanel();
   }
 
   function openDiceSkins() {
-    activeAchievementTab = 'diceSkins';
+    activeAchievementTab = 'rewards';
+    activeRewardCategory = 'diceSkin';
+    detailedRewardId = null;
+    detailedDiceSkinId = null;
+    elements.rewardDetail.hidden = true;
     openAchievements();
-    showAchievementTab('diceSkins');
+    showAchievementTab('rewards');
+    renderRewardCategories();
+    renderRewardGrid();
   }
 
   function renderLongGameAchievements() {
@@ -505,9 +512,15 @@
     renderLongGameAchievements();
     renderRewardCategories();
     renderRewardGrid();
-    const detailedReward = Achievements.getRewardById(detailedRewardId);
-    if (detailedReward) renderRewardDetail(detailedReward);
-    else elements.rewardDetail.hidden = true;
+    if (activeRewardCategory === 'diceSkin') {
+      const detailedSkin = Achievements.getDiceSkinById(detailedDiceSkinId);
+      if (detailedSkin) renderDiceSkinDetail(detailedSkin);
+      else elements.rewardDetail.hidden = true;
+    } else {
+      const detailedReward = Achievements.getRewardById(detailedRewardId);
+      if (detailedReward) renderRewardDetail(detailedReward);
+      else elements.rewardDetail.hidden = true;
+    }
     showAchievementTab(activeAchievementTab);
   }
 
@@ -588,6 +601,7 @@
   function selectRewardCategory(category) {
     activeRewardCategory = category;
     detailedRewardId = null;
+    detailedDiceSkinId = null;
     elements.rewardDetail.hidden = true;
     renderRewardCategories();
     renderRewardGrid();
@@ -626,6 +640,11 @@
   }
 
   function renderRewardGrid() {
+    if (activeRewardCategory === 'diceSkin') {
+      renderDiceSkinGrid();
+      return;
+    }
+    elements.glowSettings.hidden = true;
     const unlockedRewards = Achievements.getUnlockedRewards(achievementProgress);
     elements.rewardList.replaceChildren();
     Achievements.REWARDS
@@ -732,11 +751,14 @@
     if (!botMode) return;
     if (game.state.winner !== humanPlayerIndex) {
       achievementProgress = Achievements.recordLoss(achievementProgress);
+      botGameStartedAt = null;
       persistAchievementProgress();
       renderAchievements();
       return;
     }
-    const result = Achievements.recordWin(achievementProgress, selectedBotId, humanColor);
+    const elapsedMs = botGameStartedAt === null ? null : Date.now() - botGameStartedAt;
+    const result = Achievements.recordWin(achievementProgress, selectedBotId, humanColor, { elapsedMs });
+    botGameStartedAt = null;
     achievementProgress = result.progress;
     persistAchievementProgress();
     applyCosmetics();
@@ -744,7 +766,8 @@
     if (settingsInitialized) renderBotOptions();
     const unlocks = [
       ...result.newBots.map((bot) => bot.name),
-      ...result.newRewards.map((reward) => reward.name)
+      ...result.newRewards.map((reward) => reward.name),
+      ...result.newDiceSkins.map((skin) => diceSkinName(skin))
     ];
     unlocks.forEach((name) => showAchievementBanner(name));
   }
@@ -1084,6 +1107,17 @@
     elements.dice.classList.toggle('dice--empty', !game.state.dice.length);
   }
 
+  function formatBotTime(milliseconds) {
+    const totalSeconds = Math.max(0, Math.round(milliseconds / 1000));
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    return `${minutes}:${String(seconds).padStart(2, '0')}`;
+  }
+
+  function diceSkinName(skin) {
+    return skin.editable ? `${skin.name} (${t('editable')})` : skin.name;
+  }
+
   function syncGlowIntensityOptions() {
     const current = Number(settings.diceGlowIntensity);
     const values = Array.from(new Set([0.25, 0.5, 0.75, 1, current])).sort((a, b) => a - b);
@@ -1095,13 +1129,16 @@
     });
     elements.diceGlowIntensitySelect.value = String(current);
     elements.diceGlowColorInput.value = settings.diceGlowColor;
-    elements.glowSettings.hidden = settings.diceSkin !== 'glow';
+    elements.glowSettings.hidden = settings.diceSkin !== 'neon-editable' || activeRewardCategory !== 'diceSkin';
   }
 
   function diceSkinRequirement(skin) {
-    if (skin.id === 'classic') return t('skinAlwaysAvailable');
-    if (skin.allBots) return t('skinAllBotsRequirement');
-    return t('skinBotTurnsRequirement', { bot: skin.botId, turns: skin.turns });
+    if (skin.id === 'standard') return t('skinAlwaysAvailable');
+    return t('skinTimedRequirement', { bot: skin.aboveBot, time: formatBotTime(skin.timeLimitMs) });
+  }
+
+  function diceSkinColor(skin) {
+    return skin.id === 'neon-editable' ? settings.diceGlowColor : skin.color || 'var(--cyan)';
   }
 
   function selectDiceSkin(skin) {
@@ -1109,36 +1146,83 @@
     settings = normalizeSettings({ ...settings, diceSkin: skin.id });
     applySettings();
     if (!persistSettings()) showToast(t('settingsSaveError'));
-    renderDiceSkinPanel();
+    detailedDiceSkinId = skin.id;
+    renderDiceSkinGrid();
+    renderDiceSkinDetail(skin);
   }
 
-  function renderDiceSkinPicker() {
+  function renderDiceSkinGrid() {
     const unlocked = Achievements.getUnlockedDiceSkins(achievementProgress);
-    elements.diceSkinPicker.replaceChildren();
+    elements.rewardList.replaceChildren();
     Achievements.DICE_SKINS.forEach((skin) => {
       const isUnlocked = unlocked.includes(skin.id);
       const selected = settings.diceSkin === skin.id;
-      const button = makeElement(
+      const progress = Achievements.getDiceSkinProgress(achievementProgress, skin.id);
+      const card = makeElement(
         'button',
-        `dice-skin-card${selected ? ' dice-skin-card--active' : ''}${isUnlocked ? '' : ' dice-skin-card--locked'}`
+        `reward-card${selected ? ' reward-card--selected' : ''}${isUnlocked ? '' : ' reward-card--locked'}${detailedDiceSkinId === skin.id ? ' reward-card--details' : ''}`
       );
-      button.type = 'button';
-      button.dataset.skin = skin.id;
-      button.disabled = !isUnlocked;
-      button.setAttribute('aria-pressed', String(selected));
-      button.setAttribute('aria-label', isUnlocked ? skin.name : `??? · ${t('lockedReward')} · ${diceSkinRequirement(skin)}`);
-      button.title = isUnlocked ? `${skin.name} · ${diceSkinRequirement(skin)}` : `??? · ${diceSkinRequirement(skin)}`;
-      button.append(
-        makeElement('span', 'dice-skin-card__icon', isUnlocked ? skin.icon : '?'),
-        makeElement('strong', '', isUnlocked ? skin.name : '???'),
-        makeElement('small', '', isUnlocked ? t('skinUnlocked') : diceSkinRequirement(skin))
+      card.type = 'button';
+      card.dataset.skin = skin.id;
+      card.setAttribute('aria-pressed', String(selected));
+      card.setAttribute('aria-label', isUnlocked ? diceSkinName(skin) : `??? · ${t('lockedReward')} · ${diceSkinRequirement(skin)}`);
+      card.title = isUnlocked ? `${diceSkinName(skin)} · ${diceSkinRequirement(skin)}` : `??? · ${diceSkinRequirement(skin)}`;
+      const preview = makeElement('span', 'reward-card__preview', isUnlocked ? skin.icon : '?');
+      preview.style.color = isUnlocked ? diceSkinColor(skin) : 'var(--muted)';
+      const info = makeElement('span', 'reward-card__info');
+      info.append(
+        makeElement('strong', '', isUnlocked ? diceSkinName(skin) : '???'),
+        makeElement('small', '', isUnlocked ? '✓' : `${progress.completed}/${progress.total} 🔒`)
       );
-      button.addEventListener('click', () => selectDiceSkin(skin));
-      elements.diceSkinPicker.append(button);
+      card.append(preview, info);
+      card.addEventListener('click', () => showDiceSkinDetails(skin));
+      elements.rewardList.append(card);
     });
-    const selectedSkin = Achievements.getDiceSkinById(settings.diceSkin) || Achievements.DICE_SKINS[0];
-    const selectedLabel = unlocked.includes(selectedSkin.id) ? selectedSkin.name : '???';
-    elements.diceSkinRequirement.textContent = `${selectedLabel}: ${diceSkinRequirement(selectedSkin)}`;
+    elements.glowSettings.hidden = settings.diceSkin !== 'neon-editable';
+    if (!elements.glowSettings.hidden) syncGlowIntensityOptions();
+  }
+
+  function showDiceSkinDetails(skin) {
+    detailedDiceSkinId = skin.id;
+    detailedRewardId = null;
+    renderDiceSkinGrid();
+    renderDiceSkinDetail(skin);
+  }
+
+  function renderDiceSkinDetail(skin) {
+    const unlocked = Achievements.isDiceSkinUnlocked(achievementProgress, skin.id);
+    const progress = Achievements.getDiceSkinProgress(achievementProgress, skin.id);
+    const heading = makeElement('div', 'reward-detail__heading');
+    heading.append(
+      makeElement('strong', '', unlocked ? `${skin.icon} ${diceSkinName(skin)}` : '???'),
+      makeElement('span', '', unlocked ? '✓' : '🔒')
+    );
+    const preview = makeElement('div', 'reward-detail__preview', unlocked ? skin.icon : '?');
+    preview.style.color = unlocked ? diceSkinColor(skin) : 'var(--muted)';
+    const details = [
+      heading,
+      preview,
+      makeElement('p', 'reward-detail__info', `${t('diceSkins')} · ${diceSkinRequirement(skin)}`)
+    ];
+    if (skin.id !== 'standard') {
+      details.push(makeElement('p', 'reward-detail__info', `${progress.completed}/${progress.total} · ${progress.percent}%`));
+      const botTimes = progress.required
+        .map((bot) => `Bot ${bot.id}: ${bot.bestMs === null ? '—' : formatBotTime(bot.bestMs)} ${bot.qualified ? '✓' : '🔒'}`)
+        .join(' · ');
+      details.push(makeElement('p', 'reward-detail__info', botTimes));
+    }
+    elements.rewardDetail.replaceChildren(...details);
+    if (unlocked) {
+      const selected = settings.diceSkin === skin.id;
+      const button = makeElement('button', 'button button--small button--primary', selected ? `✓ ${t('done')}` : `✓ ${diceSkinName(skin)}`);
+      button.type = 'button';
+      button.disabled = selected;
+      button.addEventListener('click', () => selectDiceSkin(skin));
+      elements.rewardDetail.append(button);
+    }
+    elements.rewardDetail.hidden = false;
+    elements.glowSettings.hidden = settings.diceSkin !== 'neon-editable';
+    if (!elements.glowSettings.hidden) syncGlowIntensityOptions();
   }
 
   function renderBoardEditorFields() {
@@ -1157,12 +1241,6 @@
   function renderBoardEditor() {
     renderDiceFace(elements.editorDice, game.state.dice[0] || 5);
     renderBoardEditorFields();
-  }
-
-  function renderDiceSkinPanel() {
-    if (!achievementsInitialized || !elements.achievementsMenu.open) return;
-    renderDiceSkinPicker();
-    syncGlowIntensityOptions();
   }
 
   function renderStatus() {
@@ -1284,6 +1362,7 @@
     selectedBotId = Achievements.isBotUnlocked(achievementProgress, requestedBotId) ? requestedBotId : 1;
     const selectedBot = Achievements.getBotById(selectedBotId) || Achievements.BOTS[0];
     botLevel = botMode ? selectedBot.level : 1;
+    botGameStartedAt = botMode ? Date.now() : null;
     winRecorded = false;
     gameRecorded = false;
     cheeseAnimating = false;
@@ -1671,7 +1750,6 @@
   elements.achievementsMenu.addEventListener('toggle', handleAchievementsToggle);
   elements.achievementTabBots.addEventListener('click', () => showAchievementTab('bots'));
   elements.achievementTabRewards.addEventListener('click', () => showAchievementTab('rewards'));
-  elements.achievementTabDiceSkins.addEventListener('click', () => showAchievementTab('diceSkins'));
   elements.rulesMenu.addEventListener('toggle', handleRulesToggle);
   elements.menuPlay.addEventListener('click', showGame);
   elements.menuAchievements.addEventListener('click', () => toggleSideMenu(elements.achievementsMenu));

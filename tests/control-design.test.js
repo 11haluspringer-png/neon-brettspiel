@@ -10,7 +10,7 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
 
-test('board editor settings use numeric position scale rotation and glow values without sliders', () => {
+test('board editor settings use numeric position scale rotation and editable neon values without sliders', () => {
   const settings = normalizeSettings({
     diceX: 12.5,
     diceY: 80,
@@ -35,6 +35,7 @@ test('board editor settings use numeric position scale rotation and glow values 
   assert.equal(settings.boardButtonRotation, 225);
   assert.equal(settings.diceGlowColor, '#ff2bd6');
   assert.equal(settings.diceGlowIntensity, 0.75);
+  assert.equal(normalizeSettings({ diceSkin: 'classic' }).diceSkin, 'standard');
   const invalid = normalizeSettings({
     diceX: 'middle',
     diceY: 200,
@@ -60,7 +61,7 @@ test('board editor settings use numeric position scale rotation and glow values 
   assert.doesNotMatch(html, /type="range"/);
 });
 
-test('the full board editor, skin picker and glow controls are connected', () => {
+test('the board editor and rewards dice-skin controls are connected', () => {
   for (const id of [
     'board-canvas',
     'board-editor-stage',
@@ -73,8 +74,8 @@ test('the full board editor, skin picker and glow controls are connected', () =>
     'editor-skip',
     'editor-skip-resize',
     'editor-skip-rotate',
-    'dice-skin-picker',
-    'dice-skin-requirement',
+    'reward-list',
+    'reward-detail',
     'glow-settings',
     'setting-dice-glow-color',
     'setting-dice-glow-intensity',
@@ -83,41 +84,50 @@ test('the full board editor, skin picker and glow controls are connected', () =>
   ]) {
     assert.ok(html.includes(`id="${id}"`), `${id} is missing`);
   }
-  for (const oldId of ['setting-dice-size', 'setting-dice-rotation', 'setting-dice-position', 'setting-dice-skin', 'dice-preview-die', 'board-button-preview']) {
+  for (const oldId of ['setting-dice-size', 'setting-dice-rotation', 'setting-dice-position', 'setting-dice-skin', 'dice-preview-die', 'board-button-preview', 'dice-skin-picker', 'dice-skin-requirement', 'achievement-tab-dice-skins', 'achievement-dice-skins-panel']) {
     assert.ok(!html.includes(`id="${oldId}"`), `${oldId} should be removed`);
   }
   assert.ok(html.indexOf('class="board-stage"') < html.indexOf('id="skip-cheese"'));
   assert.match(css, /:root\[data-dice-skin="neon"\]/);
-  assert.match(css, /:root\[data-dice-skin="glow"\]/);
+  assert.match(css, /:root\[data-dice-skin="neon-editable"\]/);
   assert.match(css, /--dice-x/);
   assert.match(css, /--board-button-x/);
   assert.doesNotMatch(css, /data-board-button-skin/);
   assert.match(app, /function renderBoardEditor\(\)/);
   assert.match(app, /function beginBoardEditorDrag/);
-  assert.match(app, /Achievements\.isDiceSkinUnlocked/);
+  assert.match(app, /function renderDiceSkinGrid\(\)/);
+  assert.match(app, /function renderDiceSkinDetail/);
 });
 
-test('dice skins unlock through bots or long games and glow requires every bot', () => {
+test('dice skins require timed wins on every bot above their threshold', () => {
+  assert.deepEqual(
+    Achievements.DICE_SKINS.filter((skin) => skin.aboveBot).map((skin) => [skin.id, skin.aboveBot, skin.timeLimitMs]),
+    [['neon', 2, 120000], ['gold', 6, 110000], ['neon-editable', 10, 60000]]
+  );
+  const times = (from, milliseconds) => Object.fromEntries(
+    Array.from({ length: 15 - from + 1 }, (_, index) => [from + index, milliseconds])
+  );
   let progress = Achievements.createProgress();
-  assert.ok(Achievements.isDiceSkinUnlocked(progress, 'classic'));
-  assert.ok(!Achievements.isDiceSkinUnlocked(progress, 'neon'));
-  progress = Achievements.recordGame(progress, 100).progress;
+  assert.ok(Achievements.isDiceSkinUnlocked(progress, 'standard'));
+  assert.deepEqual(Achievements.getUnlockedDiceSkins(progress), ['standard']);
+  progress = Achievements.normalizeProgress({ bestBotWinMs: times(3, 120000) });
   assert.ok(Achievements.isDiceSkinUnlocked(progress, 'neon'));
   assert.ok(!Achievements.isDiceSkinUnlocked(progress, 'gold'));
-  progress = Achievements.recordGame(progress, 300).progress;
+  assert.ok(!Achievements.isDiceSkinUnlocked(progress, 'neon-editable'));
+  progress = Achievements.normalizeProgress({ bestBotWinMs: { ...times(3, 120000), ...times(7, 110000) } });
   assert.ok(Achievements.isDiceSkinUnlocked(progress, 'gold'));
-  progress = Achievements.recordGame(progress, 500).progress;
-  assert.ok(Achievements.isDiceSkinUnlocked(progress, 'void'));
-  assert.ok(!Achievements.isDiceSkinUnlocked(progress, 'glow'));
-  for (const bot of Achievements.BOTS) {
-    for (const color of Achievements.COLORS) {
-      for (let win = 0; win < 10; win += 1) {
-        progress = Achievements.recordWin(progress, bot.id, color).progress;
-      }
-    }
-  }
-  assert.ok(Achievements.isDiceSkinUnlocked(progress, 'glow'));
-  assert.deepEqual(Achievements.getUnlockedDiceSkins(progress), ['classic', 'neon', 'gold', 'void', 'glow']);
+  assert.ok(!Achievements.isDiceSkinUnlocked(progress, 'neon-editable'));
+  progress = Achievements.normalizeProgress({
+    bestBotWinMs: { ...times(3, 120000), ...times(7, 110000), ...times(11, 60000) }
+  });
+  assert.ok(Achievements.isDiceSkinUnlocked(progress, 'neon-editable'));
+  assert.deepEqual(Achievements.getUnlockedDiceSkins(progress), ['standard', 'neon', 'gold', 'neon-editable']);
+  const tooSlow = Achievements.normalizeProgress({ bestBotWinMs: times(3, 120001) });
+  assert.ok(!Achievements.isDiceSkinUnlocked(tooSlow, 'neon'));
+  const fastest = Achievements.recordWin(Achievements.createProgress(), 1, 'red', { elapsedMs: 5000 });
+  assert.equal(fastest.progress.bestBotWinMs[1], 5000);
+  const slower = Achievements.recordWin(fastest.progress, 1, 'blue', { elapsedMs: 9000 });
+  assert.equal(slower.progress.bestBotWinMs[1], 5000);
 });
 
 test('the achievement banner links back to the achievements view', () => {

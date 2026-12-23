@@ -17,7 +17,7 @@
     diceSize: 'medium',
     diceRotation: 0,
     dicePosition: 'bottom',
-    diceSkin: 'classic',
+    diceSkin: 'standard',
     boardButtonSize: 'medium',
     boardButtonRotation: 0,
     boardButtonPosition: 'top',
@@ -36,7 +36,7 @@
   const CONTROL_SIZES = ['small', 'medium', 'large'];
   const CONTROL_ROTATIONS = [0, 90, 180, 270];
   const CONTROL_POSITIONS = ['left', 'right', 'top', 'bottom'];
-  const DICE_SKINS = ['classic', 'neon', 'gold', 'void', 'glow'];
+  const DICE_SKINS = ['standard', 'neon', 'gold', 'neon-editable'];
   const PROFILE_IMAGE_PATTERN = /^data:image\/(?:png|jpeg|gif|webp);base64,/i;
   const GLOW_COLOR_PATTERN = /^#[0-9a-f]{6}$/i;
 
@@ -74,6 +74,11 @@
     return { x, y, scale: scales[size] || 1 };
   }
 
+  function normalizeDiceSkin(value) {
+    if (value === 'classic') return 'standard';
+    return DICE_SKINS.includes(value) ? value : DEFAULT_SETTINGS.diceSkin;
+  }
+
   function normalizeSettings(value = {}) {
     const source = value && typeof value === 'object' ? value : {};
     const diceLegacy = legacyControl(source.dicePosition, source.diceSize, 'bottom');
@@ -90,7 +95,7 @@
       diceSize: CONTROL_SIZES.includes(source.diceSize) ? source.diceSize : DEFAULT_SETTINGS.diceSize,
       diceRotation: normalizeRotation(source.diceRotation, DEFAULT_SETTINGS.diceRotation),
       dicePosition: CONTROL_POSITIONS.includes(source.dicePosition) ? source.dicePosition : DEFAULT_SETTINGS.dicePosition,
-      diceSkin: DICE_SKINS.includes(source.diceSkin) ? source.diceSkin : DEFAULT_SETTINGS.diceSkin,
+      diceSkin: normalizeDiceSkin(source.diceSkin),
       boardButtonSize: CONTROL_SIZES.includes(source.boardButtonSize) ? source.boardButtonSize : DEFAULT_SETTINGS.boardButtonSize,
       boardButtonRotation: normalizeRotation(source.boardButtonRotation, DEFAULT_SETTINGS.boardButtonRotation),
       boardButtonPosition: CONTROL_POSITIONS.includes(source.boardButtonPosition) ? source.boardButtonPosition : DEFAULT_SETTINGS.boardButtonPosition,

@@ -2301,24 +2301,13 @@ h2 {
   box-shadow: 0 0 7px #3a2a05;
 }
 
-:root[data-dice-skin="void"] .dice {
-  border-color: var(--magenta);
-  background: #05030f;
-  box-shadow: inset 0 0 12px rgba(255, 43, 214, 0.2), 0 0 20px rgba(255, 43, 214, 0.25);
-}
-
-:root[data-dice-skin="void"] .dice__pip--visible {
-  background: var(--magenta);
-  box-shadow: 0 0 7px var(--magenta);
-}
-
-:root[data-dice-skin="glow"] .dice {
+:root[data-dice-skin="neon-editable"] .dice {
   border-color: var(--dice-glow-color);
-  background: #080b1c;
+  background: linear-gradient(145deg, var(--dice-glow-color), #7a2cff 70%);
   box-shadow: inset 0 0 12px var(--dice-glow-shadow), 0 0 var(--dice-glow-size) var(--dice-glow-shadow);
 }
 
-:root[data-dice-skin="glow"] .dice__pip--visible {
+:root[data-dice-skin="neon-editable"] .dice__pip--visible {
   background: var(--dice-glow-color);
   box-shadow: 0 0 var(--dice-glow-size) var(--dice-glow-shadow);
 }
@@ -2432,53 +2421,6 @@ h2 {
   right: -12px;
 }
 
-.dice-skin-picker {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.dice-skin-card {
-  display: grid;
-  gap: 4px;
-  padding: 10px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: #0b0920;
-  color: var(--text);
-  cursor: pointer;
-  font: inherit;
-  text-align: left;
-}
-
-.dice-skin-card--active {
-  border-color: var(--cyan);
-  box-shadow: 0 0 16px rgba(0, 246, 255, 0.18);
-}
-
-.dice-skin-card--locked {
-  border-style: dashed;
-  cursor: not-allowed;
-}
-
-.dice-skin-card--locked small {
-  color: var(--text);
-}
-
-.dice-skin-card__icon {
-  font-size: 1.35rem;
-}
-
-.dice-skin-card small {
-  color: var(--muted);
-  font-size: 0.68rem;
-}
-
-.dice-skin-requirement {
-  margin-top: 10px;
-}
-
 .glow-settings {
   display: flex;
   flex-wrap: wrap;
@@ -2551,9 +2493,6 @@ h2 {
     height: 54px;
   }
 
-  .dice-skin-picker {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 .app-shell[data-active-menu="play"] #lives-top,

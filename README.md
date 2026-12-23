@@ -22,7 +22,7 @@ Nach dem erstmaligen Laden auf einem HTTPS-Hosting kann die Seite über den Brow
 
 Die Oberfläche hat eine neonfarbene linke Menüleiste mit **Spielen, Erfolge, Regeln, Einstellungen und Credits**. Erfolge, Regeln, Einstellungen und Credits füllen beim Öffnen den gesamten Inhaltsbereich. Im Spielmodus bleiben oben nur Namen, Leben, Würfel und Brett; Protokoll und weitere Controls stehen beim Herunterscrollen darunter.
 
-Innerhalb der Achievements sind **Bots, Belohnungen und Würfelskins** als Browser-Tabs umgesetzt. Gesperrte Belohnungen und Skins zeigen bewusst nur `???`, Icon und Farbe bleiben verborgen. Bei Belohnungen bleiben Anforderungen und Fortschritt sichtbar, bei Skins ihre Freischaltbedingungen. **Credits** ist ein eigener, sichtbarer Tab direkt unter **Einstellungen** in der linken Menüleiste. Der strukturierte Credits-Tab enthält das Schulprojekt, den Mistral-Hinweis, den YouTube-Kanal `@jonky-h` und den GD-Namen `Hansludwig10`; alle Credits-Texte werden in die ausgewählte Sprache übersetzt.
+Innerhalb der Achievements sind **Bots und Belohnungen** als Browser-Tabs umgesetzt. Die Belohnungen enthalten zusätzlich die Kategorie **Würfelskins**. Gesperrte Belohnungen und Skins zeigen bewusst nur `???`, Icon und Farbe bleiben verborgen. Bei Belohnungen bleiben Anforderungen und Fortschritt sichtbar, bei Skins ihre Zeitanforderungen und besten Bot-Zeiten. **Credits** ist ein eigener, sichtbarer Tab direkt unter **Einstellungen** in der linken Menüleiste. Der strukturierte Credits-Tab enthält das Schulprojekt, den Mistral-Hinweis, den YouTube-Kanal `@jonky-h` und den GD-Namen `Hansludwig10`; alle Credits-Texte werden in die ausgewählte Sprache übersetzt.
 
 Gespeicherte Spielernamen werden lokal unter `hexwander-player-names-v1` abgelegt und bei Neustarts sowie neuen Runden wiederverwendet, bis du sie erneut änderst.
 
@@ -74,7 +74,7 @@ Alle Hexagons sind hellblau umrandet. Spielerfiguren stehen mittig und vergröß
 - Neue Achievements und Belohnungen erscheinen als macOS-ähnliches Benachrichtungs-Banner **unten rechts** und blenden sich automatisch aus. Der Button **„Zu den Erfolgen“** im Banner öffnet direkt die Achievements-Ansicht.
 - Der Katalog enthält 40 Belohnungen: acht pro Kategorie, davon 35 freischaltbar. Unter dem Spielfeld stehen die Kategorien als Tabs und die Belohnungen in einem strukturierten Raster. Gesperrte Karten und Details zeigen `???` statt Name, Icon und Farbe, aber weiterhin Bot-, Farb-, Serien- und Marathon-Anforderungen mit Fortschritt; freigeschaltete Belohnungen können aktiviert werden.
 - Alle Bots haben rote/blaue Fortschrittsbalken, Prozentwerte und eine Gesamtfortschrittsanzeige.
-- Achievements, Sieg-Serien, längster Spielstand und ausgewählte Belohnungen werden lokal unter `hexwander-achievements-v1` gespeichert. Das Zurücksetzen der Einstellungen löscht sie nicht.
+- Achievements, Sieg-Serien, längster Spielstand, beste Bot-Sieg-Zeiten und ausgewählte Belohnungen werden lokal unter `hexwander-achievements-v1` gespeichert. Das Zurücksetzen der Einstellungen löscht sie nicht.
 
 ## Einstellungen
 
@@ -86,7 +86,7 @@ Alle Hexagons sind hellblau umrandet. Spielerfiguren stehen mittig und vergröß
 - **Brettdrehung:** separat für den 2-Spieler-Modus und den Bot-Modus an oder aus. Standardmäßig ist die Drehung im 2-Spieler-Modus an und im Bot-Modus aus.
 - **Käse-Hervorhebung:** schaltet das Leuchten der Käsefelder während der Auswahl an oder aus. Die Felder bleiben auch ohne Hervorhebung anklickbar.
 - **Würfel-Design:** Das vollständige Brett in den Einstellungen dient als interaktive Vorschau. Würfel und Käse-Überspring-Button lassen sich mit dem Cursor ziehen; der untere Griff skaliert und der obere Griff dreht. Die numerischen Positionen, Größen und Winkel werden lokal gespeichert.
-- **Würfel-Skins:** Die Auswahl liegt im eigenen Achievements-Tab **Würfelskins**, direkt über den Button in den Einstellungen erreichbar. Classic ist immer verfügbar. Neon, Gold und Void lassen sich über Bot-Fortschritt oder lange Spiele freischalten. Glow ist der schwerste Skin und erfordert das Abschließen aller 15 Bots; Farbe und Glow-Stärke sind anschließend im Achievements-Tab einstellbar. Gesperrte Skins bleiben als `???` mit ihren Anforderungen sichtbar.
+- **Würfel-Skins:** Die Kategorie liegt innerhalb von **Rewards** und ist über den Button in den Einstellungen erreichbar. **Standard** ist immer verfügbar. **Neon** erfordert Siege über Bot 2 innerhalb von **2:00 pro Bot**, **Gold** Siege über Bot 6 innerhalb von **1:50 pro Bot** und **Neon (editierbar)** Siege über Bot 10 innerhalb von **1:00 pro Bot**. „Über Bot X“ bedeutet dabei alle Bots mit einer höheren ID. Die schnellste Sieg-Zeit pro Bot wird lokal gespeichert; editierbares Neon bietet Farb- und Stärkeeinstellungen.
 
 Einstellungen und Profilbilder werden lokal im Browser gespeichert, sofern der Browser diesen Speicher erlaubt.
 

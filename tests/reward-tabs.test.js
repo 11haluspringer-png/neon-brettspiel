@@ -12,10 +12,8 @@ test('achievement and reward categories have browser-tab semantics', () => {
   for (const id of [
     'achievement-tab-bots',
     'achievement-tab-rewards',
-    'achievement-tab-dice-skins',
     'achievement-bots-panel',
     'achievement-rewards-panel',
-    'achievement-dice-skins-panel',
     'reward-categories',
     'reward-panel'
   ]) {
@@ -23,8 +21,9 @@ test('achievement and reward categories have browser-tab semantics', () => {
   }
   assert.match(html, /id="achievement-bots-panel"[^>]*role="tabpanel"/);
   assert.match(html, /id="achievement-rewards-panel"[^>]*role="tabpanel"/);
-  assert.match(html, /id="achievement-dice-skins-panel"[^>]*role="tabpanel"/);
   assert.match(html, /id="reward-panel"[^>]*role="tabpanel"/);
+  assert.ok(!html.includes('id="achievement-tab-dice-skins"'));
+  assert.ok(!html.includes('id="achievement-dice-skins-panel"'));
   assert.match(app, /function showAchievementTab\(tab\)/);
   assert.ok(app.includes("button.setAttribute('aria-controls', 'reward-panel')"));
   assert.ok(app.includes("elements.rewardPanel.setAttribute('aria-labelledby'"));
@@ -49,16 +48,22 @@ test('achievement unlocks show a macOS-style banner at the bottom right', () => 
   assert.match(app, /setTimeout\(hideAchievementBanner, 4200\)/);
 });
 
-test('dice skins have their own achievements tab and a settings shortcut', () => {
+test('dice skins are a rewards category with a settings shortcut and timed details', () => {
   assert.ok(html.includes('id="open-dice-skins"'));
   assert.match(app, /function openDiceSkins\(\)/);
-  assert.match(app, /name: 'diceSkins'/);
+  assert.match(app, /activeRewardCategory = 'diceSkin'/);
+  assert.match(app, /function renderDiceSkinGrid\(\)/);
+  assert.match(app, /function renderDiceSkinDetail/);
+  assert.match(app, /skinTimedRequirement/);
+  assert.match(app, /formatBotTime/);
+  assert.match(app, /botGameStartedAt = botMode \? Date\.now\(\) : null/);
+  assert.match(app, /recordWin\(achievementProgress, selectedBotId, humanColor, \{ elapsedMs \}\)/);
+  assert.match(app, /bestMs/);
+  const rewardPanel = html.split('id="reward-panel"')[1].split('id="achievement-rewards-panel"')[0];
+  assert.ok(rewardPanel.includes('id="glow-settings"'));
   const settings = html.split('id="settings-modal"')[1].split('id="credits-modal"')[0];
-  assert.ok(!settings.includes('id="dice-skin-picker"'));
   assert.ok(settings.includes('id="open-dice-skins"'));
-  const achievements = html.split('id="achievements-menu"')[1].split('id="rules-menu"')[0];
-  assert.ok(achievements.includes('id="dice-skin-picker"'));
-  assert.ok(achievements.includes('id="glow-settings"'));
+  assert.ok(!settings.includes('id="dice-skin-picker"'));
 });
 
 test('locked rewards hide identity but keep visible requirements', () => {
@@ -67,5 +72,6 @@ test('locked rewards hide identity but keep visible requirements', () => {
   assert.match(app, /unlocked \? reward\.color : 'var\(--muted\)'/);
   assert.match(app, /requirements\.push/);
   assert.match(app, /longGameProgress/);
-  assert.match(app, /isUnlocked \? skin\.name : '\?\?\?'/);
+  assert.match(app, /isUnlocked \? diceSkinName\(skin\) : '\?\?\?'/);
+  assert.match(app, /progress\.completed/);
 });
