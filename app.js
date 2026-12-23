@@ -35,6 +35,7 @@
     rewardDetail: document.getElementById('reward-detail'),
     players: document.getElementById('players'),
     dice: document.getElementById('dice'),
+    dicePreviewDie: document.getElementById('dice-preview-die'),
     status: document.getElementById('status'),
     turnNumber: document.getElementById('turn-number'),
     log: document.getElementById('log'),
@@ -56,6 +57,13 @@
     rotatePvpInput: document.getElementById('setting-rotate-pvp'),
     rotateBotInput: document.getElementById('setting-rotate-bot'),
     highlightCheeseInput: document.getElementById('setting-highlight-cheese'),
+    diceSizeSelect: document.getElementById('setting-dice-size'),
+    diceRotationSelect: document.getElementById('setting-dice-rotation'),
+    dicePositionSelect: document.getElementById('setting-dice-position'),
+    diceSkinSelect: document.getElementById('setting-dice-skin'),
+    boardButtonSizeSelect: document.getElementById('setting-board-button-size'),
+    boardButtonRotationSelect: document.getElementById('setting-board-button-rotation'),
+    boardButtonPositionSelect: document.getElementById('setting-board-button-position'),
     profileInputs: [0, 1].map((index) => document.getElementById(`profile-input-${index}`)),
     profileFileStatuses: [0, 1].map((index) => document.getElementById(`profile-file-status-${index}`)),
     profilePreviews: [0, 1].map((index) => document.getElementById(`profile-preview-${index}`)),
@@ -79,7 +87,8 @@
     achievementBanner: document.getElementById('achievement-banner'),
     achievementBannerTitle: document.getElementById('achievement-banner-title'),
     achievementBannerMessage: document.getElementById('achievement-banner-message'),
-    achievementBannerClose: document.getElementById('achievement-banner-close')
+    achievementBannerClose: document.getElementById('achievement-banner-close'),
+    achievementBannerLink: document.getElementById('achievement-banner-link')
   };
   let toastTimer;
   let achievementBannerTimer;
@@ -235,6 +244,13 @@
   function applySettings() {
     document.documentElement.dataset.textSize = settings.textSize;
     document.documentElement.dataset.uiSize = settings.uiSize;
+    document.documentElement.dataset.diceSize = settings.diceSize;
+    document.documentElement.dataset.diceRotation = String(settings.diceRotation);
+    document.documentElement.dataset.dicePosition = settings.dicePosition;
+    document.documentElement.dataset.diceSkin = settings.diceSkin;
+    document.documentElement.dataset.boardButtonSize = settings.boardButtonSize;
+    document.documentElement.dataset.boardButtonRotation = String(settings.boardButtonRotation);
+    document.documentElement.dataset.boardButtonPosition = settings.boardButtonPosition;
     document.documentElement.lang = settings.language;
     document.documentElement.dir = settings.language === 'ar' ? 'rtl' : 'ltr';
     i18n.applyTranslations(document, settings.language);
@@ -246,6 +262,7 @@
     }
     game.state.rotateBoard = shouldRotate(botMode ? 'bot' : 'pvp', settings);
     applyCosmetics();
+    renderDicePreview();
   }
 
   function updateProfilePreviews() {
@@ -275,6 +292,14 @@
     elements.rotatePvpInput.checked = settings.rotatePvp;
     elements.rotateBotInput.checked = settings.rotateBot;
     elements.highlightCheeseInput.checked = settings.highlightCheese;
+    elements.diceSizeSelect.value = settings.diceSize;
+    elements.diceRotationSelect.value = String(settings.diceRotation);
+    elements.dicePositionSelect.value = settings.dicePosition;
+    elements.diceSkinSelect.value = settings.diceSkin;
+    elements.boardButtonSizeSelect.value = settings.boardButtonSize;
+    elements.boardButtonRotationSelect.value = String(settings.boardButtonRotation);
+    elements.boardButtonPositionSelect.value = settings.boardButtonPosition;
+    renderDicePreview();
     renderBotOptions();
     updateProfilePreviews();
   }
@@ -310,7 +335,14 @@
       language: elements.languageSelect.value,
       rotatePvp: elements.rotatePvpInput.checked,
       rotateBot: elements.rotateBotInput.checked,
-      highlightCheese: elements.highlightCheeseInput.checked
+      highlightCheese: elements.highlightCheeseInput.checked,
+      diceSize: elements.diceSizeSelect.value,
+      diceRotation: Number(elements.diceRotationSelect.value),
+      dicePosition: elements.dicePositionSelect.value,
+      diceSkin: elements.diceSkinSelect.value,
+      boardButtonSize: elements.boardButtonSizeSelect.value,
+      boardButtonRotation: Number(elements.boardButtonRotationSelect.value),
+      boardButtonPosition: elements.boardButtonPositionSelect.value
     });
     applySettings();
     if (previousLanguage !== settings.language) {
@@ -492,6 +524,13 @@
     menu.open = open;
     if (menuName === 'achievements') handleAchievementsToggle();
     else handleRulesToggle();
+    syncMenuState();
+  }
+
+  function openAchievements() {
+    closeOtherMenus('achievements');
+    elements.achievementsMenu.open = true;
+    handleAchievementsToggle();
     syncMenuState();
   }
 
@@ -983,17 +1022,25 @@
     6: [0, 2, 3, 5, 6, 8]
   };
 
-  function renderDice() {
-    const value = game.state.dice[0] || 6;
-    const direction = game.state.dice.length ? DIRECTIONS[value] : null;
+  function renderDiceFace(element, value, showDirection = true) {
+    const direction = showDirection ? DIRECTIONS[value] : null;
     const visiblePips = DICE_PIPS[value] || DICE_PIPS[6];
-    elements.dice.replaceChildren();
-    elements.dice.dataset.direction = direction ? direction.arrow : '';
-    elements.dice.classList.toggle('dice--empty', !game.state.dice.length);
+    element.replaceChildren();
+    element.dataset.direction = direction ? direction.arrow : '';
     for (let index = 0; index < 9; index += 1) {
       const visible = visiblePips.includes(index);
-      elements.dice.append(makeElement('span', `dice__pip${visible ? ' dice__pip--visible' : ''}`));
+      element.append(makeElement('span', `dice__pip${visible ? ' dice__pip--visible' : ''}`));
     }
+  }
+
+  function renderDice() {
+    const value = game.state.dice[0] || 6;
+    renderDiceFace(elements.dice, value, game.state.dice.length > 0);
+    elements.dice.classList.toggle('dice--empty', !game.state.dice.length);
+  }
+
+  function renderDicePreview() {
+    renderDiceFace(elements.dicePreviewDie, game.state.dice[0] || 5);
   }
 
   function renderStatus() {
@@ -1156,6 +1203,7 @@
     renderPlayers();
     renderLives();
     renderDice();
+    renderDicePreview();
     renderStatus();
     renderLog();
     updateButtons();
@@ -1429,9 +1477,16 @@
   elements.settingsClose.addEventListener('click', closeSettings);
   elements.creditsClose.addEventListener('click', closeCredits);
   elements.achievementBannerClose.addEventListener('click', hideAchievementBanner);
+  elements.achievementBannerLink.addEventListener('click', () => {
+    achievementBannerQueue = [];
+    hideAchievementBanner();
+    openAchievements();
+  });
   elements.settingsDone.addEventListener('click', closeSettings);
   elements.settingsReset.addEventListener('click', resetSettings);
-  [elements.textSizeSelect, elements.uiSizeSelect, elements.languageSelect, elements.rotatePvpInput, elements.rotateBotInput, elements.highlightCheeseInput]
+  [elements.textSizeSelect, elements.uiSizeSelect, elements.languageSelect, elements.rotatePvpInput, elements.rotateBotInput, elements.highlightCheeseInput,
+    elements.diceSizeSelect, elements.diceRotationSelect, elements.dicePositionSelect, elements.diceSkinSelect,
+    elements.boardButtonSizeSelect, elements.boardButtonRotationSelect, elements.boardButtonPositionSelect]
     .forEach((control) => control.addEventListener('change', handleSettingsChange));
   elements.profileInputs.forEach((input, index) => {
     input.addEventListener('change', (event) => handleProfileUpload(index, event));

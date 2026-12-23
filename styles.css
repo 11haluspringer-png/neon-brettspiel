@@ -2172,3 +2172,308 @@ h2 {
     width: calc(100vw - 24px);
   }
 }
+
+:root {
+  --dice-roll-size: 76px;
+  --dice-size: 64px;
+  --dice-rotation: 0deg;
+  --board-button-rotation: 0deg;
+  --board-button-padding: 10px 12px;
+  --board-button-font: 0.72rem;
+}
+
+:root[data-dice-size="small"] {
+  --dice-roll-size: 56px;
+  --dice-size: 46px;
+}
+
+:root[data-dice-size="large"] {
+  --dice-roll-size: 96px;
+  --dice-size: 84px;
+}
+
+:root[data-board-button-size="small"] {
+  --board-button-padding: 6px 8px;
+  --board-button-font: 0.62rem;
+}
+
+:root[data-board-button-size="large"] {
+  --board-button-padding: 14px 18px;
+  --board-button-font: 0.82rem;
+}
+
+:root[data-dice-rotation="90"] { --dice-rotation: 90deg; }
+:root[data-dice-rotation="180"] { --dice-rotation: 180deg; }
+:root[data-dice-rotation="270"] { --dice-rotation: 270deg; }
+:root[data-board-button-rotation="90"] { --board-button-rotation: 90deg; }
+:root[data-board-button-rotation="180"] { --board-button-rotation: 180deg; }
+:root[data-board-button-rotation="270"] { --board-button-rotation: 270deg; }
+
+.board-stage {
+  position: relative;
+  display: block;
+  padding: 90px 24px;
+}
+
+.board-stage .board {
+  margin-inline: auto;
+}
+
+.dice-roll {
+  width: var(--dice-roll-size);
+  height: var(--dice-roll-size);
+}
+
+.dice {
+  width: var(--dice-size);
+  height: var(--dice-size);
+  transform: rotate(var(--dice-rotation));
+}
+
+.dice-roll:hover:not(:disabled) .dice {
+  transform: rotate(var(--dice-rotation)) scale(1.08);
+}
+
+#roll {
+  margin: 0;
+}
+
+#roll,
+#skip-cheese,
+#dice-preview-die,
+#board-button-preview {
+  position: absolute;
+  z-index: 6;
+}
+
+#roll,
+#dice-preview-die {
+  left: 50%;
+  right: auto;
+  top: auto;
+  bottom: 0;
+  translate: -50% 0;
+}
+
+#skip-cheese,
+#board-button-preview {
+  left: 50%;
+  right: auto;
+  top: 0;
+  bottom: auto;
+  translate: -50% 0;
+}
+
+:root[data-dice-position="left"] #roll,
+:root[data-dice-position="left"] #dice-preview-die {
+  left: 0;
+  right: auto;
+  top: 50%;
+  bottom: auto;
+  translate: 0 -50%;
+}
+
+:root[data-dice-position="right"] #roll,
+:root[data-dice-position="right"] #dice-preview-die {
+  left: auto;
+  right: 0;
+  top: 50%;
+  bottom: auto;
+  translate: 0 -50%;
+}
+
+:root[data-dice-position="top"] #roll,
+:root[data-dice-position="top"] #dice-preview-die {
+  left: 50%;
+  right: auto;
+  top: 0;
+  bottom: auto;
+  translate: -50% 0;
+}
+
+:root[data-dice-position="bottom"] #roll,
+:root[data-dice-position="bottom"] #dice-preview-die {
+  left: 50%;
+  right: auto;
+  top: auto;
+  bottom: 0;
+  translate: -50% 0;
+}
+
+:root[data-board-button-position="left"] #skip-cheese,
+:root[data-board-button-position="left"] #board-button-preview {
+  left: 0;
+  right: auto;
+  top: 50%;
+  bottom: auto;
+  translate: 0 -50%;
+}
+
+:root[data-board-button-position="right"] #skip-cheese,
+:root[data-board-button-position="right"] #board-button-preview {
+  left: auto;
+  right: 0;
+  top: 50%;
+  bottom: auto;
+  translate: 0 -50%;
+}
+
+:root[data-board-button-position="top"] #skip-cheese,
+:root[data-board-button-position="top"] #board-button-preview {
+  left: 50%;
+  right: auto;
+  top: 0;
+  bottom: auto;
+  translate: -50% 0;
+}
+
+:root[data-board-button-position="bottom"] #skip-cheese,
+:root[data-board-button-position="bottom"] #board-button-preview {
+  left: 50%;
+  right: auto;
+  top: auto;
+  bottom: 0;
+  translate: -50% 0;
+}
+
+:root[data-dice-position="left"] .board-stage,
+:root[data-dice-position="right"] .board-stage,
+:root[data-board-button-position="left"] .board-stage,
+:root[data-board-button-position="right"] .board-stage {
+  padding-left: 90px;
+  padding-right: 90px;
+}
+
+.board-skip-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 180px;
+  padding: var(--board-button-padding);
+  border: 1px solid var(--cyan);
+  border-radius: 14px;
+  background: #0d0a23;
+  color: var(--cyan);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--board-button-font);
+  font-weight: 800;
+  transform: rotate(var(--board-button-rotation));
+  box-shadow: 0 0 18px rgba(0, 246, 255, 0.18);
+}
+
+.board-skip-button:hover,
+.board-skip-button:focus {
+  color: var(--magenta);
+  border-color: var(--magenta);
+}
+
+:root[data-dice-skin="neon"] .dice {
+  border-color: var(--magenta);
+  background: linear-gradient(145deg, #00f6ff, #7a2cff 70%);
+}
+
+:root[data-dice-skin="neon"] .dice__pip--visible {
+  background: #05030f;
+  box-shadow: 0 0 7px #05030f;
+}
+
+:root[data-dice-skin="gold"] .dice {
+  border-color: #fff3b0;
+  background: linear-gradient(145deg, #ffd166, #ff9f1c 70%);
+}
+
+:root[data-dice-skin="gold"] .dice__pip--visible {
+  background: #3a2a05;
+  box-shadow: 0 0 7px #3a2a05;
+}
+
+:root[data-dice-skin="void"] .dice {
+  border-color: var(--magenta);
+  background: #05030f;
+  box-shadow: inset 0 0 12px rgba(255, 43, 214, 0.2), 0 0 20px rgba(255, 43, 214, 0.25);
+}
+
+:root[data-dice-skin="void"] .dice__pip--visible {
+  background: var(--magenta);
+  box-shadow: 0 0 7px var(--magenta);
+}
+
+.control-settings-grid {
+  margin-top: 12px;
+}
+
+.control-previews {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.control-preview {
+  display: grid;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.control-preview__stage {
+  position: relative;
+  height: 120px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #05030f;
+}
+
+.control-preview__button {
+  max-width: 140px;
+}
+
+.achievement-banner__link {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cyan);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-decoration: underline;
+}
+
+.achievement-banner__link:hover,
+.achievement-banner__link:focus {
+  color: var(--magenta);
+}
+
+@media (max-width: 700px) {
+  .board-stage {
+    padding: 76px 12px;
+  }
+
+  :root[data-dice-position="left"] .board-stage,
+  :root[data-dice-position="right"] .board-stage,
+  :root[data-board-button-position="left"] .board-stage,
+  :root[data-board-button-position="right"] .board-stage {
+    padding-left: 64px;
+    padding-right: 64px;
+  }
+
+  .control-preview__stage {
+    height: 104px;
+  }
+}
+
+@media (max-width: 520px) {
+  :root {
+    --dice-roll-size: 64px;
+    --dice-size: 54px;
+  }
+
+  .control-previews {
+    grid-template-columns: 1fr;
+  }
+}
