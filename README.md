@@ -85,8 +85,8 @@ Alle Hexagons sind hellblau umrandet. Spielerfiguren stehen mittig und vergröß
 - **Profilbilder:** für beide Spieler als PNG, JPEG, GIF oder WebP hochladen (maximal 1 MB pro Bild). Bilder werden lokal im Browser gespeichert und in Spieler Cards, Lebensanzeigen und auf den Spielfiguren angezeigt.
 - **Brettdrehung:** separat für den 2-Spieler-Modus und den Bot-Modus an oder aus. Standardmäßig ist die Drehung im 2-Spieler-Modus an und im Bot-Modus aus.
 - **Käse-Hervorhebung:** schaltet das Leuchten der Käsefelder während der Auswahl an oder aus. Die Felder bleiben auch ohne Hervorhebung anklickbar.
-- **Würfel-Design:** Größe, Drehung, Position und Skin werden über Auswahlfelder mit Live-Vorschau eingestellt – ohne Regler.
-- **Käse-Überspring-Button:** liegt direkt auf dem Brett und lässt sich wie der Würfel in Größe, Drehung und Position anpassen, jedoch ohne Skins.
+- **Würfel-Design:** Das vollständige Brett in den Einstellungen dient als interaktive Vorschau. Würfel und Käse-Überspring-Button lassen sich mit dem Cursor ziehen; der untere Griff skaliert und der obere Griff dreht. Die numerischen Positionen, Größen und Winkel werden lokal gespeichert.
+- **Würfel-Skins:** Classic ist immer verfügbar. Neon, Gold und Void lassen sich über Bot-Fortschritt oder lange Spiele freischalten. Glow ist der schwerste Skin und erfordert das Abschließen aller 15 Bots; Farbe und Glow-Stärke sind anschließend separat einstellbar. Gesperrte Skins bleiben mit ihren Anforderungen sichtbar.
 
 Einstellungen und Profilbilder werden lokal im Browser gespeichert, sofern der Browser diesen Speicher erlaubt.
 

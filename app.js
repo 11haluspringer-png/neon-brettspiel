@@ -35,7 +35,6 @@
     rewardDetail: document.getElementById('reward-detail'),
     players: document.getElementById('players'),
     dice: document.getElementById('dice'),
-    dicePreviewDie: document.getElementById('dice-preview-die'),
     status: document.getElementById('status'),
     turnNumber: document.getElementById('turn-number'),
     log: document.getElementById('log'),
@@ -57,13 +56,21 @@
     rotatePvpInput: document.getElementById('setting-rotate-pvp'),
     rotateBotInput: document.getElementById('setting-rotate-bot'),
     highlightCheeseInput: document.getElementById('setting-highlight-cheese'),
-    diceSizeSelect: document.getElementById('setting-dice-size'),
-    diceRotationSelect: document.getElementById('setting-dice-rotation'),
-    dicePositionSelect: document.getElementById('setting-dice-position'),
-    diceSkinSelect: document.getElementById('setting-dice-skin'),
-    boardButtonSizeSelect: document.getElementById('setting-board-button-size'),
-    boardButtonRotationSelect: document.getElementById('setting-board-button-rotation'),
-    boardButtonPositionSelect: document.getElementById('setting-board-button-position'),
+    boardEditorStage: document.getElementById('board-editor-stage'),
+    boardEditorFields: document.getElementById('board-editor-fields'),
+    editorDiceControl: document.getElementById('editor-dice-control'),
+    editorDice: document.getElementById('editor-dice'),
+    editorDiceResize: document.getElementById('editor-dice-resize'),
+    editorDiceRotate: document.getElementById('editor-dice-rotate'),
+    editorSkipControl: document.getElementById('editor-skip-control'),
+    editorSkip: document.getElementById('editor-skip'),
+    editorSkipResize: document.getElementById('editor-skip-resize'),
+    editorSkipRotate: document.getElementById('editor-skip-rotate'),
+    diceSkinPicker: document.getElementById('dice-skin-picker'),
+    diceSkinRequirement: document.getElementById('dice-skin-requirement'),
+    glowSettings: document.getElementById('glow-settings'),
+    diceGlowColorInput: document.getElementById('setting-dice-glow-color'),
+    diceGlowIntensitySelect: document.getElementById('setting-dice-glow-intensity'),
     profileInputs: [0, 1].map((index) => document.getElementById(`profile-input-${index}`)),
     profileFileStatuses: [0, 1].map((index) => document.getElementById(`profile-file-status-${index}`)),
     profilePreviews: [0, 1].map((index) => document.getElementById(`profile-preview-${index}`)),
@@ -113,6 +120,7 @@
   let detailedRewardId = null;
   let achievementsInitialized = false;
   let settingsInitialized = false;
+  let boardEditorDrag = null;
   let rulesLoaded = false;
   const SETTINGS_STORAGE_KEY = 'hexwander-settings-v1';
   const PROFILE_STORAGE_KEY = 'hexwander-profile-pictures-v1';
@@ -241,18 +249,46 @@
     });
   }
 
+  function setRootVariable(name, value) {
+    const style = document.documentElement.style;
+    if (typeof style.setProperty === 'function') style.setProperty(name, value);
+    else style[name] = value;
+  }
+
+  function glowShadow(color, intensity) {
+    const match = /^#([0-9a-f]{6})$/i.exec(color);
+    if (!match) return `rgba(0, 246, 255, ${intensity})`;
+    const value = Number.parseInt(match[1], 16);
+    const red = (value >> 16) & 255;
+    const green = (value >> 8) & 255;
+    const blue = value & 255;
+    return `rgba(${red}, ${green}, ${blue}, ${intensity})`;
+  }
+
+  function applyControlGeometry() {
+    setRootVariable('--dice-x', `${settings.diceX}%`);
+    setRootVariable('--dice-y', `${settings.diceY}%`);
+    setRootVariable('--dice-scale', String(settings.diceScale));
+    setRootVariable('--dice-rotation', `${settings.diceRotation}deg`);
+    setRootVariable('--board-button-x', `${settings.boardButtonX}%`);
+    setRootVariable('--board-button-y', `${settings.boardButtonY}%`);
+    setRootVariable('--board-button-scale', String(settings.boardButtonScale));
+    setRootVariable('--board-button-rotation', `${settings.boardButtonRotation}deg`);
+  }
+
   function applySettings() {
+    if (!Achievements.isDiceSkinUnlocked(achievementProgress, settings.diceSkin)) {
+      settings.diceSkin = 'classic';
+    }
     document.documentElement.dataset.textSize = settings.textSize;
     document.documentElement.dataset.uiSize = settings.uiSize;
-    document.documentElement.dataset.diceSize = settings.diceSize;
-    document.documentElement.dataset.diceRotation = String(settings.diceRotation);
-    document.documentElement.dataset.dicePosition = settings.dicePosition;
     document.documentElement.dataset.diceSkin = settings.diceSkin;
-    document.documentElement.dataset.boardButtonSize = settings.boardButtonSize;
-    document.documentElement.dataset.boardButtonRotation = String(settings.boardButtonRotation);
-    document.documentElement.dataset.boardButtonPosition = settings.boardButtonPosition;
     document.documentElement.lang = settings.language;
     document.documentElement.dir = settings.language === 'ar' ? 'rtl' : 'ltr';
+    applyControlGeometry();
+    setRootVariable('--dice-glow-color', settings.diceGlowColor);
+    setRootVariable('--dice-glow-shadow', glowShadow(settings.diceGlowColor, settings.diceGlowIntensity));
+    setRootVariable('--dice-glow-size', `${8 + settings.diceGlowIntensity * 24}px`);
     i18n.applyTranslations(document, settings.language);
     elements.languageFlag.textContent = i18n.getLanguage(settings.language).flag;
     if (botMode) {
@@ -262,7 +298,7 @@
     }
     game.state.rotateBoard = shouldRotate(botMode ? 'bot' : 'pvp', settings);
     applyCosmetics();
-    renderDicePreview();
+    if (settingsInitialized) renderBoardEditor();
   }
 
   function updateProfilePreviews() {
@@ -292,14 +328,9 @@
     elements.rotatePvpInput.checked = settings.rotatePvp;
     elements.rotateBotInput.checked = settings.rotateBot;
     elements.highlightCheeseInput.checked = settings.highlightCheese;
-    elements.diceSizeSelect.value = settings.diceSize;
-    elements.diceRotationSelect.value = String(settings.diceRotation);
-    elements.dicePositionSelect.value = settings.dicePosition;
-    elements.diceSkinSelect.value = settings.diceSkin;
-    elements.boardButtonSizeSelect.value = settings.boardButtonSize;
-    elements.boardButtonRotationSelect.value = String(settings.boardButtonRotation);
-    elements.boardButtonPositionSelect.value = settings.boardButtonPosition;
-    renderDicePreview();
+    elements.diceGlowColorInput.value = settings.diceGlowColor;
+    syncGlowIntensityOptions();
+    renderBoardEditor();
     renderBotOptions();
     updateProfilePreviews();
   }
@@ -330,19 +361,15 @@
   function handleSettingsChange() {
     const previousLanguage = settings.language;
     settings = normalizeSettings({
+      ...settings,
       textSize: elements.textSizeSelect.value,
       uiSize: elements.uiSizeSelect.value,
       language: elements.languageSelect.value,
       rotatePvp: elements.rotatePvpInput.checked,
       rotateBot: elements.rotateBotInput.checked,
       highlightCheese: elements.highlightCheeseInput.checked,
-      diceSize: elements.diceSizeSelect.value,
-      diceRotation: Number(elements.diceRotationSelect.value),
-      dicePosition: elements.dicePositionSelect.value,
-      diceSkin: elements.diceSkinSelect.value,
-      boardButtonSize: elements.boardButtonSizeSelect.value,
-      boardButtonRotation: Number(elements.boardButtonRotationSelect.value),
-      boardButtonPosition: elements.boardButtonPositionSelect.value
+      diceGlowColor: elements.diceGlowColorInput.value,
+      diceGlowIntensity: Number(elements.diceGlowIntensitySelect.value)
     });
     applySettings();
     if (previousLanguage !== settings.language) {
@@ -1039,8 +1066,77 @@
     elements.dice.classList.toggle('dice--empty', !game.state.dice.length);
   }
 
-  function renderDicePreview() {
-    renderDiceFace(elements.dicePreviewDie, game.state.dice[0] || 5);
+  function syncGlowIntensityOptions() {
+    const current = Number(settings.diceGlowIntensity);
+    const values = Array.from(new Set([0.25, 0.5, 0.75, 1, current])).sort((a, b) => a - b);
+    elements.diceGlowIntensitySelect.replaceChildren();
+    values.forEach((value) => {
+      const option = makeElement('option', '', `${Math.round(value * 100)}%`);
+      option.value = String(value);
+      elements.diceGlowIntensitySelect.append(option);
+    });
+    elements.diceGlowIntensitySelect.value = String(current);
+    elements.diceGlowColorInput.value = settings.diceGlowColor;
+    elements.glowSettings.hidden = settings.diceSkin !== 'glow';
+  }
+
+  function diceSkinRequirement(skin) {
+    if (skin.id === 'classic') return t('skinAlwaysAvailable');
+    if (skin.allBots) return t('skinAllBotsRequirement');
+    return t('skinBotTurnsRequirement', { bot: skin.botId, turns: skin.turns });
+  }
+
+  function renderDiceSkinPicker() {
+    const unlocked = Achievements.getUnlockedDiceSkins(achievementProgress);
+    elements.diceSkinPicker.replaceChildren();
+    Achievements.DICE_SKINS.forEach((skin) => {
+      const isUnlocked = unlocked.includes(skin.id);
+      const selected = settings.diceSkin === skin.id;
+      const button = makeElement(
+        'button',
+        `dice-skin-card${selected ? ' dice-skin-card--active' : ''}${isUnlocked ? '' : ' dice-skin-card--locked'}`
+      );
+      button.type = 'button';
+      button.dataset.skin = skin.id;
+      button.disabled = !isUnlocked;
+      button.setAttribute('aria-pressed', String(selected));
+      button.title = diceSkinRequirement(skin);
+      button.append(
+        makeElement('span', 'dice-skin-card__icon', skin.icon),
+        makeElement('strong', '', skin.name),
+        makeElement('small', '', isUnlocked ? t('skinUnlocked') : diceSkinRequirement(skin))
+      );
+      button.addEventListener('click', () => {
+        if (!isUnlocked) return;
+        settings = normalizeSettings({ ...settings, diceSkin: skin.id });
+        applySettings();
+        syncSettingsControls();
+        persistSettings();
+      });
+      elements.diceSkinPicker.append(button);
+    });
+    const selectedSkin = Achievements.getDiceSkinById(settings.diceSkin) || Achievements.DICE_SKINS[0];
+    elements.diceSkinRequirement.textContent = `${selectedSkin.name}: ${diceSkinRequirement(selectedSkin)}`;
+  }
+
+  function renderBoardEditorFields() {
+    elements.boardEditorFields.replaceChildren();
+    game.state.fields.forEach((field) => {
+      const element = makeElement('span', `board-editor__field board-editor__field--${field.type}`);
+      element.style.left = `${field.x}%`;
+      element.style.top = `${field.y}%`;
+      element.style.width = `${field.width}%`;
+      element.style.height = `${field.height}%`;
+      element.textContent = fieldIcon(field);
+      elements.boardEditorFields.append(element);
+    });
+  }
+
+  function renderBoardEditor() {
+    renderDiceFace(elements.editorDice, game.state.dice[0] || 5);
+    renderBoardEditorFields();
+    renderDiceSkinPicker();
+    syncGlowIntensityOptions();
   }
 
   function renderStatus() {
@@ -1203,7 +1299,7 @@
     renderPlayers();
     renderLives();
     renderDice();
-    renderDicePreview();
+    if (settingsInitialized) renderBoardEditor();
     renderStatus();
     renderLog();
     updateButtons();
@@ -1406,6 +1502,88 @@
     });
   }
 
+  function editorValues(control) {
+    return control === 'dice'
+      ? { x: settings.diceX, y: settings.diceY, scale: settings.diceScale, rotation: settings.diceRotation }
+      : { x: settings.boardButtonX, y: settings.boardButtonY, scale: settings.boardButtonScale, rotation: settings.boardButtonRotation };
+  }
+
+  function editorCenter(control, rect, values) {
+    return {
+      x: rect.left + (rect.width * values.x) / 100,
+      y: rect.top + (rect.height * values.y) / 100
+    };
+  }
+
+  function beginBoardEditorDrag(event, control, mode) {
+    if (event.button !== undefined && event.button !== 0) return;
+    const rect = elements.boardEditorStage.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    if (typeof event.preventDefault === 'function') event.preventDefault();
+    if (typeof event.stopPropagation === 'function') event.stopPropagation();
+    const values = editorValues(control);
+    boardEditorDrag = {
+      pointerId: event.pointerId,
+      control,
+      mode,
+      startX: event.clientX,
+      startY: event.clientY,
+      startValues: values,
+      center: editorCenter(control, rect, values),
+      startDistance: Math.max(1, Math.hypot(event.clientX - editorCenter(control, rect, values).x, event.clientY - editorCenter(control, rect, values).y)),
+      startAngle: (Math.atan2(event.clientY - editorCenter(control, rect, values).y, event.clientX - editorCenter(control, rect, values).x) * 180) / Math.PI
+    };
+    const target = event.currentTarget;
+    if (target && typeof target.setPointerCapture === 'function' && event.pointerId !== undefined) {
+      try {
+        target.setPointerCapture(event.pointerId);
+      } catch {}
+    }
+  }
+
+  function moveBoardEditorDrag(event) {
+    if (!boardEditorDrag || event.pointerId !== boardEditorDrag.pointerId) return;
+    const drag = boardEditorDrag;
+    const rect = elements.boardEditorStage.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const prefix = drag.control === 'dice' ? 'dice' : 'boardButton';
+    if (drag.mode === 'move') {
+      const x = Math.min(100, Math.max(0, drag.startValues.x + ((event.clientX - drag.startX) / rect.width) * 100));
+      const y = Math.min(100, Math.max(0, drag.startValues.y + ((event.clientY - drag.startY) / rect.height) * 100));
+      settings = normalizeSettings({
+        ...settings,
+        [`${prefix}X`]: x,
+        [`${prefix}Y`]: y
+      });
+    } else if (drag.mode === 'resize') {
+      const distance = Math.max(1, Math.hypot(event.clientX - drag.center.x, event.clientY - drag.center.y));
+      const scale = Math.min(2, Math.max(0.5, drag.startValues.scale * (distance / drag.startDistance)));
+      settings = normalizeSettings({ ...settings, [`${prefix}Scale`]: scale });
+    } else {
+      const angle = (Math.atan2(event.clientY - drag.center.y, event.clientX - drag.center.x) * 180) / Math.PI;
+      const rotation = ((drag.startValues.rotation + angle - drag.startAngle) % 360 + 360) % 360;
+      settings = normalizeSettings({ ...settings, [`${prefix}Rotation`]: rotation });
+    }
+    applyControlGeometry();
+  }
+
+  function endBoardEditorDrag(event) {
+    if (!boardEditorDrag || event.pointerId !== boardEditorDrag.pointerId) return;
+    boardEditorDrag = null;
+    persistSettings();
+    syncSettingsControls();
+  }
+
+  elements.editorDiceControl.addEventListener('pointerdown', (event) => beginBoardEditorDrag(event, 'dice', 'move'));
+  elements.editorSkipControl.addEventListener('pointerdown', (event) => beginBoardEditorDrag(event, 'skip', 'move'));
+  elements.editorDiceResize.addEventListener('pointerdown', (event) => beginBoardEditorDrag(event, 'dice', 'resize'));
+  elements.editorSkipResize.addEventListener('pointerdown', (event) => beginBoardEditorDrag(event, 'skip', 'resize'));
+  elements.editorDiceRotate.addEventListener('pointerdown', (event) => beginBoardEditorDrag(event, 'dice', 'rotate'));
+  elements.editorSkipRotate.addEventListener('pointerdown', (event) => beginBoardEditorDrag(event, 'skip', 'rotate'));
+  window.addEventListener('pointermove', moveBoardEditorDrag);
+  window.addEventListener('pointerup', endBoardEditorDrag);
+  window.addEventListener('pointercancel', endBoardEditorDrag);
+
   elements.roll.addEventListener('click', () => {
     const previousRotation = game.state.rotation;
     const result = game.roll();
@@ -1485,8 +1663,7 @@
   elements.settingsDone.addEventListener('click', closeSettings);
   elements.settingsReset.addEventListener('click', resetSettings);
   [elements.textSizeSelect, elements.uiSizeSelect, elements.languageSelect, elements.rotatePvpInput, elements.rotateBotInput, elements.highlightCheeseInput,
-    elements.diceSizeSelect, elements.diceRotationSelect, elements.dicePositionSelect, elements.diceSkinSelect,
-    elements.boardButtonSizeSelect, elements.boardButtonRotationSelect, elements.boardButtonPositionSelect]
+    elements.diceGlowColorInput, elements.diceGlowIntensitySelect]
     .forEach((control) => control.addEventListener('change', handleSettingsChange));
   elements.profileInputs.forEach((input, index) => {
     input.addEventListener('change', (event) => handleProfileUpload(index, event));

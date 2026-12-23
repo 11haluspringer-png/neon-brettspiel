@@ -37,6 +37,13 @@
     { id: 'effects-400', category: 'playerEffect', turns: 400 },
     { id: 'background-500', category: 'background', turns: 500 }
   ]);
+  const DICE_SKINS = Object.freeze([
+    { id: 'classic', name: 'Classic', icon: '🎲' },
+    { id: 'neon', name: 'Neon', icon: '⚡', botId: 2, turns: 100 },
+    { id: 'gold', name: 'Gold', icon: '🪙', botId: 4, turns: 300 },
+    { id: 'void', name: 'Void', icon: '🌌', botId: 8, turns: 500 },
+    { id: 'glow', name: 'Glow', icon: '✨', allBots: true }
+  ]);
   const DEFAULT_SELECTIONS = Object.freeze({
     background: 'background-classic',
     playerEffect: 'effect-classic',
@@ -283,6 +290,26 @@
     };
   }
 
+  function getDiceSkinById(id) {
+    return DICE_SKINS.find((skin) => skin.id === id) || null;
+  }
+
+  function isDiceSkinUnlocked(progress, id) {
+    const normalized = normalizeProgress(progress);
+    const skin = getDiceSkinById(id);
+    if (!skin) return false;
+    if (!skin.botId && !skin.turns && !skin.allBots) return true;
+    if (skin.botId && isUnlockedNormalized(normalized, skin.botId)) return true;
+    if (skin.turns && normalized.bestGameTurns >= skin.turns) return true;
+    if (skin.allBots && BOTS.every((bot) => isCompleteNormalized(normalized, bot.id))) return true;
+    return false;
+  }
+
+  function getUnlockedDiceSkins(progress) {
+    const normalized = normalizeProgress(progress);
+    return DICE_SKINS.filter((skin) => isDiceSkinUnlocked(normalized, skin.id)).map((skin) => skin.id);
+  }
+
   function recordWin(progress, botId, color) {
     const before = normalizeProgress(progress);
     const id = Number(botId);
@@ -335,6 +362,7 @@
     CATEGORY_WINS,
     CATEGORY_TURNS,
     LONG_GAME_ACHIEVEMENTS,
+    DICE_SKINS,
     DEFAULT_SELECTIONS,
     REWARDS,
     createProgress,
@@ -345,6 +373,9 @@
     getBotProgress,
     getOverallPercent,
     getLongGameAchievements,
+    getDiceSkinById,
+    getUnlockedDiceSkins,
+    isDiceSkinUnlocked,
     isBotComplete,
     isBotUnlocked,
     getUnlockedBots,
