@@ -2477,3 +2477,41 @@ h2 {
     grid-template-columns: 1fr;
   }
 }
+
+.app-shell[data-active-menu="play"] #lives-top,
+.app-shell[data-active-menu="play"] #lives-bottom {
+  position: fixed;
+  z-index: 20;
+  right: 0;
+  left: var(--rail-width, 180px);
+  max-height: 84px;
+  margin: 0;
+  padding: 8px 16px;
+  overflow-y: auto;
+  background: rgba(5, 3, 15, 0.97);
+}
+
+.app-shell[data-active-menu="play"] #lives-top {
+  top: 0;
+}
+
+.app-shell[data-active-menu="play"] #lives-bottom {
+  bottom: 0;
+}
+
+.app-shell[data-active-menu="play"] .game-stage {
+  padding-top: 76px;
+  padding-bottom: 76px;
+}
+
+@media (max-width: 700px) {
+  .app-shell[data-active-menu="play"] #lives-top,
+  .app-shell[data-active-menu="play"] #lives-bottom {
+    padding: 6px 10px;
+  }
+
+  .app-shell[data-active-menu="play"] .game-stage {
+    padding-top: 68px;
+    padding-bottom: 68px;
+  }
+}

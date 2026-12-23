@@ -19,6 +19,13 @@ test('the mobile layout keeps game controls below the board', () => {
   assert.match(css, /touch-action: manipulation/);
 });
 
+test('lives stay visible at the top and bottom of the play view', () => {
+  const css = read('styles.css');
+  assert.match(css, /\.app-shell\[data-active-menu="play"\] #lives-top\s*\{[^}]*top: 0/);
+  assert.match(css, /\.app-shell\[data-active-menu="play"\] #lives-bottom\s*\{[^}]*bottom: 0/);
+  assert.match(css, /\.app-shell\[data-active-menu="play"\] #lives-top,[\s\S]*?position: fixed/);
+});
+
 test('the PWA manifest and mobile metadata reference existing assets', () => {
   const manifest = JSON.parse(read('manifest.webmanifest'));
   assert.equal(manifest.display, 'standalone');
